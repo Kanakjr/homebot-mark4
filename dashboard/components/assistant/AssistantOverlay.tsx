@@ -8,8 +8,8 @@ import { cn } from "@/lib/utils";
 import { Icon } from "@/components/ui/Icon";
 
 /**
- * Global assistant: a floating button + slide-over panel available on every page.
- * Open with the buttons, Ctrl/Cmd+J, or `openAssistant()`. (Not "/": the command palette owns that.)
+ * Global assistant: a slide-over panel available on every page.
+ * Open with Talk in the sidebar, Ctrl/Cmd+J, or `openAssistant()`.
  * Voice input and spoken replies come from ChatWidget's `voice` mode.
  */
 export default function AssistantOverlay() {
@@ -66,18 +66,6 @@ export default function AssistantOverlay() {
 
   return (
     <>
-      {!open && (
-        <button
-          type="button"
-          onClick={show}
-          aria-label="Open HomeBot assistant"
-          title="Ask HomeBot (Ctrl/⌘+J)"
-          className="fixed right-4 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-grad-selection text-white shadow-pop bottom-[calc(1rem+env(safe-area-inset-bottom))]"
-        >
-          <Icon name="chat" size={24} />
-        </button>
-      )}
-
       {everOpened && (
         <div className={cn("fixed inset-0 z-[60]", !open && "pointer-events-none")}>
           <div

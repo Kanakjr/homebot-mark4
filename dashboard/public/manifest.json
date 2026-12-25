@@ -40,26 +40,44 @@
   ],
   "shortcuts": [
     {
-      "name": "Live Cameras",
-      "short_name": "Cameras",
-      "description": "View live camera feeds",
-      "url": "/cameras",
-      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
-    },
-    {
-      "name": "Smart Lighting",
-      "short_name": "Lighting",
-      "description": "Control smart lights & scenes",
+      "name": "Lights",
+      "short_name": "Lights",
+      "description": "The lamps, the modes and their colours",
       "url": "/lights",
-      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
+      "icons": [
+        {
+          "src": "/icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
     },
     {
-      "name": "Network & Mesh",
-      "short_name": "Network",
-      "description": "Deco Mesh & Bandwidth",
-      "url": "/network",
-      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
+      "name": "Camera",
+      "short_name": "Camera",
+      "description": "The room camera, live",
+      "url": "/camera",
+      "icons": [
+        {
+          "src": "/icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "System",
+      "short_name": "System",
+      "description": "The devices, the server and the network",
+      "url": "/system",
+      "icons": [
+        {
+          "src": "/icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
     }
   ],
-  "categories": ["lifestyle", "utilities"]
+  "categories": [
+    "lifestyle",
+    "utilities"
+  ]
 }

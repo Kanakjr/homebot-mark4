@@ -2,7 +2,6 @@
 
 import { useEffect, useState, useCallback } from "react";
 import { Card, CardTitle, Empty, Icon, PageHeader, Switch } from "@/components/ui";
-import { AutoRoutines } from "@/components/AutoRoutines";
 import {
   getSkills,
   createSkill,
@@ -475,9 +474,7 @@ export default function SkillsPage() {
 
   return (
     <div className="mx-auto max-w-6xl space-y-4">
-      <PageHeader title="Routines" sub="Timers, rules, scenes and skills" />
-
-      <AutoRoutines />
+      <PageHeader title="Skills" sub="Your own scenes, and what HomeBot has learned to do" />
 
       <ScenesSection />
 

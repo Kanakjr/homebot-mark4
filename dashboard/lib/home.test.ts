@@ -2,7 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { dimmableIds, energyId, forRoles, lampName, listed, missingFrom, parseHome } from "./home.ts";
+import { listed, parseHome } from "./home.ts";
+import { pageAt, pagesFor } from "./pages.ts";
 
 const full = {
   room: "Bedroom",
@@ -39,33 +40,15 @@ test("a plug is locked unless the reply clearly says otherwise", () => {
 });
 
 test("pages about devices the home does not have are left out, once that is known", () => {
-  const paths = ["/cameras", "/energy", "/network", "/lights", "/media"];
-  for (const path of paths) {
-    assert.equal(missingFrom(null, path), null);
-    assert.equal(missingFrom(parseHome(full), path), null);
-    assert.ok(missingFrom(parseHome(empty), path));
-  }
-  assert.equal(missingFrom(parseHome(empty), "/settings"), null);
-});
-
-test("a scene reaches only the lamps that are there", () => {
-  const home = parseHome({ ...full, lamps: full.lamps.slice(1) });
-  const steps = forRoles(home, { bedside_light: "off", main_light: "on" });
-  assert.deepEqual(steps.map((s) => [s.lamp.entity_id, s.want]), [["light.table_lamp", "on"]]);
-});
-
-test("lights that dim, with those nobody gave a part", () => {
-  const shelf = { role: "accent_light", entity_id: "light.shelf", name: "Shelf", dims: false };
-  const home = parseHome({ ...full, lamps: [full.lamps[0], shelf] });
-  assert.deepEqual(dimmableIds(home, ["light.shelf", "light.hall", "switch.desk"]), ["light.hall", "light.bedside"]);
+  const paths = (home: ReturnType<typeof parseHome> | null) => pagesFor(home).map((p) => p.path);
+  assert.deepEqual(paths(parseHome(empty)), ["/", "/today", "/routines", "/system"]);
+  assert.ok(paths(parseHome(full)).includes("/camera") && !paths(parseHome(full)).includes("/music"));
+  assert.ok(paths(null).includes("/music"));
+  assert.equal(pageAt("/system/server")?.name, "System");
 });
 
 test("names", () => {
-  const [bedside] = parseHome(full).lamps;
-  assert.equal(lampName(bedside), "Bedside lamp");
-  assert.equal(lampName({ ...bedside, name: "Night light" }), "Night light");
   assert.equal(listed(["a", "b", "c"]), "a, b and c");
-  assert.equal(energyId("switch.kettle"), "sensor.kettle_energy");
 });
 
 test("no device of one home is named in the dashboard", () => {

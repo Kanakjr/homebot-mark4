@@ -75,7 +75,7 @@ struct Sidebar: View {
         case .air: return home.purifier?.number("temperature").map { "\(Int($0.rounded()))°" }
         case .power: return home.totalWatts.map { "\(Int($0.rounded())) W" }
         case .monitor: return home.monitorText
-        case .devices: return home.clients.map(String.init)
+        case .devices: return home.checkWord
         }
     }
 

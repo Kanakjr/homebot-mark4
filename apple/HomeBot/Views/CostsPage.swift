@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// What the AI behind HomeBot costs, from its own records. Reached from Devices, not the sidebar.
+/// What the AI behind HomeBot costs, from its own records. Reached from System, not the sidebar.
 struct CostReport: Decodable, Equatable {
     struct Day: Decodable, Equatable { let day: String; let usd: Double; let features: [String: Double] }
     struct Part: Decodable, Equatable, Identifiable { let id: String; let usd: Double; let calls: Int; let seconds: Double; let tokens, unpriced: Int }
@@ -27,7 +27,7 @@ struct CostsPage: View {
             ScrollView {
                 VStack(spacing: 14) {
                     HStack(spacing: 10) {
-                        Button(action: back) { Image(systemName: "chevron.left").font(.system(size: 19, weight: .bold)).frame(width: 44, height: 44) }.buttonStyle(Press()).accessibilityLabel("Back to Devices")
+                        Button(action: back) { Image(systemName: "chevron.left").font(.system(size: 19, weight: .bold)).frame(width: 44, height: 44) }.buttonStyle(Press()).accessibilityLabel("Back to Insights")
                         PageTitle(text: "AI costs")
                     }
                     Loading(id: "costs" + range, load: { [range] in try await home.costReport(range) }) { r in

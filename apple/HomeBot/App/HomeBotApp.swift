@@ -29,7 +29,7 @@ struct HomeBotApp: App {
 enum Page: String, CaseIterable, Identifiable {
     case home, today, lights, routines, air, power, monitor, camera, music, cinema, printer, devices
     var id: String { rawValue }
-    var name: String { rawValue.capitalized }
+    var name: String { self == .devices ? "System" : rawValue.capitalized }
     var symbol: String {
         switch self {
         case .home: return "house"
@@ -111,7 +111,7 @@ struct RootView: View {
         case .music: MusicPage(wide: wide)
         case .cinema: CinemaPage(wide: wide)
         case .printer: PrinterPage(wide: wide)
-        case .devices: DevicesPage()
+        case .devices: SystemPage()
         }
     }
 }

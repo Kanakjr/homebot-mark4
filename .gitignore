@@ -105,7 +105,6 @@ npm-debug.log*
 
 # Docker
 docker-compose.override.yml
-transcoder/data/
 
 # Personal Document Submissions
 docs/*.pdf

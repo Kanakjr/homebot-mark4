@@ -414,5 +414,22 @@ import XCTest
         try await until("finished", 20) { t.phase == .listening && !t.said.isEmpty }
         print("GEMINI heard: \(t.heard) said: \(t.said)")
     }
+    /// The System page: what it reads, and a server that has none of it.
+    func testSystem() async throws {
+        let (h, url) = try await bot(); defer { h.stop() }
+        try await until("live") { h.link == .live }
+        let s = try await h.serverReport()
+        XCTAssertEqual(s.containers.map(\.name), ["notes", "home-cinema", "tunnel", "old-test"]); XCTAssertEqual(s.containers.map(\.words), ["Not healthy", "Up 19 hours", "Up 3 days", "Stopped"])
+        XCTAssertEqual(s.routes.map(\.target), ["this Mac:3001"]); XCTAssertEqual(s.backups.map(\.late), [false, true]); XCTAssertEqual(ago(s.backups[0].at), "9 hours ago")
+        let n = try await h.networkReport("day")
+        XCTAssertEqual(n.line("download", hours: 24, steps: 48).last, 300); XCTAssertEqual(n.clients.map(\.link), ["2.4 GHz", "Cable"])
+        let i = try await h.insightReport("week")
+        XCTAssertEqual(i.byKind.map(\.count), [12]); XCTAssertEqual(i.turns("binary_sensor.room_door").last?.value, 3); XCTAssertEqual(i.days, 7)
+        await h.loadCheck(); XCTAssertEqual(h.homeCheck?.worstFirst.map(\.id), ["b", "a"]); XCTAssertEqual(h.checkWord, "Check")
+        _ = try await fetchVoid(url.appendingPathComponent("test/sick/1"))
+        do { _ = try await h.serverReport(); XCTFail("nothing answers") } catch { XCTAssertEqual(error as? HomeError, .server(404)) }
+        await h.loadCheck(); XCTAssertEqual(h.checkWord, "Check") // one missed answer keeps the last
+        _ = try await fetchVoid(url.appendingPathComponent("test/sick/0"))
+    }
     private func fetchVoid(_ u: URL) async throws -> Int { try await URLSession.shared.data(from: u).0.count }
 }

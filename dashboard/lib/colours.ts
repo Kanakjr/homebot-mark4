@@ -1,10 +1,6 @@
 /** The ten lamp colours: reading the list, and telling which one a lamp is showing. The list itself comes from core. */
 import type { ColourChoice, ColourLamp, EntityInfo } from "./types";
 
-// The whites a lamp can make, when it does not say itself.
-const KELVIN_RANGE = [2500, 6500] as const;
-const RGB_TOLERANCE = 24;
-
 type Rgb = [number, number, number];
 
 function record(value: unknown): Record<string, unknown> {
@@ -60,59 +56,4 @@ export function shownLight(entity: EntityInfo | undefined): { kelvin: number } |
   const largest = Math.max(...rgb);
   if (largest === 0) return null;
   return { rgb: rgb.map((c) => Math.round((c * 255) / largest)) as Rgb };
-}
-
-function kelvinRange(entity: EntityInfo): readonly [number, number] {
-  const { min_color_temp_kelvin: low, max_color_temp_kelvin: high } = entity.attributes ?? {};
-  return typeof low === "number" && typeof high === "number" && low > 0 && high > low ? [low, high] : KELVIN_RANGE;
-}
-
-/** The id of the choice one lamp is showing, or null. */
-export function choiceForLamp(entity: EntityInfo | undefined, choices: ColourChoice[], lampId: string): string | null {
-  if (entity?.state !== "on") return null;
-  const shown = shownLight(entity);
-  if (!shown) return null;
-  const [low, high] = kelvinRange(entity);
-  const clamp = (k: number) => Math.min(high, Math.max(low, k));
-
-  let best: string | null = null;
-  let bestGap = Infinity;
-  for (const choice of choices) {
-    const want = choice.lamps.find((l) => l.entity_id === lampId);
-    let gap = Infinity;
-    if ("kelvin" in shown) {
-      if (want?.kelvin) gap = Math.abs(clamp(shown.kelvin) - clamp(want.kelvin));
-    } else if (want?.rgb) {
-      const difference = Math.max(...want.rgb.map((c, i) => Math.abs(c - shown.rgb[i])));
-      if (difference <= RGB_TOLERANCE) gap = difference;
-    }
-    if (gap < bestGap) {
-      best = choice.id;
-      bestGap = gap;
-    }
-  }
-  return best;
-}
-
-/** The choice every one of these lamps that is on is showing, or null. */
-export function choiceForRoom(entities: Record<string, EntityInfo | undefined>, choices: ColourChoice[]): string | null {
-  const shown = Object.keys(entities).filter((id) => entities[id]?.state === "on").map((id) =>
-    choiceForLamp(entities[id], choices, id),
-  );
-  return shown.length > 0 && shown.every((id) => id === shown[0]) ? shown[0] : null;
-}
-
-/** What to send one lamp. Never a brightness: each lamp keeps its own, and they count it differently. */
-export function lampParams(lamp: ColourLamp): { rgb_color: Rgb } | { color_temp_kelvin: number } {
-  return lamp.rgb ? { rgb_color: lamp.rgb } : { color_temp_kelvin: lamp.kelvin as number };
-}
-
-/** Core can answer 200 and still say the lamp did not change. */
-export function lampAnswered(reply: unknown): boolean {
-  return record(record(reply).result).success !== false;
-}
-
-/** The line to show after a tap, or null when every lamp answered. */
-export function failedMessage(lampNames: string[]): string | null {
-  return lampNames.length === 0 ? null : `${lampNames.join(" and ")} did not answer`;
 }

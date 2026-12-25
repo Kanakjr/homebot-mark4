@@ -205,6 +205,7 @@ final class HomeTests: XCTestCase {
             for (n, line) in try String(contentsOf: f, encoding: .utf8).components(separatedBy: "\n").enumerated() {
                 if f.lastPathComponent == "Lamps.swift", line.contains("static let") { continue }
                 if f.lastPathComponent == "History.swift", line.contains("return EnergyReport(") { continue } // the sample home's
+                if f.lastPathComponent == "System.swift", line.contains("entity_id: \"binary_sensor.room_door\"") { continue } // the sample home's
                 if f.lastPathComponent == "Talk.swift", line.contains(#"TalkCard(id: "devices""#) { continue }
                 for m in device.matches(in: line, range: NSRange(line.startIndex..., in: line)) {
                     let id = String(line[Range(m.range, in: line)!]); XCTAssertTrue(parts.contains(id), "\(f.lastPathComponent):\(n + 1) names \(id)")
@@ -278,5 +279,33 @@ final class HomeTests: XCTestCase {
         let all = #"{"type":"init","states":{},"entities":[{"entity_id":"a.b","state":5,"attributes":{}}]}"#
         XCTAssertEqual(try JSONDecoder().decode(LiveMessage.self, from: Data(all.utf8)).entities?.first?.state, "5.0")
         XCTAssertNil(try JSONDecoder().decode(LiveMessage.self, from: Data(#"{"type":"pong","timestamp":"t"}"#.utf8)).entity)
+    }
+
+    // MARK: System
+
+    func testContainersInTroubleComeFirst() {
+        func c(_ n: String, _ s: String = "running", _ h: String? = nil, _ u: String? = nil) -> Container { .init(name: n, image: n, status: s, health: h, uptime: u) }
+        XCTAssertEqual(Container.sorted([c("b"), c("old", "exited", "unhealthy"), c("sick", "running", "unhealthy"), c("a")]).map(\.name), ["sick", "a", "b", "old"])
+        XCTAssertEqual(c("x", "exited", "unhealthy").words, "Stopped") // its last note says nothing about now
+        XCTAssertEqual([c("a", "running", nil, "19h 22m").words, c("a", "running", nil, "1d 2h").words, c("a-b_c").title], ["Up 19 hours", "Up 1 day", "A b c"])
+        XCTAssertEqual(TunnelRoute(hostname: "x", service: "http://host.docker.internal:80/").target, "this Mac:80")
+    }
+    func testABackupIsLateOnlyByItsOwnRhythm() throws {
+        let b = try JSONDecoder().decode(BackupReport.self, from: Data(#"{"gdrive_mirror":{"last_sync":"2030-05-19 12:30:00","size":"23.2G"},"gdrive_snapshots":{"snapshots":[{"name":"a","size":"1G","date":"2030-05-01 02:00"},{"name":"b","size":"17G","date":"2030-05-10 02:00"}]}}"#.utf8))
+        let c = b.copies(now: BackupReport.date("2030-05-20T12:00:00")!)
+        XCTAssertEqual(c.map(\.late), [false, true]); XCTAssertEqual(c.map(\.size), ["23.2 GB", "17 GB"])
+        XCTAssertEqual(try JSONDecoder().decode(BackupReport.self, from: Data(#"{"status":"no_data"}"#.utf8)).copies(), [])
+    }
+    func testTrafficFallsInItsOwnStep() {
+        let now = ISO8601DateFormatter().date(from: "2030-05-20T12:00:00Z")!
+        func p(_ e: String, _ v: Double, _ t: String) -> NetworkReport.Point { .init(entity_id: e, value: v, ts: t) }
+        let r = NetworkReport(mesh_nodes: [], clients: [], bandwidth_history: [p("x_download", 10, "2030-05-20T11:50:00"), p("x_download", 30, "2030-05-20T11:40:00.123"), p("x_upload", 5, "2030-05-20T08:30:00")], stale: nil)
+        XCTAssertEqual(r.line("download", hours: 4, steps: 4, now: now), [nil, nil, nil, 20]); XCTAssertEqual(r.line("upload", hours: 4, steps: 4, now: now), [5, nil, nil, nil])
+        XCTAssertEqual([0, 512, 2714, 147_296].map(speedText), ["0 kB/s", "512 kB/s", "2.7 MB/s", "147 MB/s"])
+    }
+    func testDaysWithoutARecordAreNotZero() {
+        func r(_ d: String, _ n: Double) -> InsightReport.Row { .init(day: d, domain: "light", entity_id: nil, events: n, avg: nil, transitions: nil) }
+        let now = Calendar.current.date(from: DateComponents(year: 2030, month: 5, day: 20, hour: 9))!, x = InsightReport(days: 3, activity: [r("2030-05-19", 2), r("2030-05-19", 3), r("2030-05-20", 0)], presence: [], network: [])
+        XCTAssertEqual(x.perDay(x.done, now: now) { $0.events ?? 0 }.map(\.value), [nil, 5, 0]); XCTAssertEqual(x.byKind.map(\.count), [5])
     }
 }

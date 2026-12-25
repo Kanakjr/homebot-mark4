@@ -1,6 +1,5 @@
 /** Reading the /api/modes replies, and what to say after a mode was run. */
 
-import { listed } from "./home.ts";
 import type { Mode, ModeLamp, ModeRunResult, ModesResponse } from "./types";
 
 function record(value: unknown): Record<string, unknown> {
@@ -57,13 +56,4 @@ export function parseRunResult(reply: unknown): ModeRunResult {
     failed: (Array.isArray(body.failed) ? body.failed : []).map(text).filter(Boolean),
     active: text(body.active) || null,
   };
-}
-
-/** The line to show after a run, or null when everything answered. */
-export function runMessage(result: ModeRunResult, modeName: string): string | null {
-  const name = result.name || modeName;
-  if (result.status === "ok") return null;
-  if (result.status === "failed") return `${name} did not start, nothing answered`;
-  if (result.failed.length === 0) return `${name} is on, but not everything answered`;
-  return `${name} is on, but ${listed(result.failed)} did not answer`;
 }

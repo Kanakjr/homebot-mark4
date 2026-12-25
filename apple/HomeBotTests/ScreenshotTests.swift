@@ -50,6 +50,11 @@ final class ScreenshotTests: XCTestCase {
             try await draw(RootView().environment(home), name, size, dark, scene, dir)
         }
         UserDefaults.standard.removeObject(forKey: "costs")
+        for (name, tab, dark, size) in [("system-server", "server", false, land), ("system-server-dark", "server", true, land), ("system-server-port", "server", false, port), ("system-network", "network", false, land), ("system-network-dark", "network", true, port), ("system-insights", "insights", false, land), ("system-insights-dark", "insights", true, port)] {
+            let home = HomeStore(); home.startDemo(); let d = UserDefaults.standard; d.set("devices", forKey: "page"); d.set(tab, forKey: "tab"); d.set(size == land, forKey: "sidebarWide"); d.set(dark ? "dark" : "light", forKey: "theme")
+            try await draw(RootView().environment(home), name, size, dark, scene, dir)
+        }
+        UserDefaults.standard.removeObject(forKey: "tab")
         try await draw(RootView().environment(HomeStore()), "setup", land, false, scene, dir)
         for (name, scene_, look, size) in [("talk-a-listen", "listen", "aurora", land), ("talk-a-lamp", "lamp", "aurora", land), ("talk-a-recipe", "recipe", "aurora", port), ("talk-a-chart", "chart", "aurora", land), ("talk-a-think", "thinking", "aurora", land),
                                            ("talk-b-listen", "listen", "night", land), ("talk-b-lamp", "lamp", "night", port), ("talk-b-recipe", "recipe", "night", land), ("talk-b-film", "film", "night", land), ("talk-b-think", "thinking", "night", port)] {

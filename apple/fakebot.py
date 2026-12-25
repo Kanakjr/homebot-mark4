@@ -177,6 +177,33 @@ def home_layout():
     if which[0] == "locked": return JSONResponse({"detail": "This key may not"}, 403)
     if which[0] == "broken": return JSONResponse({"detail": "boom"}, 500)
     return HOMES[which[0]]
+sick = [False]  # a server where nothing of the System page answers
+def ago(hours): return time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(time.time() - hours * 3600))
+def system(reply): return JSONResponse({"detail": "Not Found"}, 404) if sick[0] else reply
+@app.get("/api/server/containers")
+def containers():
+    c = lambda n, s, h, u: {"name": n, "image": n, "status": s, "health": h, "ports": "", "started_at": "", "uptime": u}
+    return system({"containers": [c("home-cinema", "running", "healthy", "19h 22m"), c("tunnel", "running", None, "3d 1h"), c("notes", "running", "unhealthy", "2h 5m"), c("old-test", "exited", "unhealthy", None)]})
+@app.get("/api/server/tunnel")
+def tunnel(): return system({"routes": [{"hostname": "home.example.com", "service": "http://host.docker.internal:3001"}], "domain": "example.com"})
+@app.get("/api/server/backups")
+def backups(): return system({"last_updated": ago(9), "gdrive_mirror": {"last_sync": ago(9), "size": "12.4G"}, "gdrive_snapshots": {"snapshots": [{"name": "a", "size": "9.8G", "date": ago(24 * 20)}]}})
+@app.get("/api/home-check")
+def home_check(): return system({"state": "ok", "checked": "now", "status": "warn", "findings": [{"id": "a", "level": 1, "title": "Small", "meaning": "m", "step": "s"}, {"id": "b", "level": 2, "title": "Big", "meaning": "m", "step": "s"}]})
+@app.get("/api/network")
+def network(hours: int = 24):
+    at = time.strftime("%Y-%m-%dT%H:%M:%S", time.gmtime(time.time() - 600))
+    c = lambda n, k, d, u: {"entity_id": "device_tracker." + n, "friendly_name": n, "state": "home", "ip": "192.0.2.7", "mac": "", "connection_type": k, "deco_device": "", "down_kbps": d, "up_kbps": u}
+    return system({"mesh_nodes": [{"entity_id": "n", "friendly_name": "Hallway", "state": "home"}], "clients": [c("lamp", "band2_4", 0, 0), c("computer", "wired", 2048, 100)],
+                   "bandwidth_history": [{"entity_id": "sensor.computer_download_speed", "value": 300.0, "ts": at}], "stale": False})
+@app.get("/api/analytics")
+def analytics(metric: str, hours: int = 24):
+    day = time.strftime("%Y-%m-%d")
+    return system({"data": {"activity": [{"day": day, "domain": "light", "events": 12}, {"day": day, "domain": "sensor", "events": 900}],
+                            "presence": [{"day": day, "entity_id": "binary_sensor.room_door", "state": "on", "transitions": 6}],
+                            "network": [{"day": day, "entity_id": "sensor.computer_download_speed", "avg": 300.0, "max": 500.0, "samples": 9}]}[metric]})
+@app.get("/test/sick/{n}")
+def be_sick(n: int): sick[0] = bool(n); return {}
 @app.get("/test/home")
 def test_home(which_: str = Query("yours", alias="which")): which[0] = which_; return {}
 

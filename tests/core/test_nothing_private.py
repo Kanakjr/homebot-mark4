@@ -8,8 +8,8 @@ import pytest
 ROOT = Path(__file__).resolve().parents[2]
 # Kept in the private repository only
 NOT_RELEASED = (
-    "imggen/", "tests/imggen/", "tests/llm/", "tests/fetch_", ".agents/", "transcoder/",
-    "dashboard/app/transcoder/", "dashboard/app/api/transcoder/", "config/imggen_models", "data/", "core/migrate_legacy.py",
+    "imggen/", "tests/imggen/", "tests/llm/", "tests/fetch_", ".agents/",
+    "config/imggen_models", "data/", "core/migrate_legacy.py",
     "scripts/generate_and_send_perspectives.py", "scripts/export_training_dataset.py",
 )
 MAC = r"(?<![0-9A-Za-z])[0-9A-Fa-f]{2}(?:([:_-])[0-9A-Fa-f]{2})(?:\1[0-9A-Fa-f]{2}){4}(?![0-9A-Za-z])"
@@ -21,7 +21,7 @@ RULES = {
     "a password in a database address": r"postgres(?:ql)?://\w+:(?!CHOOSE_A_PASSWORD@)[^\s@{$<\"']+@",
     "a bot token": r"\b\d{8,10}:[A-Za-z0-9_-]{35}\b",
 }
-PRIVATE_IMPORT = re.compile(r"^\s*(?:from|import)\s+(?:imggen|transcoder)\b", re.M)
+PRIVATE_IMPORT = re.compile(r"^\s*(?:from|import)\s+imggen\b", re.M)
 
 
 def made_up(address: str) -> bool:

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { parseModes, parseRunResult, runMessage } from "./modes.ts";
+import { parseModes, parseRunResult } from "./modes.ts";
 
 const study = {
   id: "study",
@@ -45,21 +45,4 @@ test("reads a run result, and refuses one without a status", () => {
   const reply = { status: "partial", mode: "study", name: "Study", failed: ["Bedside"], active: null };
   assert.deepEqual(parseRunResult(reply), reply);
   assert.throws(() => parseRunResult({ detail: "No such mode" }));
-});
-
-test("says nothing when everything answered", () => {
-  assert.equal(runMessage(parseRunResult({ status: "ok", name: "Study" }), "Study"), null);
-});
-
-test("names what did not answer", () => {
-  const say = (failed: string[]) => runMessage(parseRunResult({ status: "partial", name: "Study", failed }), "Study");
-  assert.equal(say(["Bedside"]), "Study is on, but Bedside did not answer");
-  assert.equal(say(["Bedside", "Table lamp"]), "Study is on, but Bedside and Table lamp did not answer");
-  assert.equal(say(["A", "B", "C"]), "Study is on, but A, B and C did not answer");
-  assert.equal(say([]), "Study is on, but not everything answered");
-});
-
-test("does not claim a mode is on when nothing answered", () => {
-  const result = parseRunResult({ status: "failed", failed: ["Bedside"] });
-  assert.equal(runMessage(result, "Movie"), "Movie did not start, nothing answered");
 });

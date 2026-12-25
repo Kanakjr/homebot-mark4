@@ -24,6 +24,7 @@ final class HomeStore {
     private(set) var answer: String?
     private(set) var asking = false
     private(set) var demo = false
+    var homeCheck: HomeCheck?
 
     var heardNeeds: [Need]? // see History.swift
 
@@ -113,7 +114,7 @@ final class HomeStore {
 
     func forget() {
         stop(); Server.forget(); client = nil; demo = false
-        adopt(nil); entities = [:]; wishes = [:]; power = []; lastSeen = nil; mode = nil; before = nil; modes = RoomMode.builtIn; colours = ColourChoice.builtIn; modeRun += 1; accepted = [:]; heardNeeds = nil; routines = nil; routinesTurn += 1
+        adopt(nil); entities = [:]; wishes = [:]; power = []; lastSeen = nil; mode = nil; before = nil; modes = RoomMode.builtIn; colours = ColourChoice.builtIn; modeRun += 1; accepted = [:]; heardNeeds = nil; homeCheck = nil; routines = nil; routinesTurn += 1
         if let u = Self.cacheURL { try? FileManager.default.removeItem(at: u) }
         link = .setup
     }
@@ -180,7 +181,7 @@ final class HomeStore {
             var n = 0
             while !Task.isCancelled {
                 try? await ws.send(.string(#"{"type":"ping"}"#))
-                if n % 38 == 0 { await self?.loadPower(); await self?.loadNeeds() } // about every five minutes
+                if n % 38 == 0 { await self?.loadPower(); await self?.loadNeeds(); await self?.loadCheck() } // about every five minutes
                 if n > 0, n % 38 == 0, let s = self { _ = try? await s.loadLayout(c); await s.loadModes(); await s.loadColours() }
                 n += 1
                 try? await Task.sleep(for: .seconds(8))
@@ -630,7 +631,7 @@ final class HomeStore {
 
     func startDemo(offline: Bool = false, busy: Bool = false) {
         stop(); client = nil; demo = true; adopt(.sample); modes = RoomMode.builtIn; colours = ColourChoice.builtIn; mode = nil; modeRun += 1; accepted = [:]
-        take(Demo.entities + (busy ? Demo.busy : [])); speakers = Demo.speakers; hold = nil; shelves = Demo.shelves; comingUp = Demo.shelves.crates[1].songs; cinema = CinemaStore(); cinema.sample(Demo.cinema, Demo.films, Demo.screens(playing: busy)); power = Demo.power(); heardNeeds = Demo.needs
+        homeCheck = Demo.check; take(Demo.entities + (busy ? Demo.busy : [])); speakers = Demo.speakers; hold = nil; shelves = Demo.shelves; comingUp = Demo.shelves.crates[1].songs; cinema = CinemaStore(); cinema.sample(Demo.cinema, Demo.films, Demo.screens(playing: busy)); power = Demo.power(); heardNeeds = Demo.needs
         routines = Demo.routines; prints = Demo.prints(); printNow = busy ? prints.first?.id : nil; printArt = Demo.printArt(); printShape = nil
         lastSeen = Date().addingTimeInterval(offline ? -480 : 0)
         link = offline ? .offline : .live
@@ -638,14 +639,14 @@ final class HomeStore {
     /// Back to the real home, if this iPad knows one.
     func leaveDemo() {
         demo = false; adopt(nil); entities = [:]; wishes = [:]; coloured = [:]; accepted = [:]; power = []; lastSeen = nil; mode = nil; before = nil; modeRun += 1
-        speakers = []; hold = nil; shelves = nil; shelvesProblem = nil; comingUp = []; cinema = CinemaStore(); printerBusy = nil; heardNeeds = nil; prints = []; printNow = nil; printArt = [:]; printShape = nil; routines = nil; routinesTurn += 1
+        speakers = []; hold = nil; shelves = nil; shelvesProblem = nil; comingUp = []; cinema = CinemaStore(); printerBusy = nil; heardNeeds = nil; homeCheck = nil; prints = []; printNow = nil; printArt = [:]; printShape = nil; routines = nil; routinesTurn += 1
         link = .setup
         start()
     }
     /// Another sample home, for tests and pictures.
     func pretendHome(_ l: HomeLayout, _ list: [Entity], modes m: [RoomMode], colours c: [ColourChoice]) {
         guard demo else { return }
-        adopt(l); modes = m; colours = c; take(list); heardNeeds = []
+        adopt(l); modes = m; colours = c; take(list); heardNeeds = []; homeCheck = nil
     }
     func pretend(_ id: String, _ edit: (inout Entity) -> Void) { if demo, var e = entities[id] { edit(&e); entities[id] = e } }
     private func apply(_ s: LampState, to lamp: Lamp) {

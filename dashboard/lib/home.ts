@@ -84,47 +84,7 @@ export function parseHome(reply: unknown): HomeLayout {
   };
 }
 
-// Pages that are about one kind of device, and what to say when the home has none.
-const PAGES: Record<string, { there: (home: HomeLayout) => boolean; missing: string }> = {
-  "/cameras": { there: (h) => h.cameras.length > 0, missing: "No camera is set up" },
-  "/energy": { there: (h) => h.plugs.length > 0, missing: "No plugs that measure power are set up" },
-  "/network": { there: (h) => h.parts.includes("wifi"), missing: "No Wi-Fi router is set up" },
-  "/lights": { there: (h) => h.lamps.length > 0, missing: "No lamps are set up" },
-  "/media": { there: (h) => h.parts.includes("downloads"), missing: "No download client is set up" },
-};
-
-/** Why a page has nothing to show, or null when it has. Until the layout is known (null) every page counts. */
-export function missingFrom(home: HomeLayout | null, path: string): string | null {
-  const page = PAGES[path];
-  return home && page && !page.there(home) ? page.missing : null;
-}
-
-/** "Table" is a lamp, so it reads "Table lamp"; a name that says so already stays as it is. */
-export const lampName = (lamp: HomeLamp) => (/lamp|light|bulb/i.test(lamp.name) ? lamp.name : `${lamp.name} lamp`);
-
-export const hasPrinter = (home: HomeLayout) => home.parts.includes("printer");
-
 /** a, b and c */
 export function listed(names: string[]): string {
   return names.length < 2 ? (names[0] ?? "") : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
-}
-
-/** What each lamp should do in a scene, by the part it plays. A part this home has no lamp for is left out. */
-export function forRoles<T>(home: HomeLayout, wanted: Partial<Record<HomeLamp["role"], T>>): { lamp: HomeLamp; want: T }[] {
-  return home.lamps.flatMap((lamp) => {
-    const want = wanted[lamp.role];
-    return want === undefined ? [] : [{ lamp, want }];
-  });
-}
-
-/** Every light that dims: the lamps with a part, and any other light.* the home has. */
-export function dimmableIds(home: HomeLayout, entityIds: string[]): string[] {
-  const only = new Set(home.lamps.filter((l) => !l.dims).map((l) => l.entity_id));
-  const own = home.lamps.filter((l) => l.dims).map((l) => l.entity_id);
-  return [...new Set([...entityIds.filter((id) => id.startsWith("light.") && !only.has(id)), ...own])];
-}
-
-/** The id core gives the energy reading of a plug: switch.kettle has sensor.kettle_energy. */
-export function energyId(plugId: string): string {
-  return `sensor.${plugId.slice(plugId.indexOf(".") + 1)}_energy`;
 }

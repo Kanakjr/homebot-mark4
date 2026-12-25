@@ -1,5 +1,5 @@
 // HomeBot High-Performance Service Worker
-const CACHE_NAME = 'homebot-shell-v1';
+const CACHE_NAME = 'homebot-shell-v2';
 const STATIC_ASSETS = [
   '/',
   '/manifest.webmanifest',

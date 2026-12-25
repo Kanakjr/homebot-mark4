@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { choiceForLamp, choiceForRoom, failedMessage, lampAnswered, lampParams, parseColours, shownLight } from "./colours.ts";
+import { parseColours, shownLight } from "./colours.ts";
 
 const TABLE = "light.table_lamp";
 const BED = "light.bedside";
@@ -59,69 +59,9 @@ test("a home without colour lamps has an empty list", () => {
   assert.deepEqual(parseColours({ colours: [] }), []);
 });
 
-test("each lamp marks every choice it was set to", () => {
-  for (const choice of colours) {
-    for (const want of choice.lamps) {
-      let attributes: Record<string, unknown> = { rgb_color: want.rgb, color_temp: null };
-      if (want.kelvin) {
-        // the bedside lamp stops at 2500 K
-        const kelvin = want.entity_id === BED ? Math.max(2500, want.kelvin) : want.kelvin;
-        attributes = { rgb_color: null, color_temp: kelvin };
-      }
-      assert.equal(choiceForLamp(lamp(attributes), colours, want.entity_id), choice.id, `${choice.id} ${want.entity_id}`);
-    }
-  }
-});
-
-test("a dimmed colour is scaled up before it is compared", () => {
-  assert.equal(choiceForLamp(lamp({ rgb_color: [0, 44, 128], color_temp: 0 }), colours, TABLE), "ocean");
-});
-
-test("a colour further than 24 from every choice marks nothing", () => {
-  assert.equal(choiceForLamp(lamp({ rgb_color: [0, 111, 255] }), colours, TABLE), "ocean");
-  assert.equal(choiceForLamp(lamp({ rgb_color: [0, 112, 255] }), colours, TABLE), null);
-});
-
-test("a colour is judged against that lamp's colour of the pair", () => {
-  assert.equal(choiceForLamp(lamp({ rgb_color: [24, 225, 255] }), colours, BED), "ocean");
-  assert.equal(choiceForLamp(lamp({ rgb_color: [24, 225, 255] }), colours, TABLE), null);
-});
-
 test("a reported white wins over a colour", () => {
   const both = lamp({ color_temp: 4100, rgb_color: [0, 87, 255] });
-  assert.equal(choiceForLamp(both, colours, TABLE), "white");
+  assert.equal(shownLight(lamp({ rgb_color: [0, 0, 0], color_temp: 0 })), null);
+  assert.deepEqual(shownLight(lamp({ rgb_color: [0, 44, 128], color_temp: 0 })), { rgb: [0, 88, 255] });
   assert.deepEqual(shownLight({ ...both, color_temp_kelvin: 6000 }), { kelvin: 6000 });
-});
-
-test("off, unavailable or silent lamps mark nothing", () => {
-  assert.equal(choiceForLamp(lamp({ color_temp: 2700 }, "off"), colours, TABLE), null);
-  assert.equal(choiceForLamp(lamp({ color_temp: 2700 }, "unavailable"), colours, TABLE), null);
-  assert.equal(choiceForLamp(undefined, colours, TABLE), null);
-  for (const attributes of [{}, { rgb_color: null }, { rgb_color: [0, 0, 0], color_temp: 0 }, { rgb_color: [1] }]) {
-    assert.equal(choiceForLamp(lamp(attributes), colours, TABLE), null);
-  }
-});
-
-test("the room marks a choice only when every lamp that is on shows it", () => {
-  const ocean = { [TABLE]: lamp({ rgb_color: [0, 87, 255] }), [BED]: lamp({ rgb_color: [24, 225, 255] }) };
-  assert.equal(choiceForRoom(ocean, colours), "ocean");
-  assert.equal(choiceForRoom({ ...ocean, [BED]: lamp({ color_temp: 2700 }) }, colours), null);
-  assert.equal(choiceForRoom({ ...ocean, [BED]: lamp({}) }, colours), null);
-  assert.equal(choiceForRoom({ ...ocean, [BED]: lamp({ color_temp: 2700 }, "off") }, colours), "ocean");
-  assert.equal(choiceForRoom({ [TABLE]: lamp({}, "off"), [BED]: lamp({}, "off") }, colours), null);
-  assert.equal(choiceForRoom({}, colours), null);
-});
-
-test("never sends a brightness", () => {
-  for (const want of colours.flatMap((c) => c.lamps)) {
-    assert.deepEqual(Object.keys(lampParams(want)), [want.rgb ? "rgb_color" : "color_temp_kelvin"]);
-  }
-});
-
-test("names the lamps that did not answer", () => {
-  assert.equal(failedMessage([]), null);
-  assert.equal(failedMessage(["Bedside lamp"]), "Bedside lamp did not answer");
-  assert.equal(failedMessage(["Table lamp", "Bedside lamp"]), "Table lamp and Bedside lamp did not answer");
-  assert.equal(lampAnswered({ success: true, result: { success: false } }), false);
-  assert.equal(lampAnswered({ success: true, result: { is_on: true } }), true);
 });

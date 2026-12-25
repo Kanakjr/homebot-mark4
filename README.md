@@ -17,6 +17,7 @@ Lamps, air, power, music, the 3D printer: see it, tap it, or just say it.
 - **Rooms, not switches.** Five modes, from Bright to Goodnight, and colours that suit every lamp.
 - **Looks after itself.** Turns off forgotten lamps, clears dusty air, and leaves alone what you changed by hand.
 - **Remembers the day.** Power, air, doors and lamps as charts, by day, week or month.
+- **Watches the server too.** Containers, backups, the network and anything that needs attention, on one System page.
 - **Only what you have.** Nine plugins, all optional. What your home lacks never appears.
 - **Runs at home.** Your own server, database and keys.
 
@@ -26,6 +27,8 @@ Lamps, air, power, music, the 3D printer: see it, tap it, or just say it.
 | **Talk**: it looks through the camera and answers | **Music**: what is on, and what fits the mood |
 | ![Films to carry on with, and picks for tonight](docs/images/cinema.webp) | ![A printed model in 3D with both cameras](docs/images/printer.webp) |
 | **Cinema**: carry on, or pick something for tonight | **Printer**: the model in 3D, as it grows |
+| ![Containers, backups and tunnel addresses of a sample home](docs/images/server.webp) | ![A week of a sample home in bars](docs/images/insights.webp) |
+| **Server**: containers, tunnel and backups | **Insights**: what the week was like, and what the AI cost |
 
 ## Start
 
@@ -44,7 +47,7 @@ Open <http://localhost:3001>. The home is empty until you [add your devices](doc
 | | |
 |---|---|
 | **iPad app** | The full experience: rooms, talk, charts, a rest screen. SwiftUI, built with Xcode. |
-| **Web dashboard** | The same home in any browser. |
+| **Web dashboard** | The same pages in any browser, from phone to desktop. |
 | **Telegram** | Chat, voice notes and quick buttons, for the people you allow. |
 
 ## What leaves your home

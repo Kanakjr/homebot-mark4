@@ -1,15 +1,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { costName, parseCosts } from "./costs.ts";
+import { COST_PARTS, costColour, costName, dollars } from "./costs.ts";
 
-test("reads costs, biggest first, and leaves out what cost nothing", () => {
-  const r = parseCosts({ currency: "USD", estimate: true, total: 0.9, today: 0.2, features: [{ id: "chat", usd: 0.1 }, { id: "ipad_talk", usd: 0.8 }, { id: "x", usd: 0 }, null] });
-  assert.deepEqual(r.features.map((f) => f.id), ["ipad_talk", "chat"]);
-  assert.equal(r.today, 0.2);
+test("every part has its own colour, and an unknown one is Other", () => {
+  assert.equal(new Set(COST_PARTS.map(costColour)).size, COST_PARTS.length);
+  assert.equal(costName("something new"), "Other");
 });
 
-test("refuses something that is not a cost report", () => {
-  assert.throws(() => parseCosts({ detail: "Not Found" }));
-  assert.throws(() => parseCosts(null));
-  assert.equal(costName("something new"), "Other");
+test("small amounts are not shown as nothing", () => {
+  assert.deepEqual([0, 0.001, 0.9].map(dollars), ["$0.00", "<$0.01", "$0.90"]);
 });

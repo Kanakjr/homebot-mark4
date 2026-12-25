@@ -47,6 +47,17 @@
     --hb-compare: #c3cce0;
     --hb-fill: #ffc98f;
     --hb-handle: #9c4f1f;
+    --hb-lamp: #d96c2c;
+    --hb-button: rgba(255, 255, 255, 0.45);
+    --hb-solid: #ffffff;
+    --hb-dial: #ffffff;
+    --hb-air-on: #0b3f86;
+    --hb-dial-track: rgba(255, 255, 255, 0.28);
+    --hb-air-seg: rgba(255, 255, 255, 0.24);
+    --hb-needs: #ffefd6;
+    --hb-needs-ink: #7a3200;
+    --hb-needs-card: linear-gradient(135deg, #fff3df, #ffe2be);
+    --hb-fade: rgba(221, 228, 230, 0.8);
     --hb-backdrop: radial-gradient(circle at 100% 0%, #ffe1d2 0, rgba(255, 225, 210, 0) 50vw),
       radial-gradient(circle at 0% 100%, #cfe6ff 0, rgba(207, 230, 255, 0) 50vw), linear-gradient(#eef2fb, #eef2fb);
     --hb-shadow: 0 10px 30px rgba(50, 80, 150, 0.1);
@@ -107,6 +118,17 @@
     --hb-compare: #46557f;
     --hb-fill: #f5c383;
     --hb-handle: #ffffff;
+    --hb-lamp: #ffb760;
+    --hb-button: rgba(160, 185, 255, 0.13);
+    --hb-solid: rgba(160, 185, 255, 0.13);
+    --hb-dial: #52b4f3;
+    --hb-air-on: #3f8cff;
+    --hb-dial-track: rgba(160, 185, 255, 0.13);
+    --hb-air-seg: rgba(160, 185, 255, 0.13);
+    --hb-needs: #4a2f12;
+    --hb-needs-ink: #ffdfa8;
+    --hb-needs-card: linear-gradient(135deg, #4a3520, #33233a);
+    --hb-fade: rgba(20, 31, 66, 0.75);
     --hb-backdrop: linear-gradient(135deg, #101b3c 0%, #0c1430 55%, #1b1838 100%);
     --hb-shadow: 0 0 0 rgba(0, 0, 0, 0);
 
@@ -193,6 +215,7 @@
   .card-air {
     background-color: rgb(var(--hb-card-rgb));
     background-image: var(--hb-card);
+    background-origin: border-box;
     border: 1px solid var(--hb-card-line);
     border-radius: 26px;
     box-shadow: var(--hb-shadow);
@@ -325,15 +348,18 @@
   }
 
   .page-title {
-    font-size: 28px;
-    line-height: 1.2;
+    font-size: 34px;
+    min-height: 52px;
+    display: flex;
+    align-items: center;
+    line-height: 1.15;
     font-weight: 700;
     color: var(--hb-ink);
   }
   .card-title {
     font-size: 17px;
     line-height: 1.3;
-    font-weight: 600;
+    font-weight: 700;
   }
   .big-number {
     font-size: 36px;
@@ -342,6 +368,49 @@
     font-variant-numeric: tabular-nums;
   }
 
+  /* Everything that can be pressed gives a little, as in the app. */
+  .press {
+    transition: transform 0.2s cubic-bezier(0.3, 1.4, 0.6, 1), opacity 0.2s;
+  }
+  .press:active:not(:disabled) {
+    transform: scale(0.97);
+    opacity: 0.85;
+  }
+  .press:disabled {
+    cursor: not-allowed;
+  }
+  /* Out-of-date readings: visible, but plainly not live and not touchable. */
+  .frozen {
+    filter: saturate(0.15);
+    opacity: 0.6;
+    pointer-events: none;
+  }
+  .popover {
+    border-radius: 22px;
+    background: rgb(var(--hb-card-rgb));
+    color: var(--hb-ink);
+    box-shadow: 0 16px 40px rgba(10, 20, 60, 0.22);
+  }
+  .field {
+    height: 48px;
+    min-width: 0;
+    border-radius: 16px;
+    padding: 0 16px;
+    font-size: 16px;
+    background: var(--hb-track);
+    color: var(--hb-ink);
+    outline-offset: 1px;
+  }
+  .field::placeholder {
+    color: var(--hb-muted);
+    opacity: 1;
+  }
+  .rise {
+    animation: rise 0.9s ease-out both;
+  }
+  .appear {
+    animation: appear 0.3s ease-out both;
+  }
   /* Sliders: a tall rounded bar, filled up to --v (a percentage), with a slim handle. */
   .light-slider {
     -webkit-appearance: none;
@@ -398,65 +467,50 @@
   display: none;
 }
 
-/* react-grid-layout */
-.react-grid-layout {
-  position: relative;
-  transition: height 200ms ease;
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(26px);
+  }
 }
-.react-grid-item {
-  transition: all 200ms ease;
-  transition-property: left, top, width, height;
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
 }
-.react-grid-item.cssTransforms {
-  transition-property: transform, width, height;
+@keyframes drop {
+  from {
+    opacity: 0;
+    transform: translateY(-24px);
+  }
 }
-.react-grid-item.resizing {
-  z-index: 1;
-  will-change: width, height;
+@keyframes spin-slow {
+  to {
+    transform: rotate(360deg);
+  }
 }
-.react-grid-item.react-draggable-dragging {
-  transition: none;
-  z-index: 3;
-  will-change: transform;
+
+.poster-rows {
+  --h: 100cqh;
+  display: grid;
+  width: 100%;
+  grid-auto-flow: column;
+  grid-template-rows: 100cqh;
+  grid-auto-columns: calc((var(--h) - 52px) / 1.42);
+  gap: 14px 13px;
+  overflow-x: auto;
+  padding-right: 18px;
 }
-.react-grid-item > .react-resizable-handle {
-  position: absolute;
-  width: 20px;
-  height: 20px;
+@container (min-height: 520px) {
+  .poster-rows {
+    --h: calc((100cqh - 14px) / 2);
+    grid-template-rows: repeat(2, var(--h));
+  }
 }
-.react-grid-item > .react-resizable-handle::after {
-  content: "";
-  position: absolute;
-  right: 6px;
-  bottom: 6px;
-  width: 8px;
-  height: 8px;
-  border-right: 2px solid rgb(var(--hb-muted-rgb) / 0.6);
-  border-bottom: 2px solid rgb(var(--hb-muted-rgb) / 0.6);
-  border-radius: 0 0 4px 0;
+
+@keyframes print-head {
+  to { left: 86%; }
 }
-.react-grid-item > .react-resizable-handle.react-resizable-handle-se {
-  bottom: 0;
-  right: 0;
-  cursor: se-resize;
-}
-.react-grid-item > .react-resizable-handle.react-resizable-handle-e {
-  right: 0;
-  top: 50%;
-  margin-top: -10px;
-  cursor: e-resize;
-}
-.react-grid-item > .react-resizable-handle.react-resizable-handle-s {
-  bottom: 0;
-  left: 50%;
-  margin-left: -10px;
-  cursor: s-resize;
-}
-.react-grid-item.react-grid-placeholder {
-  background: rgb(var(--hb-accent-rgb) / 0.1);
-  border: 1px dashed rgb(var(--hb-accent-rgb) / 0.5);
-  border-radius: 26px;
-  opacity: 1;
-  transition-duration: 100ms;
-  z-index: 2;
+.print-head {
+  animation: print-head 2.4s ease-in-out infinite alternate;
 }

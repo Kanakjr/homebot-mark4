@@ -13,6 +13,7 @@ func money(_ v: Double, _ currency: String, _ digits: Int) -> String { v.formatt
 struct Loading<Report: Equatable, Content: View>: View {
     let id: String
     var every: Duration = .seconds(60)
+    var failed = "The history didn’t load. Trying again."
     let load: () async throws -> Report
     @ViewBuilder let content: (Report) -> Content
     @Environment(HomeStore.self) private var home
@@ -37,7 +38,7 @@ struct Loading<Report: Equatable, Content: View>: View {
                 } catch {
                     if Task.isCancelled { return }
                     if shown != id { report = nil } // never show one period under another's name
-                    problem = error as? HomeError == .server(404) ? "HomeBot needs its update before it can show history." : "The history didn’t load. Trying again."
+                    problem = error as? HomeError == .server(404) ? "HomeBot needs its update before it can show this." : failed
                 }
                 try? await Task.sleep(for: report == nil ? .seconds(8) : every)
             }

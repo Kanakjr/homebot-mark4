@@ -16,7 +16,7 @@ export interface HomeCheckReport {
   findings: HomeCheckFinding[];
 }
 
-export const SHOWN = 3;
+export const SHOWN = 4;
 
 export type HomeCheckView =
   | { kind: "calm"; text: string }

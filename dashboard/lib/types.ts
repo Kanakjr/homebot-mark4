@@ -1,7 +1,4 @@
-export interface ChatRequest {
-  message: string;
-  chat_id?: number;
-}
+
 
 export interface ToolCallInfo {
   name: string;
@@ -10,54 +7,12 @@ export interface ToolCallInfo {
   duration_ms?: number;
 }
 
-export interface ChatResponse {
-  response: string;
-  tool_calls: ToolCallInfo[];
-  duration_ms: number;
-}
-
 export interface HealthResponse {
   status: string;
   tools_registered: number;
   entities_loaded: number;
   model: string;
   plugins?: { id: string; name: string; status: string; entity_count: number }[];
-}
-
-export interface CostReport {
-  currency: string;
-  estimate: boolean;
-  total: number;
-  today: number;
-  features: { id: string; usd: number }[];
-}
-
-export interface SpotifyDevice {
-  id: string;
-  is_active: boolean;
-  is_private_session: boolean;
-  is_restricted: boolean;
-  name: string;
-  supports_volume: boolean;
-  type: string;
-  volume_percent: number | null;
-}
-
-export interface SpotifyDevicesResponse {
-  devices: SpotifyDevice[];
-}
-
-export interface ToolInfo {
-  name: string;
-  description: string;
-}
-
-export interface SkillInfo {
-  name: string;
-  description: string;
-  mode: string;
-  trigger_type: string;
-  active: boolean;
 }
 
 export interface SkillDetail {
@@ -107,20 +62,6 @@ export interface SkillExecuteResponse {
   skill_name: string;
   result: string;
   duration_ms: number;
-}
-
-export interface EventLogEntry {
-  entity_id: string;
-  old_state: string;
-  new_state: string;
-  event_type: string;
-  details: string;
-  ts: string;
-}
-
-export interface EventsResponse {
-  events: EventLogEntry[];
-  hours: number;
 }
 
 export interface MemoryFact {
@@ -217,120 +158,6 @@ export interface ServerMessage {
   created_at: string | null;
 }
 
-// --- Dashboard config types ---
-
-export type WidgetSize = "sm" | "md" | "lg" | "full";
-
-export type WidgetType =
-  | "stat"
-  | "toggle_group"
-  | "sensor_grid"
-  | "camera"
-  | "quick_actions"
-  | "weather"
-  | "scene_buttons"
-  | "weather_card"
-  | "gauge"
-  | "light_control"
-  | "climate_control"
-  | "printer"
-  | "air_purifier"
-  | "room_environment"
-  | "health"
-  | "presence"
-  | "power_chart"
-  | "bandwidth_chart"
-  | "smart_plug"
-  | "generative";
-
-export interface DashboardWidget {
-  id: string;
-  type: WidgetType;
-  title: string;
-  config: Record<string, unknown>;
-  size: WidgetSize;
-}
-
-export interface WidgetLayout {
-  i: string;
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-  minW?: number;
-  minH?: number;
-}
-
-export interface DashboardConfig {
-  widgets: DashboardWidget[];
-  layouts?: Record<string, WidgetLayout[]>;
-}
-
-export interface DashboardEditResponse {
-  config: DashboardConfig;
-  message: string;
-}
-
-export interface DashboardSummary {
-  summary: string;
-  generated_at: string;
-}
-
-// --- Network types ---
-
-export interface MeshNode {
-  entity_id: string;
-  friendly_name: string;
-  state: string;
-  ip: string;
-  mac: string;
-  model: string;
-  hw_version: string;
-  sw_version: string;
-  master: boolean;
-  internet_online: boolean;
-}
-
-export interface NetworkClient {
-  entity_id: string;
-  friendly_name: string;
-  state: string;
-  ip: string;
-  mac: string;
-  connection_type: string;
-  deco_device: string;
-  deco_mac: string;
-  down_kbps: number;
-  up_kbps: number;
-}
-
-export interface BandwidthSensor {
-  entity_id: string;
-  friendly_name: string;
-  state: number;
-  unit: string;
-}
-
-export interface BandwidthHistoryPoint {
-  entity_id: string;
-  value: number;
-  ts: string;
-}
-
-export interface NetworkResponse {
-  mesh_nodes: MeshNode[];
-  clients: NetworkClient[];
-  bandwidth_sensors: BandwidthSensor[];
-  bandwidth_history: BandwidthHistoryPoint[];
-  total_clients: number;
-  online_clients: number;
-  total_down_kbps: number;
-  total_up_kbps: number;
-  hours: number;
-  /** True when the router has not been reached: lists are empty, not real data. */
-  stale?: boolean;
-}
-
 // --- Energy types ---
 
 export interface EnergySensor {
@@ -361,67 +188,6 @@ export interface EnergyResponse {
   cost: EnergyCost;
 }
 
-// --- Analytics types ---
-
-export interface AnalyticsDataPoint {
-  day: string;
-  entity_id?: string;
-  domain?: string;
-  state?: string;
-  avg?: number;
-  max?: number;
-  samples?: number;
-  events?: number;
-  transitions?: number;
-}
-
-export interface AnalyticsResponse {
-  metric: string;
-  data: AnalyticsDataPoint[];
-  hours: number;
-}
-
-// --- Reports types ---
-
-export interface ReportEntitySummary {
-  entity_id: string;
-  avg: number;
-  peak: number;
-  days: number;
-}
-
-export interface ReportDailyPoint {
-  day: string;
-  entity_id: string;
-  avg: number;
-  max: number;
-}
-
-export interface ReportSummary {
-  hours: number;
-  energy: {
-    daily: ReportDailyPoint[];
-    top_consumers: ReportEntitySummary[];
-    total_kwh: number;
-    estimated_cost: number | null;
-    peak_power_w: number;
-    rate: number | null;
-    currency: string | null;
-  };
-  network: {
-    daily: ReportDailyPoint[];
-    top_entities: ReportEntitySummary[];
-  };
-  activity: {
-    data: AnalyticsDataPoint[];
-  };
-  trend: {
-    recent_avg_w: number;
-    previous_avg_w: number;
-    change_pct: number;
-  };
-}
-
 // --- Scene types ---
 
 export interface SceneEntity {
@@ -448,32 +214,6 @@ export interface SceneCreate {
   entity_ids: string[];
 }
 
-// --- Floorplan types ---
-
-export interface FloorplanDevice {
-  svg_id: string;
-  entity_id: string;
-  type: string;
-  label: string;
-  /** Where on the 1000 x 500 drawing. Left out: the usual place for this svg_id. */
-  x?: number;
-  y?: number;
-}
-
-export interface FloorplanRoom {
-  name: string;
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-}
-
-export interface FloorplanConfig {
-  devices: FloorplanDevice[];
-  /** The rooms of this home, on a 1000 x 500 drawing. Left out: a sample home. */
-  rooms?: FloorplanRoom[];
-}
-
 // --- Media types ---
 
 export interface Torrent {
@@ -493,89 +233,6 @@ export interface Torrent {
 export interface TorrentsResponse {
   torrents: Torrent[];
   count: number;
-}
-
-// --- Server / Tunnel types ---
-
-export interface ServerContainer {
-  name: string;
-  image: string;
-  status: string;
-  health: string | null;
-  ports: Record<string, number>;
-  started_at: string;
-  uptime: string;
-}
-
-export interface ServerContainersResponse {
-  containers: ServerContainer[];
-}
-
-export interface TunnelRoute {
-  hostname: string;
-  service: string;
-}
-
-export interface TunnelRoutesResponse {
-  routes: TunnelRoute[];
-  domain: string;
-}
-
-// --- Backup types ---
-
-export interface BackupArchive {
-  name: string;
-  size: string;
-  date: string;
-}
-
-export interface BackupStatus {
-  last_updated: string;
-  local: {
-    last_run: string | null;
-    archives: BackupArchive[];
-  };
-  gdrive_mirror: {
-    last_sync: string | null;
-    size: string | null;
-  };
-  gdrive_snapshots: {
-    snapshots: BackupArchive[];
-  };
-}
-
-// --- Health data types ---
-
-export interface HealthSensorReading {
-  entity_id: string;
-  state: string | null;
-  unit: string;
-  friendly_name: string;
-  last_changed: string;
-}
-
-export interface HealthHistoryPoint {
-  ts: string;
-  value: number;
-}
-
-export interface HealthDataResponse {
-  current: Record<string, HealthSensorReading>;
-  history: Record<string, HealthHistoryPoint[]>;
-  hours: number;
-}
-
-// --- Smart Stream Picker & Embedded Player types ---
-
-export interface AudioTrackItem {
-  track_index: number;
-  stream_index: number;
-  codec: string;
-  language: string;
-  language_name: string;
-  label: string;
-  channels: number;
-  is_default: boolean;
 }
 
 /** Public URLs configured on the backend; empty string when not configured. */

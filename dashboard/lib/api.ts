@@ -1,45 +1,8 @@
-import type {
-  ChatRequest,
-  ChatResponse,
-  CostReport,
-  HealthResponse,
-  ToolInfo,
-  SkillDetail,
-  SkillCreate,
-  SkillUpdate,
-  SkillExecuteResponse,
-  EntitiesResponse,
-  ServerMessage,
-  ServerThread,
-  EventsResponse,
-  MemoryResponse,
-  DashboardConfig,
-  DashboardEditResponse,
-  DashboardSummary,
-  EnergyResponse,
-  NetworkResponse,
-  AnalyticsResponse,
-  HealthDataResponse,
-  ScenesResponse,
-  Scene,
-  FloorplanConfig,
-  SpotifyDevicesResponse,
-  TorrentsResponse,
-  ServerContainersResponse,
-  TunnelRoutesResponse,
-  BackupStatus,
-  ReportSummary,
-  SceneCreate as SceneCreatePayload,
-  ModesResponse,
-  ModeRunResult,
-  ColourChoice,
-} from "./types";
+import type { HealthResponse, SkillDetail, SkillCreate, SkillUpdate, SkillExecuteResponse, EntitiesResponse, ServerMessage, ServerThread, MemoryResponse, EnergyResponse, ScenesResponse, Scene, TorrentsResponse, SceneCreate as SceneCreatePayload, ModesResponse, ModeRunResult, ColourChoice } from "./types";
 import { parseModes, parseRunResult } from "./modes";
 import { parseColours } from "./colours";
-import { parseCosts } from "./costs";
 import { parseHome, type HomeLayout } from "./home";
 import { parseRoutines, type RoutinesPage } from "./routines";
-import type { HomeCheckReport } from "./home-check";
 
 /**
  * The browser always talks to same-origin `/api/*`. Next.js route handlers
@@ -111,34 +74,6 @@ async function fetchJSON<T>(path: string, init?: RequestInit): Promise<T> {
   return res.json() as Promise<T>;
 }
 
-export async function sendChat(req: ChatRequest): Promise<ChatResponse> {
-  return fetchJSON<ChatResponse>("/api/chat", {
-    method: "POST",
-    body: JSON.stringify(req),
-  });
-}
-
-/**
- * POST-based SSE stream using fetch. Returns an async iterable of events.
- */
-export async function* streamChatEvents(
-  req: ChatRequest,
-  signal?: AbortSignal
-): AsyncGenerator<{ type: string; data: string }> {
-  const res = await fetch(`${BASE_URL}/api/chat/stream`, {
-    method: "POST",
-    headers: authHeaders(),
-    body: JSON.stringify(req),
-    signal,
-  });
-
-  if (!res.ok) {
-    throw new Error(`API ${res.status}: ${await res.text()}`);
-  }
-
-  yield* parseSSEStream(res, signal);
-}
-
 /**
  * POST-based SSE stream to the Deep Agent service. Same event format as standard backend.
  */
@@ -172,22 +107,12 @@ export function getSnapshotUrl(filename: string): string {
   return `${BASE_URL}/api/snapshots/${encodeURIComponent(filename)}`;
 }
 
-export function getCameraStreamUrl(entityId: string): string {
-  return `${BASE_URL}/api/cameras/${encodeURIComponent(entityId)}/stream`;
-}
-
 export function getCameraFrameUrl(entityId: string): string {
   return `${BASE_URL}/api/cameras/${encodeURIComponent(entityId)}/frame.jpeg`;
 }
 
 export async function getHealth(): Promise<HealthResponse> {
   return fetchJSON<HealthResponse>("/api/health");
-}
-
-export const getCosts = async (): Promise<CostReport> => parseCosts(await fetchJSON<unknown>("/api/costs?range=month"));
-
-export async function getHomeCheck(): Promise<HomeCheckReport> {
-  return fetchJSON<HomeCheckReport>("/api/home-check");
 }
 
 export async function getColours(): Promise<ColourChoice[]> {
@@ -230,10 +155,6 @@ export const cancelTimer = (id: string) => routines(`/api/timers/${encodeURIComp
 
 export async function getModels(): Promise<{ models: import("./types").ModelInfo[] }> {
   return fetchJSON<{ models: import("./types").ModelInfo[] }>("/api/models");
-}
-
-export async function getTools(): Promise<ToolInfo[]> {
-  return fetchJSON<ToolInfo[]>("/api/tools");
 }
 
 export async function getSkills(): Promise<SkillDetail[]> {
@@ -324,29 +245,6 @@ export async function toggleEntity(
   });
 }
 
-export async function executeEntityAction(
-  entityId: string,
-  action: string,
-  params?: Record<string, any>,
-): Promise<{ success: boolean; result: any }> {
-  return fetchJSON(`/api/entities/${encodeURIComponent(entityId)}/action`, {
-    method: "POST",
-    body: JSON.stringify({ action, params }),
-  });
-}
-
-export async function takeCameraSnapshot(
-  entityId: string,
-): Promise<{ status: string; filename: string; entity_id: string }> {
-  return fetchJSON(`/api/cameras/${encodeURIComponent(entityId)}/snapshot`, {
-    method: "POST",
-  });
-}
-
-export async function getEvents(hours = 24, limit = 200): Promise<EventsResponse> {
-  return fetchJSON<EventsResponse>(`/api/events?hours=${hours}&limit=${limit}`);
-}
-
 export async function getMemory(): Promise<MemoryResponse> {
   return fetchJSON<MemoryResponse>("/api/memory");
 }
@@ -360,52 +258,6 @@ export async function addMemory(key: string, value: string): Promise<void> {
 
 export async function deleteMemory(key: string): Promise<void> {
   await fetchJSON(`/api/memory/${encodeURIComponent(key)}`, { method: "DELETE" });
-}
-
-export async function getDashboardConfig(): Promise<DashboardConfig> {
-  return fetchJSON<DashboardConfig>("/api/dashboard");
-}
-
-export async function saveDashboardConfig(config: DashboardConfig): Promise<void> {
-  await fetchJSON("/api/dashboard", {
-    method: "PUT",
-    body: JSON.stringify(config),
-  });
-}
-
-export async function editDashboard(message: string): Promise<DashboardEditResponse> {
-  return fetchJSON<DashboardEditResponse>("/api/dashboard/edit", {
-    method: "POST",
-    body: JSON.stringify({ message }),
-  });
-}
-
-export async function getDashboardSummary(regenerate = false): Promise<DashboardSummary> {
-  const qs = regenerate ? "?regenerate=true" : "";
-  return fetchJSON<DashboardSummary>(`/api/dashboard/summary${qs}`);
-}
-
-export async function generateWidget(
-  entity_ids: string[],
-  description: string,
-  size = "md",
-): Promise<{
-  spec: { root: string; elements: Record<string, unknown> };
-  summary: string;
-}> {
-  return fetchJSON("/api/dashboard/generate-widget", {
-    method: "POST",
-    body: JSON.stringify({ entity_ids, description, size }),
-  });
-}
-
-export async function suggestWidget(
-  entity_ids: string[],
-): Promise<{ title: string; description: string }> {
-  return fetchJSON("/api/dashboard/suggest-widget", {
-    method: "POST",
-    body: JSON.stringify({ entity_ids }),
-  });
 }
 
 export async function setLightState(
@@ -441,18 +293,6 @@ export async function getEnergy(hours = 24): Promise<EnergyResponse> {
   return fetchJSON<EnergyResponse>(`/api/energy?hours=${hours}`);
 }
 
-export async function getNetwork(hours = 24): Promise<NetworkResponse> {
-  return fetchJSON<NetworkResponse>(`/api/network?hours=${hours}`);
-}
-
-export async function getAnalytics(metric: string, hours = 168): Promise<AnalyticsResponse> {
-  return fetchJSON<AnalyticsResponse>(`/api/analytics?metric=${metric}&hours=${hours}`);
-}
-
-export async function getHealthData(hours = 24): Promise<HealthDataResponse> {
-  return fetchJSON<HealthDataResponse>(`/api/health/data?hours=${hours}`);
-}
-
 // --- Scenes ---
 
 export async function getScenes(): Promise<Scene[]> {
@@ -475,12 +315,6 @@ export async function activateScene(id: string): Promise<{ status: string; scene
 
 export async function deleteScene(id: string): Promise<void> {
   await fetchJSON(`/api/scenes/${encodeURIComponent(id)}`, { method: "DELETE" });
-}
-
-// --- Floorplan ---
-
-export async function getFloorplanConfig(): Promise<FloorplanConfig> {
-  return fetchJSON<FloorplanConfig>("/api/floorplan/config");
 }
 
 // --- Media ---
@@ -506,74 +340,8 @@ export async function mediaDownloadAction(
   });
 }
 
-// --- Server / Tunnel ---
-
-export async function getServerContainers(): Promise<ServerContainersResponse> {
-  return fetchJSON<ServerContainersResponse>("/api/server/containers");
-}
-
-export async function getServerTunnel(): Promise<TunnelRoutesResponse> {
-  return fetchJSON<TunnelRoutesResponse>("/api/server/tunnel");
-}
-
-export async function addTunnelRoute(
-  subdomain: string,
-  service: string,
-): Promise<{ status: string; hostname: string; service: string }> {
-  return fetchJSON("/api/server/tunnel", {
-    method: "POST",
-    body: JSON.stringify({ subdomain, service }),
-  });
-}
-
-export async function removeTunnelRoute(
-  subdomain: string,
-): Promise<{ status: string; hostname: string }> {
-  return fetchJSON(`/api/server/tunnel/${encodeURIComponent(subdomain)}`, {
-    method: "DELETE",
-  });
-}
-
-export async function getServerBackups(): Promise<BackupStatus | { status: "no_data" }> {
-  return fetchJSON("/api/server/backups");
-}
-
-// --- Reports ---
-
-export async function getReportsSummary(hours = 720): Promise<ReportSummary> {
-  return fetchJSON<ReportSummary>(`/api/reports/summary?hours=${hours}`);
-}
-
-export async function getSpotifyDevices(): Promise<SpotifyDevicesResponse> {
-  return fetchJSON<SpotifyDevicesResponse>("/api/spotify/devices");
-}
-
-export async function transferSpotifyPlayback(
-  deviceId: string,
-  play?: boolean,
-  deviceName?: string,
-): Promise<{ success: boolean; result: any }> {
-  return fetchJSON("/api/spotify/transfer", {
-    method: "POST",
-    body: JSON.stringify({ device_id: deviceId, play, device_name: deviceName }),
-  });
-}
-
 export async function getUiConfig(): Promise<import("./types").UiConfig> {
   return fetchJSON("/api/ui-config");
-}
-
-// --- Voice ---
-
-export interface TranscribeStatus {
-  available: boolean;
-  whisper_cli: boolean;
-  model: boolean;
-  ffmpeg: boolean;
-}
-
-export async function getTranscribeStatus(): Promise<TranscribeStatus> {
-  return fetchJSON<TranscribeStatus>("/api/transcribe/status");
 }
 
 /** Transcribe a recording on the server (local whisper.cpp); returns the recognised text. */
@@ -595,4 +363,22 @@ export async function transcribeAudio(blob: Blob, signal?: AbortSignal): Promise
     throw new Error(detail);
   }
   return res.json();
+}
+
+// --- Plain requests, for the pages. Always fresh, and never waiting for ever. ---
+
+const limit = (ms: number) => ({ cache: "no-store" as const, signal: AbortSignal.timeout(ms) });
+export const apiGet = <T>(path: string, ms = 20_000): Promise<T> => fetchJSON<T>(path, limit(ms));
+export const apiPost = <T>(path: string, body: unknown = {}, ms = 25_000): Promise<T> =>
+  fetchJSON<T>(path, { method: "POST", body: JSON.stringify(body), ...limit(ms) });
+
+/** What HomeBot itself said about a request that failed, or null. */
+export function wordsOf(error: unknown): string | null {
+  const body = /^API \d+: ([\s\S]*)$/.exec(error instanceof Error ? error.message : "")?.[1];
+  try {
+    const detail = body && (JSON.parse(body) as { detail?: unknown }).detail;
+    return typeof detail === "string" && detail && detail !== "Not Found" ? detail.charAt(0).toUpperCase() + detail.slice(1) : null;
+  } catch {
+    return null;
+  }
 }
