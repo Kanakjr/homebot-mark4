@@ -28,7 +28,7 @@ Lamps, air, power, music, the 3D printer: see it, tap it, or just say it.
 | ![Films to carry on with, and picks for tonight](docs/images/cinema.webp) | ![A printed model in 3D with both cameras](docs/images/printer.webp) |
 | **Cinema**: carry on, or pick something for tonight | **Printer**: the model in 3D, as it grows |
 | ![Containers, backups and tunnel addresses of a sample home](docs/images/server.webp) | ![A week of a sample home in bars](docs/images/insights.webp) |
-| **Server**: containers, tunnel and backups | **Insights**: what the week was like, and what the AI cost |
+| **Server** (sample home): containers, tunnel and backups | **Insights** (sample home): what the week was like, and what the AI cost |
 
 ## Start
 
