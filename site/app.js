@@ -1,19 +1,17 @@
 const $ = (q, el = document) => el.querySelector(q);
 const all = (q, el = document) => [...el.querySelectorAll(q)];
-const root = document.documentElement;
 
-/* Light, Dark, Auto: as in the app */
-const system = matchMedia("(prefers-color-scheme: dark)");
-const saved = () => { try { return localStorage.theme || "auto"; } catch { return "auto"; } };
-const themeListeners = [];
-function theme(name) {
-  try { localStorage.theme = name; } catch { /* private window */ }
-  root.dataset.theme = name === "auto" ? (system.matches ? "dark" : "light") : name;
-  all("[data-set]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.set === name));
-  themeListeners.forEach((f) => f());
+/* The sidebar: the time, and on a phone a menu */
+function clock() {
+  const now = new Date();
+  $("#clock").textContent = now.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }).replace(/\s?[AP]M$/i, "");
+  $("#date").textContent = now.toLocaleDateString("en", { weekday: "long", month: "long", day: "numeric" });
 }
-all("[data-set]").forEach((b) => b.addEventListener("click", () => theme(b.dataset.set)));
-system.addEventListener("change", () => saved() === "auto" && theme("auto"));
+clock(); setInterval(clock, 5000);
+function menu(open) { $("#nav").classList.toggle("open", open); $("#menu").setAttribute("aria-expanded", open); }
+$("#menu").addEventListener("click", () => menu(!$("#nav").classList.contains("open")));
+$("#nav").addEventListener("click", (e) => e.target.closest("a") && menu(false));
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && $("#nav").classList.contains("open")) { menu(false); $("#menu").focus(); } });
 
 /* The room: the app's own light layers */
 function room() {
@@ -37,6 +35,8 @@ function room() {
     $(".lit.corner").style.setProperty("--on", now.corner ? 1 : 0);
     $("#corner").setAttribute("aria-checked", now.corner);
     $("#corner-name small").textContent = $("[data-tag=corner] span").textContent = now.corner ? "On" : "Off";
+    const on = [now.bed, now.table, now.corner].filter(Boolean).length;
+    $("#status").textContent = ["All lamps off", "One lamp on", "Two lamps on", "All three lamps on"][on]; $("[data-page=lights] small").textContent = on ? on + " on" : "Off";
     all("[data-colour]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.colour === now.colour));
     all("[data-mode]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.mode === now.mode));
   }
@@ -106,33 +106,23 @@ function talk() {
   }, { passive: true });
 }
 
-/* The app's pages */
+/* One page at a time, as in the app. Without this script they simply follow each other. */
 function pages() {
-  const tabs = all("[role=tab]", $("#tabs"));
-  function show(tab) {
-    tabs.forEach((t) => { t.setAttribute("aria-selected", t === tab); t.tabIndex = t === tab ? 0 : -1; });
-    const both = tab.dataset.dark === "yes";
-    $("#shot").src = `img/${tab.dataset.shot}-${both && root.dataset.theme === "dark" ? "dark" : "light"}.webp`;
-    $("#shot").alt = `The ${tab.textContent.trim()} page of the iPad app`;
-    $("#say").textContent = tab.dataset.say; $("#panel").setAttribute("aria-labelledby", tab.id);
+  const views = all(".view");
+  function show(moved) {
+    const target = document.getElementById(location.hash.slice(1)), view = target?.closest(".view") ?? views[0];
+    views.forEach((v) => { v.hidden = v !== view; });
+    all("[data-page]").forEach((a) => { if (a.dataset.page === view.id) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+    if (target && target !== view) target.scrollIntoView(); else if (moved) scrollTo({ top: 0, behavior: "instant" });
   }
-  tabs.forEach((t, i) => {
-    t.addEventListener("click", () => show(t));
-    t.addEventListener("keydown", (e) => {
-      const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key]; if (!step) return;
-      e.preventDefault(); const next = tabs[(i + step + tabs.length) % tabs.length]; show(next); next.focus();
-    });
-  });
-  const again = () => show(tabs.find((t) => t.getAttribute("aria-selected") === "true") ?? tabs[0]);
-  themeListeners.push(again); again();
+  addEventListener("hashchange", () => show(true)); show(false);
 }
 
 if ($("#room")) {
-  room(); talk(); pages();
+  pages(); room(); talk();
   $("#copy").addEventListener("click", async (e) => {
     const text = $("#commands").textContent.replace(/\s+# .*/g, "");
     try { await navigator.clipboard.writeText(text); e.target.textContent = "Copied"; } catch { e.target.textContent = "Select it"; }
     setTimeout(() => { e.target.textContent = "Copy"; }, 1800);
   });
 }
-theme(saved());

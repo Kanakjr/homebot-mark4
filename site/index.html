@@ -16,20 +16,17 @@
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-{{top}}
-<main id="main" class="wrap">
+{{side}}
+<div class="page">
+<main id="main">
 
-<div class="hero">
-  <h1>One calm place for the whole home.</h1>
-  <div>
-    <p>Lamps, air, power, music, the 3D printer. See it, tap it, or just say it. It runs on a computer you own.</p>
-    <div class="go"><a class="btn main" href="#start">Set it up</a><a class="btn" href="{{repo}}">View the code</a></div>
-  </div>
-</div>
+<section class="view" id="home">
+<div class="row"><a class="askbar" href="#talk">Ask HomeBot, like “is my print done?”<i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 10v4M9 7v10M13 5v14M17 8v8M21 10v4"/></svg></i></a><a class="pill" href="#start">Set it up</a></div>
+<div class="hero"><h1>One calm place for the whole home.</h1><p>Lamps, air, power, music, the 3D printer. See it, tap it, or just say it. It runs on a computer you own.</p></div>
 
-<div class="home" id="home" aria-label="A sample room you can try">
+<div class="home" aria-label="A sample room you can try">
   <div class="card room" id="room">
-    <div class="layer night"></div><div class="layer day"></div>
+    <div class="layer day"></div>
     <div class="layer lit bed"></div><div class="layer lit table"></div><div class="layer lit corner"></div>
     <div class="tag" data-tag="bed">Bedside <span></span></div>
     <div class="tag" data-tag="table">Table <span></span></div>
@@ -51,30 +48,11 @@
   </div>
 </div>
 
-<section id="talk">
-  <h2>Ask, and it answers. Out loud, and on the screen.</h2>
-  <p class="lead">Talk the way you would to a person. HomeBot uses the same tools as the apps, so it can look through the camera, read the meters, and show you what it found.</p>
-  <div class="talk">
-    <div class="her">
-      <div class="face" aria-hidden="true"><div class="eyes" id="eyes"><i></i><i></i></div></div>
-      <div aria-live="polite"><p class="asked" id="asked"></p><p class="said" id="said"></p></div>
-      <div class="ask" role="group" aria-label="Sample questions">
-        <button data-ask="print">Is my print done?</button>
-        <button data-ask="power">How much power this week?</button>
-        <button data-ask="watch">What should I watch tonight?</button>
-      </div>
-    </div>
-    <div class="answer" id="answer"></div>
-  </div>
-</section>
-
 <section id="app">
   <h2>Every part of the home has its own page.</h2>
-  <p class="lead">A native iPad app, with the same home in any browser and on Telegram. These are real screens from a real home, on one afternoon.</p>
-  <div class="pages">
-    <div class="tabs" role="tablist" aria-label="Pages of the app" id="tabs">{{tabs}}</div>
-    <div role="tabpanel" id="panel" tabindex="0"><div class="shot"><img id="shot" src="img/home-light.webp" width="1194" height="834" alt=""></div><p class="say" id="say"></p></div>
-  </div>
+  <p class="lead">A native iPad app, with the same home in any browser and on Telegram. Real screens from a real home, on one afternoon. Only System shows a sample home.</p>
+  <div class="shot whole ipad"><img src="img/home-light.webp" alt="The Home page on the iPad: the room, lights, air, power, a camera and music" width="1194" height="834" loading="lazy"></div>
+  <div class="tiles">{{tiles}}</div>
 </section>
 
 <section id="yours">
@@ -127,8 +105,31 @@ docker compose up -d</pre></div>
     <a class="card pad" href="https://kanakjr.github.io/homebot-desk-companion/"><h3>Desk Companion</h3><span>A small round screen for your desk, with a cat in it.</span></a>
   </div>
 </section>
+</section>
+
+{{views}}
+
+<section class="view" id="talk">
+  <h1>Ask, and it answers. Out loud, and on the screen.</h1>
+  <p class="lead">Talk the way you would to a person. HomeBot uses the same tools as the apps, so it can look through the camera, read the meters, and show you what it found.</p>
+  <div class="talk">
+    <div class="her">
+      <div class="face" aria-hidden="true"><div class="eyes" id="eyes"><i></i><i></i></div></div>
+      <div aria-live="polite"><p class="asked" id="asked"></p><p class="said" id="said"></p></div>
+      <div class="ask" role="group" aria-label="Sample questions">
+        <button data-ask="print">Is my print done?</button>
+        <button data-ask="power">How much power this week?</button>
+        <button data-ask="watch">What should I watch tonight?</button>
+      </div>
+    </div>
+    <div class="answer" id="answer"></div>
+  </div>
+  <h2 class="gap">The same talk, on the iPad.</h2>
+  <div class="shot whole ipad"><img src="img/talk.webp" alt="HomeBot looks through the bedroom camera and describes the finished print" width="1194" height="834" loading="lazy"></div>
+</section>
 </main>
 {{footer}}
+</div>
 <script src="app.js"></script>
 </body>
 </html>

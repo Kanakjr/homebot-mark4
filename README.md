@@ -7,7 +7,7 @@ Lamps, air, power, music, the 3D printer: see it, tap it, or just say it.
 
 [Website](https://kanakjr.github.io/homebot-mark4/) · [Setup](docs/setup.md) · [Plugins](docs/plugins.md) · [How it works](docs/architecture.md)
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/home-dark.webp"><img src="docs/images/home.webp" alt="The HomeBot iPad app: a room with its lamps, light sliders, air, power, a camera and music" width="100%"></picture>
+<img src="docs/images/home.webp" alt="The HomeBot iPad app: a room with its lamps, light sliders, air, power, a camera and music" width="100%">
 
 </div>
 

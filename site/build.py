@@ -15,34 +15,55 @@ ROOT = HERE.parent
 REPO = "https://github.com/Kanakjr/homebot-mark4"
 URL = "https://kanakjr.github.io/homebot-mark4/"
 DOCS = [("setup", "Setup"), ("plugins", "Plugins"), ("architecture", "How it works")]
-# page, title, has a dark picture, what it says, icon
+# The sidebar, in the app's order: id, title, what it shows at the side, icon
 PAGES = [
-    ("home", "Home", True, "The room, its lamps, the air, power, camera and music on one screen.", "m4 11 8-7 8 7v8a1.500 1.500 0 0 1-1.500 1.500h-13A1.500 1.500 0 0 1 4 19ZM10 20v-6h4v6"),
-    ("today", "Today", False, "The whole day at a glance: lamps, door, music and air, and what needs you.", "M4 6h16M4 12h16M4 18h10"),
-    ("lights", "Lights", False, "Modes, brightness, and ten colours tuned to look right on every lamp.", "M9 18h6M10 21h4M12 3a6 6 0 0 0-3.600 10.800c.6.500 1 1.200 1 2.200h5.200c0-1 .4-1.700 1-2.200A6 6 0 0 0 12 3Z"),
-    ("music", "Music", False, "The record turning now, your playlists as tapes, and a box for the mood you are in.", "M9 18V6l10-2v12M9 18a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0ZM19 16a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0Z"),
-    ("cinema", "Cinema", False, "Carry on where you stopped, new episodes, and tonight’s picks. Needs HomeBot Cinema.", "M4 5h16v14H4ZM8 5v14M16 5v14M4 9.500h4M4 14.500h4M16 9.500h4M16 14.500h4"),
-    ("printer", "Printer", False, "The model in 3D, as it grows. Then filament and recent prints.", "m12 3 8 4.500v9L12 21l-8-4.500v-9ZM4 7.500l8 4.500 8-4.500M12 12v9"),
-    ("air", "Air", False, "Dust, temperature and humidity, with the hours that are usually the worst.", "M3 9h11a3 3 0 1 0-3-3M3 14h15a3 3 0 1 1-3 3M3 19h7"),
-    ("power", "Power", False, "What the plugs use and cost, next to the same day a week before.", "M13 3 5 14h6l-1 7 8-11h-6Z"),
+    ("home", "Home", "", "m4 11 8-7 8 7v8a1.500 1.500 0 0 1-1.500 1.500h-13A1.500 1.500 0 0 1 4 19ZM10 20v-6h4v6"),
+    ("today", "Today", "2 to do", "M4 6h16M4 12h16M4 18h10"),
+    ("lights", "Lights", "2 on", "M9 18h6M10 21h4M12 3a6 6 0 0 0-3.600 10.800c.6.500 1 1.200 1 2.200h5.200c0-1 .4-1.700 1-2.200A6 6 0 0 0 12 3Z"),
+    ("air", "Air", "26°", "M3 9h11a3 3 0 1 0-3-3M3 14h15a3 3 0 1 1-3 3M3 19h7"),
+    ("power", "Power", "37 W", "M13 3 5 14h6l-1 7 8-11h-6Z"),
+    ("music", "Music", "Playing", "M9 18V6l10-2v12M9 18a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0ZM19 16a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0Z"),
+    ("cinema", "Cinema", "", "M4 5h16v14H4ZM8 5v14M16 5v14M4 9.500h4M4 14.500h4M16 9.500h4M16 14.500h4"),
+    ("printer", "Printer", "Ready", "m12 3 8 4.500v9L12 21l-8-4.500v-9ZM4 7.500l8 4.500 8-4.500M12 12v9"),
+    ("system", "System", "", "M4 5h16v6H4ZM4 13h16v6H4ZM8 8h.01M8 16h.01"),
+    ("talk", "Talk", "", "M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"),
 ]
+DOC_ICONS = {"setup": "M12 4v11M7 11l5 5 5-5M5 20h14", "plugins": "M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0ZM12 17v4", "architecture": "M9 4h6v5H9ZM3 15h6v5H3ZM15 15h6v5h-6ZM12 9v3M6 15v-3h12v3"}
+CODE = "m8 8-4 4 4 4M16 8l4 4-4 4"
+# A page's own screen: headline, what it says, pictures (file, what it shows)
+VIEWS = {
+    "today": ("The whole day at a glance.", "Lamps, door, music and air on one line of time. Below it, what needs you.", [("today-light", "The Today page")]),
+    "lights": ("Every lamp, and ten colours.", "Modes and brightness in one place. The colours are tuned to look right on every lamp.", [("lights-light", "The Lights page")]),
+    "air": ("Know what you breathe.", "Dust, temperature and humidity, with the hours that are usually the worst.", [("air-light", "The Air page")]),
+    "power": ("See what it costs.", "What the plugs use, next to the same day a week before.", [("power-light", "The Power page")]),
+    "music": ("Your music, as things you can hold.", "The record turning now, your playlists as tapes, and a box for the mood you are in.", [("music-light", "The Music page")]),
+    "cinema": ("Carry on where you stopped.", "New episodes, and picks for tonight. Needs HomeBot Cinema.", [("cinema-light", "The Cinema page")]),
+    "printer": ("Watch it grow.", "The model in 3D as it prints, both cameras, filament and recent prints.", [("printer-light", "The Printer page")]),
+    "system": ("The server looks after itself. You can check.", "Containers, tunnel and backups, the network, and what the week was like. These three screens show a sample home.", [("server", "System, Server: containers, backups and tunnel of a sample home"), ("network", "System, Network: speed and connected devices of a sample home"), ("insights", "System, Insights: a week of a sample home")]),
+}
 
 
 def icon(path: str) -> str:
     return f'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{path}"/></svg>'
 
 
+def shot(name: str, alt: str) -> str:
+    return f'<div class="shot"><img src="img/{name}.webp" alt="{html.escape(alt)}" width="1194" height="834" loading="lazy"></div>'
+
+
 def shared(current: str = "") -> dict:
-    links = "".join(f'<a href="{n}.html"{" aria-current=page" if n == current else ""}>{t}</a>' for n, t in DOCS)
+    to = "./" if current else ""
+    links = "".join(f'<a href="{to}#{i}" data-page="{i}"{" class=apart" if i == "talk" else ""}>{icon(p)}{t}<small>{side}</small></a>' for i, t, side, p in PAGES)
+    docs = "".join(f'<a href="{n}.html"{" aria-current=page" if n == current else ""}{" class=apart" if n == "setup" else ""}>{icon(DOC_ICONS[n])}{t}</a>' for n, t in DOCS)
+    titles = {i: t for i, t, _, _ in PAGES}
     return {
         "url": URL, "repo": REPO,
-        "head": '<meta name="theme-color" content="#eef2fb"><link rel="icon" href="img/icon.png"><link rel="apple-touch-icon" href="img/icon.png"><link rel="stylesheet" href="style.css">\n'
-                '<script>{let t="auto";try{t=localStorage.theme||t}catch{}document.documentElement.dataset.theme=t==="auto"?(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):t}</script>',
-        "top": f'<header class="top wrap"><a class="brand" href="./"><img src="img/icon.png" alt="" width="36" height="36">HomeBot</a><nav aria-label="Main">{links}<a href="{REPO}">GitHub</a></nav>'
-               '<div class="seg" role="group" aria-label="Theme"><button data-set="light">Light</button><button data-set="dark">Dark</button><button data-set="auto">Auto</button></div></header>',
-        "footer": f'<footer class="wrap"><span>HomeBot is open source, under GPL-3.0.</span><span>Not affiliated with the brands its plugins talk to. <a href="{REPO}/issues">Report a problem</a></span></footer>',
-        "tabs": "".join(f'<button role="tab" id="tab-{n}" aria-controls="panel" aria-selected="{str(i == 0).lower()}" data-shot="{n}" data-dark="{"yes" if dark else "no"}" data-say="{html.escape(say)}">{icon(path)}{title}</button>'
-                        for i, (n, title, dark, say, path) in enumerate(PAGES)),
+        "head": '<meta name="theme-color" content="#eef2fb"><link rel="icon" href="img/icon.png"><link rel="apple-touch-icon" href="img/icon.png"><link rel="stylesheet" href="style.css">',
+        "side": f'<header class="side"><div class="now"><a class="brand" href="./"><img src="img/icon.png" alt="" width="34" height="34"><b id="clock">HomeBot</b></a><p id="date"></p><p class="muted" id="status">HomeBot</p></div>'
+                f'<button class="menu" id="menu" aria-expanded="false" aria-controls="nav">Menu</button><nav id="nav" aria-label="Main">{links}{docs}<a href="{REPO}">{icon(CODE)}GitHub</a></nav></header>',
+        "footer": f'<footer><span>HomeBot is open source, under GPL-3.0.</span><span>Not affiliated with the brands its plugins talk to. <a href="{REPO}/issues">Report a problem</a></span></footer>',
+        "views": "".join(f'<section class="view" id="{i}"><h1>{head}</h1><p class="lead">{say}</p>{"".join(shot(*p) for p in pics)}</section>' for i, (head, say, pics) in VIEWS.items()),
+        "tiles": "".join(f'<a class="card tile" href="#{i}">{shot(pics[0][0], "")}<b>{titles[i]}</b><span>{head}</span></a>' for i, (head, _, pics) in VIEWS.items()),
     }
 
 
