@@ -1,0 +1,17 @@
+{
+  "id": "media_alexa",
+  "name": "Alexa (experimental)",
+  "description": "Echo speakers through an unofficial Amazon login, which can stop working at any time.",
+  "configKey": "alexa",
+  "entry": "plugin:AlexaMediaPlugin",
+  "defaultEnabled": false,
+  "requirements": [
+    "alexapy>=1.29.0"
+  ],
+  "settings": {
+    "email": {"required": true, "env": "ALEXA_EMAIL", "about": "Amazon account email"},
+    "url": {"env": "ALEXA_URL", "about": "amazon.com (default), amazon.de, amazon.in, ..."},
+    "speaker": {"env": "ALEXA_SPEAKER", "about": "name of the Echo to use when none is named (default: the first one)"},
+    "data_dir": {"about": "where the login is kept"}
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "id": "lan_monitor",
+  "name": "Mac monitor",
+  "description": "Brightness, volume, input and power of the monitor on this Mac, over DDC/CI. Apple silicon only.",
+  "configKey": "monitor",
+  "entry": "plugin:MonitorPlugin",
+  "defaultEnabled": true,
+  "platforms": [
+    "darwin"
+  ],
+  "capabilities": {"display": true, "part": "monitor"},
+  "settings": {
+    "name": {"about": "what to call it"},
+    "mac_input": {"about": "the input this Mac uses: USB-C, HDMI or DisplayPort"},
+    "off_value": {"about": "DDC power value for off, 4 or 5"}
+  }
+}

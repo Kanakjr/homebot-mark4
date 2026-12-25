@@ -1,0 +1,16 @@
+{
+  "id": "media_spotify",
+  "name": "Spotify",
+  "description": "What is playing, playback control and moving music between devices.",
+  "configKey": "spotify",
+  "entry": "plugin:SpotifyPlugin",
+  "defaultEnabled": false,
+  "routes": true,
+  "capabilities": {"part": "music"},
+  "settings": {
+    "client_id": {"required": true, "env": "SPOTIFY_CLIENT_ID", "about": "client ID of your Spotify app"},
+    "client_secret": {"env": "SPOTIFY_CLIENT_SECRET", "about": "its secret"},
+    "redirect_uri": {"env": "SPOTIFY_REDIRECT_URI", "about": "must match the Spotify app exactly"},
+    "data_dir": {"about": "where the login is kept"}
+  }
+}

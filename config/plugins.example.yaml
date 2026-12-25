@@ -1,0 +1,79 @@
+# Example Plugins Configuration
+# Copy this file to `plugins.yaml` (git-ignored), fill in the plugins you use and set `enabled: true` on them.
+# Alternatively, credentials can be set via environment variables.
+#
+# Only plugins with `enabled: true` (or with settings and no `enabled` line) are loaded. GET /api/plugins lists every
+# plugin and what it still needs. Each plugin's settings are described in plugins/<id>/plugin.json, and its packages
+# are installed as docs/plugins.md says.
+
+tapo:
+  enabled: false
+  username: "user@example.com"
+  password: "your_tapo_password"
+  devices:
+    - "192.168.1.61"  # Smart Plug
+    - "192.168.1.62"  # Smart Bulb
+    - "192.168.1.63"  # Smart Hub
+  camera_ip: "192.168.1.64"
+
+wiz:
+  enabled: false
+  devices:
+    - host: "192.168.1.51"
+      entity_id: "light.table_lamp"
+      name: "Table Lamp"
+      domain: "light"
+    - host: "192.168.1.52"
+      entity_id: "switch.corner_lamp"
+      name: "Corner Lamp"
+      domain: "switch"
+
+xiaomi_miio:
+  enabled: false
+  host: "192.168.1.65"
+  token: "your_miio_token_hex"
+
+deco:
+  enabled: false
+  host: "http://192.168.1.1"
+  username: "admin"
+  password: "your_router_password"
+
+bambu:
+  enabled: false
+  serial: "your_printer_serial"
+  access_code: "your_access_code"
+  lan_host: "192.168.1.66"
+  cloud_host: "us.mqtt.bambulab.com"
+  username: "your_bambu_user"
+  auth_token: "your_bambu_cloud_auth_token"
+
+alexa:
+  enabled: false
+  email: "user@example.com"
+  url: "amazon.com"  # or amazon.de, amazon.in, ...
+  # speaker: "Kitchen Echo"   # the one to use when none is named
+  data_dir: "data/alexa"
+
+transmission:
+  enabled: false
+  transmission_url: "http://localhost:9091"
+
+spotify:
+  enabled: false
+  client_id: "your_spotify_client_id"
+  client_secret: "your_spotify_client_secret"
+  redirect_uri: "http://127.0.0.1:8321/api/spotify/callback"
+
+telegram:
+  enabled: false
+  bot_token: "your_telegram_bot_token"
+  allowed_users:
+    - 123456789
+
+# The Mac's external monitor over DDC/CI (Apple silicon only). On without this section; `enabled: false` turns it off.
+monitor:
+  enabled: false
+  name: "Monitor"
+  mac_input: "USB-C"   # the monitor input this Mac is plugged into: USB-C, HDMI or DisplayPort
+  off_value: 4         # DDC power value used to switch off while another input is shown (4 or 5)

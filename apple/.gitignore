@@ -1,0 +1,5 @@
+Config/Private.xcconfig
+HomeBot.xcodeproj/
+build/
+DerivedData/
+xcuserdata/

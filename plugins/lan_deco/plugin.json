@@ -1,0 +1,19 @@
+{
+  "id": "lan_deco",
+  "name": "Deco Wi-Fi",
+  "description": "TP-Link Deco mesh: who is connected, and how fast.",
+  "configKey": "deco",
+  "entry": "plugin:DecoPlugin",
+  "defaultEnabled": false,
+  "requirements": [
+    "aiohttp>=3.10.0",
+    "cryptography>=43.0.0"
+  ],
+  "routes": true,
+  "capabilities": {"part": "wifi"},
+  "settings": {
+    "password": {"required": true, "env": "DECO_PASSWORD", "about": "password of the Deco app owner"},
+    "host": {"env": "DECO_HOST", "about": "address of the main Deco (default http://192.168.1.1)"},
+    "username": {"env": "DECO_USERNAME", "about": "default admin"}
+  }
+}

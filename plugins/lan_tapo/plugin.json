@@ -1,0 +1,17 @@
+{
+  "id": "lan_tapo",
+  "name": "Tapo",
+  "description": "Tapo plugs, bulbs, sensor hub and camera on your own network.",
+  "configKey": "tapo",
+  "entry": "plugin:TapoPlugin",
+  "defaultEnabled": false,
+  "requirements": [
+    "python-kasa>=0.7.0"
+  ],
+  "settings": {
+    "username": {"required": true, "env": "TAPO_USERNAME", "about": "Tapo account email"},
+    "password": {"required": true, "env": "TAPO_PASSWORD", "about": "Tapo account password"},
+    "devices": {"required": true, "env": "TAPO_DEVICES", "aliases": ["ips"], "about": "addresses of the plugs, bulbs and hub"},
+    "camera_ip": {"env": "TAPO_CAMERA_IP", "about": "address of the camera"}
+  }
+}

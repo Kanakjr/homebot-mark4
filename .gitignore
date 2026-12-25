@@ -1,0 +1,124 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+*.egg
+dist/
+build/
+.eggs/
+
+# Virtual environments
+.venv/
+venv/
+ENV/
+.voice_env/
+.embed_env/
+plugin-requirements.txt
+
+# Everything HomeBot writes while it runs
+data/*
+
+# Environment files (contain secrets)
+.env
+.env.local
+.env.*.local
+*.env
+
+# Local & Personal Configurations (Decoupled Modular Configs)
+config/personas.yaml
+config/home_devices.yaml
+config/plugins.yaml
+config/imggen_active.yaml
+config/imggen_models.yaml
+config/*.local.yaml
+go2rtc.yaml
+
+# IDE & OS
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+.cursor/
+.smbdelete*
+
+# Node / Next.js
+node_modules/
+.next/
+out/
+.vercel
+dashboard/legacy_dashboard_backup/
+
+# Build artifacts
+*.tsbuildinfo
+next-env.d.ts
+
+# Database files & Persistent State
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+data/postgres/
+data/alexa/
+data/spotify/
+data/backup-status.json
+data/dashboard_config.json
+data/floorplan_config.json
+data/device_aliases.json
+data/notification_rules.json
+
+# Model Weights & Compiled Binaries (>100MB, keep local only)
+*.safetensors
+imggen/loras/*.safetensors
+imggen/models/
+imggen/wan_mlx/
+asset/*.safetensors
+asset/gpt/
+asset/tokenizer/
+bin/go2rtc
+*.apk
+*.bin
+
+# Image Generation Output, Avatars & Private Training Pipeline (Keep local only)
+imggen/output/
+imggen/reference/
+imggen/train_pipeline/
+imggen/scripts/generate_*_contrast.py
+imggen/*_AVATAR_GUIDE.md
+imggen/.venv/
+imggen/LivePortrait/
+
+# Private Datasets & Conversation Logs
+datasets/
+youtube-series/
+
+# LLM Benchmark Run Results & Personal Trace Dumps
+tests/llm/results/*.json
+tests/llm/results_*.json
+
+# Logs
+*.log
+*.log.*
+npm-debug.log*
+
+# Docker
+docker-compose.override.yml
+transcoder/data/
+
+# Personal Document Submissions
+docs/*.pdf
+
+# Private training data, datasets and checkpoints (local only)
+training/
+
+# Local backup copies (go2rtc ones hold camera passwords)
+*.bak
+*.bak-*
+*.pre-*
+backend/data/
+data/prints/
+
+# The built website
+_site/

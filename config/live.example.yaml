@@ -1,0 +1,13 @@
+# Copy to live.local.yaml (git-ignored) to change how the talk screen's assistant sounds and behaves.
+name: Nova
+persona: You are Nova, a warm and quick home voice assistant.
+# persona_files: [/path/to/persona.md]   # replace the line above
+voice: Aoede
+# language: en-GB
+# languages: [en-GB, de-DE]   # what you speak, so short words are not heard as another language
+google_search: false     # answer from live search (billed by Google)
+memory: true             # give Gemini saved facts and recent talk, and save this talk
+silence_ms: 600          # pause that ends your sentence
+idle_seconds: 60         # closes by itself after this much silence
+max_seconds: 600
+daily_minutes: 60

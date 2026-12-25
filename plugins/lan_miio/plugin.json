@@ -1,0 +1,15 @@
+{
+  "id": "lan_miio",
+  "name": "Xiaomi air purifier",
+  "description": "Xiaomi Smart Air Purifier 4 over MiOT.",
+  "configKey": "xiaomi_miio",
+  "entry": "plugin:XiaomiAirPurifierPlugin",
+  "defaultEnabled": false,
+  "requirements": [
+    "python-miio>=0.5.12"
+  ],
+  "settings": {
+    "host": {"required": true, "env": "MIIO_HOST", "about": "address of the purifier"},
+    "token": {"required": true, "env": "MIIO_TOKEN", "about": "its device token"}
+  }
+}

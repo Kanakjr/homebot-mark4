@@ -1,0 +1,15 @@
+{
+  "id": "lan_wiz",
+  "name": "WiZ",
+  "description": "WiZ lamps and smart sockets on your own network.",
+  "configKey": "wiz",
+  "entry": "plugin:WizPlugin",
+  "defaultEnabled": false,
+  "requirements": [
+    "pywizlight>=0.5.15"
+  ],
+  "capabilities": {"brightnessMax": 255, "lowestPercent": 10},
+  "settings": {
+    "devices": {"required": true, "env": "WIZ_LIGHT_IP", "aliases": ["host"], "about": "the lamps and sockets: host, entity_id, name, domain"}
+  }
+}

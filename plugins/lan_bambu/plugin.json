@@ -1,0 +1,21 @@
+{
+  "id": "lan_bambu",
+  "name": "Bambu Lab printer",
+  "description": "Status, controls, chamber camera and recent prints of a Bambu Lab 3D printer.",
+  "configKey": "bambu",
+  "entry": "plugin:BambuPrinterPlugin",
+  "defaultEnabled": false,
+  "requirements": [
+    "paho-mqtt>=2.1.0"
+  ],
+  "routes": true,
+  "capabilities": {"part": "printer"},
+  "settings": {
+    "serial": {"required": true, "env": "BAMBU_SERIAL", "about": "serial number of the printer"},
+    "lan_host": {"env": "BAMBU_LAN_HOST", "about": "its address at home"},
+    "access_code": {"env": "BAMBU_ACCESS_CODE", "about": "LAN access code, on the printer screen"},
+    "cloud_host": {"env": "BAMBU_CLOUD_HOST", "about": "Bambu cloud server, when the printer is not reached at home"},
+    "username": {"env": "BAMBU_USERNAME", "about": "Bambu cloud user id"},
+    "auth_token": {"env": "BAMBU_AUTH_TOKEN", "about": "Bambu cloud token"}
+  }
+}

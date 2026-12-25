@@ -1,0 +1,13 @@
+# A home that shares nothing with home_devices.sample.yaml: one lamp that dims, another that only switches but is a
+# light.*, a plug that may go off, a door sensor of another name, no purifier. For checks that no fixed name is left.
+owner_name: "Owner"
+timezone: "Asia/Kolkata"
+room: "Studio"
+roles:
+  main_light: light.reading_spot
+  accent_light: light.shelf
+energy_plugs: [switch.kettle]
+protected: []
+monitored_entities:
+  room_temperature: "sensor.window_temperature"
+  room_door: "binary_sensor.front_entrance"

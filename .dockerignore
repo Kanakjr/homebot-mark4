@@ -1,0 +1,14 @@
+.git
+.env*
+.venv
+data
+apple
+dashboard
+docs
+site
+tests
+config/plugins.yaml
+config/personas.yaml
+config/home_devices.yaml
+config/*.local.yaml
+config/go2rtc.yaml

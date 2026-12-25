@@ -1,0 +1,232 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* react-grid-layout */
+.react-grid-layout {
+  position: relative;
+  transition: height 200ms ease;
+}
+.react-grid-item {
+  transition: all 200ms ease;
+  transition-property: left, top, width, height;
+}
+.react-grid-item.cssTransforms {
+  transition-property: transform, width, height;
+}
+.react-grid-item.resizing {
+  z-index: 1;
+  will-change: width, height;
+}
+.react-grid-item.react-draggable-dragging {
+  transition: none;
+  z-index: 3;
+  will-change: transform;
+}
+.react-grid-item > .react-resizable-handle {
+  position: absolute;
+  width: 20px;
+  height: 20px;
+}
+.react-grid-item > .react-resizable-handle::after {
+  content: "";
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  width: 6px;
+  height: 6px;
+  border-right: 2px solid rgba(255, 215, 0, 0.4);
+  border-bottom: 2px solid rgba(255, 215, 0, 0.4);
+  border-radius: 0 0 2px 0;
+}
+.react-grid-item > .react-resizable-handle.react-resizable-handle-se {
+  bottom: 0;
+  right: 0;
+  cursor: se-resize;
+}
+.react-grid-item > .react-resizable-handle.react-resizable-handle-e {
+  right: 0;
+  top: 50%;
+  margin-top: -10px;
+  cursor: e-resize;
+}
+.react-grid-item > .react-resizable-handle.react-resizable-handle-s {
+  bottom: 0;
+  left: 50%;
+  margin-left: -10px;
+  cursor: s-resize;
+}
+.react-grid-item.react-grid-placeholder {
+  background: rgba(255, 215, 0, 0.08);
+  border: 1px dashed rgba(255, 215, 0, 0.3);
+  border-radius: 0.75rem;
+  opacity: 1;
+  transition-duration: 100ms;
+  z-index: 2;
+}
+
+@layer base {
+  :root,
+  .light {
+    /* HomeSphere Light Mode (Warm Linen Canvas & Crisp Cards) */
+    --background: 36 28% 95%;
+    --foreground: 24 33% 8%;
+    --canvas: #F6F3EE;
+    --card: 0 0% 100%;
+    --card-foreground: 24 33% 8%;
+    --card-surface: #FFFFFF;
+    --elevated: #EDE8E1;
+    --border: 24 10% 88%;
+    --border-subtle: rgba(0, 0, 0, 0.08);
+    --popover: 0 0% 100%;
+    --popover-foreground: 24 33% 8%;
+    --primary: 25 89% 55%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 40 91% 56%;
+    --secondary-foreground: 0 0% 100%;
+    --muted: 36 15% 90%;
+    --muted-foreground: 25 8% 46%;
+    --accent: 36 20% 92%;
+    --accent-foreground: 24 33% 8%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 98%;
+    --input: 24 10% 88%;
+    --ring: 25 89% 55%;
+    --radius: 0.5rem;
+
+    --text-primary: #1A120D;
+    --text-secondary: #5E5349;
+    --text-muted: #8E8279;
+    --gauge-track: #EDE8E1;
+    --status-heart-bg: #FCE8EA;
+  }
+
+  .dark {
+    /* HomeSphere Dark Mode (Warm Espresso & Charcoal) */
+    --background: 24 33% 6%;
+    --foreground: 0 0% 98%;
+    --canvas: #140E0A;
+    --card: 25 25% 10%;
+    --card-foreground: 0 0% 98%;
+    --card-surface: #1E1712;
+    --elevated: #2A211B;
+    --border: 0 0% 100% / 0.07;
+    --border-subtle: rgba(255, 255, 255, 0.07);
+    --popover: 25 25% 10%;
+    --popover-foreground: 0 0% 98%;
+    --primary: 25 89% 55%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 40 91% 56%;
+    --secondary-foreground: 0 0% 100%;
+    --muted: 24 22% 14%;
+    --muted-foreground: 25 8% 52%;
+    --accent: 24 22% 14%;
+    --accent-foreground: 0 0% 98%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 98%;
+    --input: 0 0% 100% / 0.07;
+    --ring: 25 89% 55%;
+    --radius: 0.5rem;
+
+    --text-primary: #FFFFFF;
+    --text-secondary: #B5A99F;
+    --text-muted: #8E8279;
+    --gauge-track: #2A211B;
+    --status-heart-bg: #2D1A1D;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-canvas text-foreground;
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--canvas);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #F27A24;
+}
+
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+@keyframes shimmer {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+@keyframes border-beam {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.animate-shimmer {
+  animation: shimmer 3s linear infinite;
+}
+
+/* Light brightness slider */
+.light-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 8px;
+  border-radius: 9999px;
+  outline: none;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.light-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #FFD700;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  box-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+  cursor: grab;
+  transition: box-shadow 0.2s, transform 0.15s;
+}
+.light-slider::-webkit-slider-thumb:hover {
+  box-shadow: 0 0 16px rgba(255, 215, 0, 0.7);
+  transform: scale(1.15);
+}
+.light-slider::-webkit-slider-thumb:active {
+  cursor: grabbing;
+  transform: scale(1.05);
+}
+.light-slider::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #FFD700;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  box-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+  cursor: grab;
+}
+.light-slider:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

@@ -1,0 +1,47 @@
+# Example Home Devices & Entities Configuration
+# Copy this file to `home_devices.yaml` (which is git-ignored) and customize for your home.
+
+owner_name: "YourName"
+timezone: "America/New_York"
+room: "Bedroom"        # what to call the room HomeBot looks after
+
+device_summary: |
+  Home & Devices:
+  - Owner & Resident: YourName (Timezone)
+  - Lights: Living Room Ceiling, Bedside Lamp.
+  - Plugs: Desk Plug with power monitoring.
+  - Environment: Air Purifier, temperature and humidity sensors.
+  - Hardware: 3D Printer, Wi-Fi Mesh system.
+  - Media: Transmission downloads; films and series are in Cinema.
+
+  Rules:
+  1. Always execute tool calls promptly when controlling devices or checking status.
+  2. For device control and status queries, give the answer warmly and clearly.
+
+# Plugs that must never go off, such as the ones the server and the router hang on. Nothing in HomeBot can switch them off.
+# While this list is missing, HomeBot switches no plug off at all. Write `protected: []` when there are none.
+# This file is read when HomeBot starts: restart it after a change.
+protected:
+  - switch.server_plug
+
+# Which device plays which part in the room modes, colours, fades and routines. Leave out what you do not have.
+# The ids are the ones GET /api/entities lists.
+roles:
+  main_light: light.table_lamp
+  bedside_light: light.bedside
+  accent_light: switch.corner_lamp      # a lamp that is only on or off
+  air_purifier: fan.air_purifier
+
+# Plugs whose electricity is added up and drawn as a chart
+energy_plugs:
+  - switch.server_plug
+
+# Sensors. Leave out what you do not have. The printer's and the air purifier's own sensors are found by themselves.
+monitored_entities:
+  room_temperature: sensor.room_temperature
+  room_humidity: sensor.room_humidity
+  room_door: binary_sensor.room_door
+  # motion: binary_sensor.hall_motion                 # a message when it stops answering
+  # presence_tracker: device_tracker.your_phone
+  # workstation_power: sensor.workstation_power       # a reminder when the computer is still on late at night
+  # workstation_switch: switch.workstation

@@ -1,0 +1,10 @@
+{
+  "id": "media_transmission",
+  "name": "Transmission",
+  "description": "Download speed and active torrents.",
+  "configKey": "transmission",
+  "entry": "plugin:TransmissionPlugin",
+  "defaultEnabled": false,
+  "capabilities": {"part": "downloads"},
+  "settings": {}
+}

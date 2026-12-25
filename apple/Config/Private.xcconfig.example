@@ -1,0 +1,4 @@
+// Copy to Private.xcconfig. Never commit it, and leave out the test key unless you are testing.
+// HOMEBOT_ORIGIN = http:/$()/my-mac.local:8321
+// HOMEBOT_TEST_KEY = key-for-testing-only
+// DEVELOPMENT_TEAM = YOURTEAMID

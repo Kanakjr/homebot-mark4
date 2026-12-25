@@ -1,0 +1,24 @@
+# The home most tests run in. conftest.py puts it in place of config/home_devices.yaml.
+owner_name: "Owner"
+timezone: "Asia/Kolkata"
+room: "Bedroom"
+device_summary: |
+  Home & Devices: a few.
+roles:
+  main_light: light.table_lamp
+  bedside_light: light.bedside
+  accent_light: switch.corner_lamp
+  air_purifier: fan.air_purifier
+energy_plugs: [switch.desk, switch.workstation]
+protected: [switch.workstation, switch.desk]
+monitored_entities:
+  workstation_power: "sensor.workstation_power"
+  workstation_switch: "switch.workstation"
+  air_purifier_pm25: "sensor.air_purifier_pm25"
+  printer_status: "sensor.printer_status"
+  printer_progress: "sensor.printer_progress"
+  room_temperature: "sensor.sensor_temperature"
+  room_humidity: "sensor.sensor_humidity"
+  room_door: "binary_sensor.room_door"
+  motion: "binary_sensor.bathroom_sensor"
+  presence_tracker: "device_tracker.phone"

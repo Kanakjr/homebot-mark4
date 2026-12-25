@@ -1,0 +1,6 @@
+// Household values go in Private.xcconfig (gitignored): HOMEBOT_ORIGIN and DEVELOPMENT_TEAM.
+// In xcconfig `//` starts a comment, so write http:/$()/host:port.
+HOMEBOT_ORIGIN =
+// Testing only: skips the setup screen. Anyone holding the built app could read it, so remove it afterwards.
+HOMEBOT_TEST_KEY =
+#include? "Private.xcconfig"

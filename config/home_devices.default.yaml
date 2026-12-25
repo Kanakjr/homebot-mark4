@@ -1,0 +1,19 @@
+# HomeBot Generic Device Configuration
+# This file is tracked in Git and provides safe generic defaults.
+# To configure your specific home devices, copy home_devices.example.yaml
+# to home_devices.yaml (which is git-ignored).
+
+device_summary: |
+  Home & Devices:
+  - Lights: Smart lighting in primary rooms.
+  - Plugs: Smart plugs with power telemetry.
+  - Environment: Environmental air and climate sensors.
+  - Media: Transmission downloads; films and series are in Cinema.
+
+  Rules:
+  1. Always execute tool calls promptly when controlling devices or checking live status.
+  2. For device control and status queries, give the answer and action warmly and clearly.
+
+# No roles, plugs or sensors here: this file also stands in for a home_devices.yaml that cannot be read, and a home
+# HomeBot knows nothing about must not have names made up for it. home_devices.example.yaml shows what can be set.
+monitored_entities: {}

@@ -1,0 +1,24 @@
+# Example go2rtc streaming engine configuration
+# Copy this file to `config/go2rtc.yaml` with Docker Compose, or to `go2rtc.yaml` without it (both git-ignored),
+# and put in the address of your camera.
+
+streams:
+  bedroom_camera:
+    - rtsp://username:password@camera-ip:554/stream2#backchannel=0
+  bedroom_camera_hd:
+    - rtsp://username:password@camera-ip:554/stream1#backchannel=0
+  camera.bedroom_camera_live_view:
+    - rtsp://username:password@camera-ip:554/stream2#backchannel=0
+
+api:
+  listen: ":1984"
+  origin: "*"
+
+webrtc:
+  listen: ":8555"
+  candidates:
+    - 127.0.0.1:8555
+    - stun:8555
+
+rtsp:
+  listen: ":8554"
