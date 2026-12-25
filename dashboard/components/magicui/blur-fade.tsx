@@ -6,6 +6,7 @@ import {
   motion,
   MotionProps,
   useInView,
+  useReducedMotion,
   Variants,
 } from "framer-motion";
 
@@ -41,19 +42,9 @@ export function BlurFade({
   const ref = useRef(null);
   const inViewResult = useInView(ref, { once: true, margin: inViewMargin as any });
   const isInView = !inView || inViewResult;
-  const defaultVariants: Variants = {
-    hidden: {
-      [direction === "left" || direction === "right" ? "x" : "y"]:
-        direction === "right" || direction === "down" ? -offset : offset,
-      opacity: 0,
-      filter: `blur(${blur})`,
-    },
-    visible: {
-      [direction === "left" || direction === "right" ? "x" : "y"]: 0,
-      opacity: 1,
-      filter: `blur(0px)`,
-    },
-  };
+  const still = useReducedMotion();
+  // A plain fade: a filter or transform here would trap the pages' fixed dialogs.
+  const defaultVariants: Variants = { hidden: { opacity: 0 }, visible: { opacity: 1 } };
   const combinedVariants = variant || defaultVariants;
   return (
     <AnimatePresence>
@@ -64,8 +55,8 @@ export function BlurFade({
         exit="hidden"
         variants={combinedVariants}
         transition={{
-          delay: 0.04 + delay,
-          duration,
+          delay: still ? 0 : delay,
+          duration: still ? 0 : duration,
           ease: "easeOut",
         }}
         className={className}

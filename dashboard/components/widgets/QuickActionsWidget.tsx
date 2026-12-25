@@ -41,7 +41,7 @@ export default function QuickActionsWidget({ config, onRefresh }: QuickActionsWi
           onClick={() => handleAction(action, i)}
           disabled={busyIdx !== null}
           className={cn(
-            "rounded-xl border border-border bg-card px-3.5 py-2 text-xs font-semibold text-foreground hover:bg-hover hover:border-[#F27A24]/30 shadow-2xs transition-all",
+            "btn",
             busyIdx === i && "opacity-50",
           )}
         >

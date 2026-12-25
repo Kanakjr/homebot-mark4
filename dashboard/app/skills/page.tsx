@@ -1,9 +1,8 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
-import { BlurFade } from "@/components/magicui/blur-fade";
+import { Card, CardTitle, Empty, Icon, PageHeader, Switch } from "@/components/ui";
 import { AutoRoutines } from "@/components/AutoRoutines";
-import MagicCard from "@/components/magicui/magic-card";
 import {
   getSkills,
   createSkill,
@@ -21,21 +20,41 @@ import {
 import type { SkillDetail, SkillCreate, SkillUpdate, Scene, EntitiesResponse, ModelInfo } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
-function TriggerBadge({ type }: { type: string }) {
-  const colors: Record<string, string> = {
-    manual: "bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20",
-    schedule: "bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/20",
-    state_change: "bg-[#F27A24]/10 text-[#F27A24] border-[#F27A24]/20",
-  };
+const TRIGGERS: Record<string, string> = { manual: "Manual", schedule: "Schedule", state_change: "State change" };
 
+const FIELD =
+  "mt-1.5 block w-full min-h-11 rounded-tile border border-transparent bg-track px-3 py-2 text-[15px] text-ink placeholder:text-ink-muted focus:border-tint disabled:opacity-50";
+const LABEL = "block text-[13px] text-ink-muted";
+
+function Problem({ message, onDismiss }: { message: string; onDismiss: () => void }) {
   return (
-    <span
-      className={cn(
-        "inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-mono border",
-        colors[type] || "bg-elevated text-subtle-taupe border-border",
-      )}
-    >
-      {type}
+    <div role="alert" className="card flex items-center justify-between gap-3 !py-2">
+      <p className="min-w-0 text-danger">{message}</p>
+      <button type="button" onClick={onDismiss} className="btn-quiet">
+        Dismiss
+      </button>
+    </div>
+  );
+}
+
+/** "Delete", then "Delete? Yes / No" in the same place. */
+function DeleteButton({ asking, onAsk, onYes, onNo }: { asking: boolean; onAsk: () => void; onYes: () => void; onNo: () => void }) {
+  if (!asking)
+    return (
+      <button type="button" onClick={onAsk} className="btn-quiet !px-3">
+        <Icon name="trash" size={16} />
+        Delete
+      </button>
+    );
+  return (
+    <span className="flex items-center gap-1">
+      <span className="text-sm font-semibold text-danger">Delete?</span>
+      <button type="button" onClick={onYes} className="btn-quiet !px-3 !text-danger">
+        Yes
+      </button>
+      <button type="button" onClick={onNo} className="btn-quiet !px-3">
+        No
+      </button>
     </span>
   );
 }
@@ -72,129 +91,98 @@ function SkillForm({
     setForm((prev) => ({ ...prev, [key]: value }));
 
   return (
-    <div className="space-y-4 rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-sm">
-      <h3 className="text-base font-bold text-foreground font-sans tracking-tight">
-        {isNew ? "Create Skill" : "Edit Skill"}
-      </h3>
+    <Card className="space-y-4">
+      <h3 className="card-title">{isNew ? "Create skill" : "Edit skill"}</h3>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <div>
-          <label className="text-xs font-medium text-subtle-taupe">ID (slug)</label>
+        <label className={LABEL}>
+          ID (short name, no spaces)
           <input
             value={form.id}
             onChange={(e) => set("id", e.target.value.replace(/\s+/g, "_").toLowerCase())}
             disabled={!isNew}
             placeholder="my_skill"
-            className="mt-1.5 w-full rounded-xl border border-border bg-elevated px-3 py-2 text-sm text-foreground placeholder:text-muted-taupe outline-none focus:border-[#F27A24] focus:ring-1 focus:ring-[#F27A24]/20 disabled:opacity-50 transition-all"
+            className={FIELD}
           />
-        </div>
-        <div>
-          <label className="text-xs font-medium text-subtle-taupe">Name</label>
-          <input
-            value={form.name}
-            onChange={(e) => set("name", e.target.value)}
-            placeholder="My Skill"
-            className="mt-1.5 w-full rounded-xl border border-border bg-elevated px-3 py-2 text-sm text-foreground placeholder:text-muted-taupe outline-none focus:border-[#F27A24] focus:ring-1 focus:ring-[#F27A24]/20 transition-all"
-          />
-        </div>
+        </label>
+        <label className={LABEL}>
+          Name
+          <input value={form.name} onChange={(e) => set("name", e.target.value)} placeholder="My skill" className={FIELD} />
+        </label>
       </div>
 
-      <div>
-        <label className="text-xs font-medium text-subtle-taupe">Description</label>
+      <label className={LABEL}>
+        Description
         <textarea
           value={form.description}
           onChange={(e) => set("description", e.target.value)}
           rows={2}
           placeholder="What does this skill do?"
-          className="mt-1.5 w-full rounded-xl border border-border bg-elevated px-3 py-2 text-sm text-foreground placeholder:text-muted-taupe outline-none focus:border-[#F27A24] focus:ring-1 focus:ring-[#F27A24]/20 resize-none transition-all"
+          className={cn(FIELD, "resize-none")}
         />
-      </div>
+      </label>
 
       <div className="grid gap-4 sm:grid-cols-3">
-        <div>
-          <label className="text-xs font-medium text-subtle-taupe">Trigger type</label>
-          <select
-            value={(form.trigger as Record<string, string>)?.type || "manual"}
-            onChange={(e) => set("trigger", { type: e.target.value })}
-            className="mt-1.5 w-full rounded-xl border border-border bg-elevated px-3 py-2 text-sm text-foreground outline-none focus:border-[#F27A24] transition-all"
-          >
-            <option value="manual">manual</option>
-            <option value="schedule">schedule</option>
-            <option value="state_change">state_change</option>
+        <label className={LABEL}>
+          Trigger
+          <select value={(form.trigger as Record<string, string>)?.type || "manual"} onChange={(e) => set("trigger", { type: e.target.value })} className={FIELD}>
+            {Object.entries(TRIGGERS).map(([value, label]) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
           </select>
-        </div>
-        <div>
-          <label className="text-xs font-medium text-subtle-taupe">Mode</label>
-          <select
-            value={form.mode}
-            onChange={(e) => set("mode", e.target.value)}
-            className="mt-1.5 w-full rounded-xl border border-border bg-elevated px-3 py-2 text-sm text-foreground outline-none focus:border-[#F27A24] transition-all"
-          >
-            <option value="static">static</option>
-            <option value="ai">ai</option>
+        </label>
+        <label className={LABEL}>
+          Mode
+          <select value={form.mode} onChange={(e) => set("mode", e.target.value)} className={FIELD}>
+            <option value="static">Fixed steps</option>
+            <option value="ai">AI</option>
           </select>
-        </div>
-        <div className="flex items-end">
-          <label className="flex items-center gap-2 text-xs font-medium text-subtle-taupe cursor-pointer pb-2">
-            <input
-              type="checkbox"
-              checked={form.notify}
-              onChange={(e) => set("notify", e.target.checked)}
-              className="accent-[#F27A24] cursor-pointer"
-            />
-            Notify on trigger
-          </label>
-        </div>
+        </label>
+        <label className="flex min-h-11 cursor-pointer items-center gap-2 self-end text-[15px]">
+          <input type="checkbox" checked={form.notify} onChange={(e) => set("notify", e.target.checked)} className="h-5 w-5 cursor-pointer accent-[var(--hb-accent)]" />
+          Notify me when it runs
+        </label>
       </div>
 
-      <div>
-        <label className="text-xs font-medium text-subtle-taupe">AI Prompt (for AI mode)</label>
+      <label className={LABEL}>
+        Instructions for the AI (AI mode)
         <textarea
           value={form.ai_prompt}
           onChange={(e) => set("ai_prompt", e.target.value)}
           rows={3}
-          placeholder="Instructions for the AI when this skill is triggered..."
-          className="mt-1.5 w-full rounded-xl border border-border bg-elevated px-3 py-2 text-xs text-foreground placeholder:text-muted-taupe outline-none focus:border-[#F27A24] focus:ring-1 focus:ring-[#F27A24]/20 resize-none font-mono transition-all"
+          placeholder="What the AI should do when this skill runs…"
+          className={cn(FIELD, "resize-none")}
         />
-      </div>
+      </label>
 
       {form.mode === "ai" && (
         <div>
-          <label className="text-xs font-medium text-subtle-taupe">Model override (optional)</label>
-          <select
-            value={form.model || ""}
-            onChange={(e) => set("model", e.target.value || null)}
-            className="mt-1.5 w-full rounded-xl border border-border bg-elevated px-3 py-2 text-sm text-foreground outline-none focus:border-[#F27A24] transition-all"
-          >
-            <option value="">System default</option>
-            {availableModels.map((m) => (
-              <option key={m.id} value={m.id}>
-                {m.name} ({m.provider})
-              </option>
-            ))}
-          </select>
-          <p className="mt-1 text-[11px] text-muted-taupe">
-            Leave as default to use the system model, or pick a specific model for this skill.
-          </p>
+          <label className={LABEL}>
+            Model (optional)
+            <select value={form.model || ""} onChange={(e) => set("model", e.target.value || null)} className={FIELD}>
+              <option value="">System default</option>
+              {availableModels.map((m) => (
+                <option key={m.id} value={m.id}>
+                  {m.name} ({m.provider})
+                </option>
+              ))}
+            </select>
+          </label>
+          <p className="mt-1 text-[13px] text-ink-muted">Leave it as the default, or pick a model just for this skill.</p>
         </div>
       )}
 
-      <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-border/50">
-        <button
-          onClick={onCancel}
-          className="rounded-full px-4 py-1.5 text-xs font-medium text-subtle-taupe hover:text-foreground hover:bg-hover border border-border transition-colors"
-        >
+      <div className="flex items-center justify-end gap-2">
+        <button type="button" onClick={onCancel} className="btn">
           Cancel
         </button>
-        <button
-          onClick={() => onSave(form)}
-          disabled={saving || !form.id || !form.name}
-          className="rounded-full bg-[#F27A24] px-5 py-1.5 text-xs font-semibold text-white hover:bg-[#e06816] shadow-sm disabled:opacity-40 transition-colors"
-        >
-          {saving ? "Saving..." : isNew ? "Create" : "Update"}
+        <button type="button" onClick={() => onSave(form)} disabled={saving || !form.id || !form.name} className="btn-main">
+          {saving ? "Saving…" : isNew ? "Create" : "Update"}
         </button>
       </div>
-    </div>
+    </Card>
   );
 }
 
@@ -291,144 +279,98 @@ function ScenesSection() {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 className="text-xl font-bold text-foreground font-sans tracking-tight">Scenes</h2>
-          <p className="text-xs text-subtle-taupe mt-0.5">
-            Snapshot and restore device states.
-          </p>
-        </div>
-        {!showCreate && (
-          <button
-            onClick={openCreate}
-            className="rounded-full bg-[#F27A24] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#e06816] shadow-sm transition-all"
-          >
-            + Create Scene
-          </button>
-        )}
-      </div>
-
-      {error && (
-        <div className="flex items-center justify-between rounded-xl border border-red-500/20 bg-red-500/10 px-4 py-2.5">
-          <p className="text-sm font-medium text-red-500">{error}</p>
-          <button onClick={() => setError(null)} className="text-xs text-red-500/70 hover:text-red-500 font-medium">dismiss</button>
-        </div>
-      )}
+      {error && <Problem message={error} onDismiss={() => setError(null)} />}
 
       {showCreate && (
-        <div className="space-y-4 rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-sm">
-          <h3 className="text-base font-bold text-foreground font-sans tracking-tight">Create Scene</h3>
+        <Card className="space-y-4">
+          <h3 className="card-title">Create scene</h3>
+          <label className={LABEL}>
+            Scene name
+            <input value={sceneName} onChange={(e) => setSceneName(e.target.value)} placeholder="Movie night" className={FIELD} />
+          </label>
           <div>
-            <label className="text-xs font-medium text-subtle-taupe">Scene Name</label>
-            <input
-              value={sceneName}
-              onChange={(e) => setSceneName(e.target.value)}
-              placeholder="Movie Night"
-              className="mt-1.5 w-full rounded-xl border border-border bg-elevated px-3 py-2 text-sm text-foreground placeholder:text-muted-taupe outline-none focus:border-[#F27A24] focus:ring-1 focus:ring-[#F27A24]/20 transition-all"
-            />
-          </div>
-          <div>
-            <label className="text-xs font-medium text-subtle-taupe">
-              Select entities to snapshot ({selectedEntities.length} selected)
+            <label className={LABEL}>
+              Devices to save ({selectedEntities.length} picked)
+              <input value={entitySearch} onChange={(e) => setEntitySearch(e.target.value)} placeholder="Search devices…" className={FIELD} />
             </label>
-            <input
-              value={entitySearch}
-              onChange={(e) => setEntitySearch(e.target.value)}
-              placeholder="Search entities..."
-              className="mt-1.5 w-full rounded-xl border border-border bg-elevated px-3 py-2 text-sm text-foreground placeholder:text-muted-taupe outline-none focus:border-[#F27A24] focus:ring-1 focus:ring-[#F27A24]/20 transition-all"
-            />
-            <div className="mt-2.5 max-h-48 overflow-y-auto rounded-xl border border-border bg-elevated divide-y divide-border/50">
-              {flatEntities.slice(0, 50).map((e) => (
-                <button
-                  key={e.entity_id}
-                  onClick={() => toggleEntitySelect(e.entity_id)}
-                  className={cn(
-                    "flex w-full items-center justify-between px-3.5 py-2 text-left text-xs transition-colors hover:bg-hover",
-                    selectedEntities.includes(e.entity_id) ? "text-[#F27A24] bg-[#F27A24]/10 font-medium" : "text-subtle-taupe"
-                  )}
-                >
-                  <span className="truncate">{e.friendly_name}</span>
-                  <span className="ml-2 shrink-0 font-mono text-[11px] text-muted-taupe">{e.state}</span>
-                </button>
-              ))}
-              {flatEntities.length === 0 && (
-                <p className="p-3 text-xs text-muted-taupe">Loading entities...</p>
-              )}
+            <div className="mt-2 max-h-56 overflow-y-auto rounded-tile bg-track p-1">
+              {flatEntities.slice(0, 50).map((e) => {
+                const picked = selectedEntities.includes(e.entity_id);
+                return (
+                  <button
+                    type="button"
+                    key={e.entity_id}
+                    aria-pressed={picked}
+                    onClick={() => toggleEntitySelect(e.entity_id)}
+                    className="flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-left text-[15px] aria-pressed:bg-card aria-pressed:font-semibold"
+                  >
+                    <span className="flex w-4 shrink-0 text-tint">{picked && <Icon name="check" size={16} />}</span>
+                    <span className="min-w-0 flex-1 truncate">{e.friendly_name}</span>
+                    <span className="shrink-0 text-[13px] text-ink-muted">{e.state}</span>
+                  </button>
+                );
+              })}
+              {flatEntities.length === 0 && <p className="p-3 text-[13px] text-ink-muted">Loading devices…</p>}
             </div>
           </div>
-          <p className="text-xs text-muted-taupe">
-            The current state of selected entities will be saved. Activating the scene restores them.
-          </p>
-          <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-border/50">
+          <p className="text-[13px] text-ink-muted">The scene saves how these devices are now. Turning it on puts them back.</p>
+          <div className="flex items-center justify-end gap-2">
             <button
+              type="button"
               onClick={() => { setShowCreate(false); setSelectedEntities([]); setEntitySearch(""); }}
-              className="rounded-full px-4 py-1.5 text-xs font-medium text-subtle-taupe hover:text-foreground hover:bg-hover border border-border transition-colors"
+              className="btn"
             >
               Cancel
             </button>
-            <button
-              onClick={handleCreate}
-              disabled={saving || !sceneName || selectedEntities.length === 0}
-              className="rounded-full bg-[#F27A24] px-5 py-1.5 text-xs font-semibold text-white hover:bg-[#e06816] shadow-sm disabled:opacity-40 transition-colors"
-            >
-              {saving ? "Saving..." : "Snapshot & Save"}
+            <button type="button" onClick={handleCreate} disabled={saving || !sceneName || selectedEntities.length === 0} className="btn-main">
+              {saving ? "Saving…" : "Save scene"}
             </button>
           </div>
-        </div>
+        </Card>
       )}
 
-      {loading && <p className="text-sm text-muted-taupe animate-pulse">Loading scenes...</p>}
+      <Card>
+        <CardTitle
+          right={
+            !showCreate && (
+              <button type="button" onClick={openCreate} className="btn">
+                <Icon name="plus" size={16} />
+                Create scene
+              </button>
+            )
+          }
+        >
+          Scenes
+        </CardTitle>
 
-      {!loading && scenes.length === 0 && !showCreate && (
-        <div className="rounded-2xl border border-dashed border-border p-8 text-center bg-card/40">
-          <p className="text-muted-taupe text-sm">No scenes saved yet.</p>
-        </div>
-      )}
+        {loading && <p className="text-[15px] text-ink-muted">Loading scenes…</p>}
+        {!loading && scenes.length === 0 && <p className="text-[15px] text-ink-muted">No scenes saved yet</p>}
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {scenes.map((scene) => (
-          <div key={scene.id} className="rounded-2xl border border-border bg-card p-4 shadow-sm hover:border-border/80 transition-all flex flex-col justify-between">
-            <div>
-              <div className="flex items-start justify-between">
-                <div>
-                  <h3 className="text-sm font-semibold text-foreground">{scene.name}</h3>
-                  <p className="mt-1 text-xs text-subtle-taupe">{scene.entities.length} entities</p>
-                </div>
-                <button
-                  onClick={() => handleActivate(scene.id)}
-                  disabled={activatingId === scene.id}
-                  className="rounded-full border border-[#F27A24]/30 bg-[#F27A24]/10 px-3.5 py-1 text-xs font-semibold text-[#F27A24] hover:bg-[#F27A24]/20 transition-colors disabled:opacity-50"
-                >
-                  {activatingId === scene.id ? "..." : "Activate"}
+        <ul className="divide-y divide-border">
+          {scenes.map((scene) => (
+            <li key={scene.id} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-2.5">
+              <div className="min-w-0 flex-1 basis-40">
+                <h3 className="font-semibold">{scene.name}</h3>
+                <p className="truncate text-[13px] text-ink-muted">
+                  {scene.entities.length} devices: {scene.entities.slice(0, 4).map((e) => e.entity_id.split(".")[1].replace(/_/g, " ")).join(", ")}
+                  {scene.entities.length > 4 && ` +${scene.entities.length - 4}`}
+                </p>
+              </div>
+              <div className="flex items-center gap-1">
+                <DeleteButton
+                  asking={confirmDelete === scene.id}
+                  onAsk={() => setConfirmDelete(scene.id)}
+                  onYes={() => handleDelete(scene.id)}
+                  onNo={() => setConfirmDelete(null)}
+                />
+                <button type="button" onClick={() => handleActivate(scene.id)} disabled={activatingId === scene.id} className="btn">
+                  {activatingId === scene.id ? "Turning on…" : "Turn on"}
                 </button>
               </div>
-              <div className="mt-3 flex flex-wrap gap-1.5">
-                {scene.entities.slice(0, 4).map((e) => (
-                  <span key={e.entity_id} className="rounded-md bg-elevated border border-border/50 px-2 py-0.5 text-[10px] text-subtle-taupe font-mono">
-                    {e.entity_id.split(".")[1]}
-                  </span>
-                ))}
-                {scene.entities.length > 4 && (
-                  <span className="rounded-md bg-elevated border border-border/50 px-2 py-0.5 text-[10px] text-muted-taupe">
-                    +{scene.entities.length - 4}
-                  </span>
-                )}
-              </div>
-            </div>
-            <div className="mt-4 border-t border-border/60 pt-2.5">
-              {confirmDelete === scene.id ? (
-                <div className="flex items-center gap-2">
-                  <span className="text-xs text-red-500 font-medium">Delete?</span>
-                  <button onClick={() => handleDelete(scene.id)} className="text-xs text-red-500 hover:underline font-bold">Yes</button>
-                  <button onClick={() => setConfirmDelete(null)} className="text-xs text-muted-taupe hover:text-foreground">No</button>
-                </div>
-              ) : (
-                <button onClick={() => setConfirmDelete(scene.id)} className="text-xs text-muted-taupe hover:text-red-500 transition-colors">Delete</button>
-              )}
-            </div>
-          </div>
-        ))}
-      </div>
+            </li>
+          ))}
+        </ul>
+      </Card>
     </div>
   );
 }
@@ -532,212 +474,128 @@ export default function SkillsPage() {
   };
 
   return (
-    <div className="p-4 sm:p-6 lg:p-8 space-y-6 max-w-5xl mx-auto pb-28">
-      <BlurFade delay={0}>
-        <div className="pb-3 border-b border-border">
-          <h1 className="text-2xl sm:text-3xl font-bold text-foreground font-sans tracking-tight">Routines &amp; Skills</h1>
-          <p className="text-sm text-subtle-taupe mt-1">
-            Automations, routines, and device-state snapshots.
-          </p>
-        </div>
-      </BlurFade>
+    <div className="mx-auto max-w-6xl space-y-4">
+      <PageHeader title="Routines" sub="Timers, rules, scenes and skills" />
 
       <AutoRoutines />
 
-      <BlurFade delay={0.05}>
-        <ScenesSection />
-      </BlurFade>
+      <ScenesSection />
 
-      <div className="border-t border-border pt-6">
-        <div className="flex items-center justify-between mb-4">
-          <h2 className="text-xl font-bold text-foreground font-sans tracking-tight">Skills <span className="block text-sm font-normal tracking-normal text-subtle-taupe">These run only when you start them, whatever their trigger says.</span></h2>
-          {!showForm && !editingSkill && (
-            <button
-              onClick={() => setShowForm(true)}
-              className="rounded-full bg-[#F27A24] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#e06816] shadow-sm transition-all"
-            >
-              + Create Skill
-            </button>
-          )}
-        </div>
-      </div>
-
-      {error && (
-        <div className="flex items-center justify-between rounded-xl border border-red-500/20 bg-red-500/10 px-4 py-2.5">
-          <p className="text-sm font-medium text-red-500">{error}</p>
-          <button
-            onClick={() => setError(null)}
-            className="text-xs text-red-500/70 hover:text-red-500 font-medium"
-          >
-            dismiss
-          </button>
-        </div>
-      )}
+      {error && <Problem message={error} onDismiss={() => setError(null)} />}
 
       {showForm && (
-        <BlurFade delay={0.05}>
-          <SkillForm
-            initial={EMPTY_FORM}
-            onSave={handleCreate}
-            onCancel={() => setShowForm(false)}
-            saving={saving}
-            availableModels={availableModels}
-          />
-        </BlurFade>
+        <SkillForm
+          initial={EMPTY_FORM}
+          onSave={handleCreate}
+          onCancel={() => setShowForm(false)}
+          saving={saving}
+          availableModels={availableModels}
+        />
       )}
 
       {editingSkill && (
-        <BlurFade delay={0.05}>
-          <SkillForm
-            initial={{
-              id: editingSkill.id,
-              name: editingSkill.name,
-              description: editingSkill.description,
-              trigger: editingSkill.trigger,
-              mode: editingSkill.mode,
-              ai_prompt: editingSkill.ai_prompt,
-              actions: editingSkill.actions,
-              notify: editingSkill.notify,
-              model: editingSkill.model,
-            }}
-            onSave={handleUpdate}
-            onCancel={() => setEditingSkill(null)}
-            saving={saving}
-            availableModels={availableModels}
-          />
-        </BlurFade>
+        <SkillForm
+          key={editingSkill.id}
+          initial={{
+            id: editingSkill.id,
+            name: editingSkill.name,
+            description: editingSkill.description,
+            trigger: editingSkill.trigger,
+            mode: editingSkill.mode,
+            ai_prompt: editingSkill.ai_prompt,
+            actions: editingSkill.actions,
+            notify: editingSkill.notify,
+            model: editingSkill.model,
+          }}
+          onSave={handleUpdate}
+          onCancel={() => setEditingSkill(null)}
+          saving={saving}
+          availableModels={availableModels}
+        />
       )}
 
-      {loading && (
-        <p className="text-sm text-muted-taupe animate-pulse">
-          Loading skills...
-        </p>
-      )}
+      <Card>
+        <CardTitle
+          className="!mb-1"
+          right={
+            !showForm &&
+            !editingSkill && (
+              <button type="button" onClick={() => setShowForm(true)} className="btn">
+                <Icon name="plus" size={16} />
+                Create skill
+              </button>
+            )
+          }
+        >
+          Skills
+        </CardTitle>
+        <p className="mb-2 text-[13px] text-ink-muted">These run only when you start them, whatever their trigger says.</p>
 
-      {!loading && skills.length === 0 && !showForm && (
-        <BlurFade delay={0.1}>
-          <div className="rounded-2xl border border-dashed border-border p-8 text-center bg-card/40">
-            <p className="text-foreground font-medium">No skills learned yet.</p>
-            <p className="mt-1.5 text-xs text-subtle-taupe">
-              Create one above, or teach HomeBotAI a routine via the Chat page.
-            </p>
-          </div>
-        </BlurFade>
-      )}
+        {loading && <p className="text-[15px] text-ink-muted">Loading skills…</p>}
+        {!loading && skills.length === 0 && !showForm && (
+          <Empty message="No skills yet. Create one here, or teach HomeBot one in Chat." />
+        )}
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        {skills.map((skill, i) => (
-          <BlurFade key={skill.id} delay={0.1 + i * 0.05}>
-            <div className="rounded-2xl border border-border bg-card p-5 shadow-sm hover:border-border/80 transition-all flex flex-col justify-between">
-              <div>
-                <div className="flex items-start justify-between">
-                  <h3 className="text-base font-semibold text-foreground">
-                    {skill.name}
-                  </h3>
-                  <button
-                    onClick={() => handleToggle(skill)}
-                    className={cn(
-                      "relative h-5 w-9 shrink-0 rounded-full transition-colors cursor-pointer",
-                      skill.active ? "bg-green-500" : "bg-neutral-300 dark:bg-neutral-700",
-                    )}
-                    aria-label={skill.active ? "Disable" : "Enable"}
-                  >
-                    <span
-                      className={cn(
-                        "absolute top-0.5 h-4 w-4 rounded-full bg-white shadow-xs transition-all",
-                        skill.active
-                          ? "left-[18px]"
-                          : "left-0.5",
-                      )}
-                    />
-                  </button>
-                </div>
-                <p className="mt-2 text-sm text-subtle-taupe">
-                  {skill.description}
-                </p>
-                <div className="mt-3 flex items-center gap-2 flex-wrap">
-                  <TriggerBadge type={(skill.trigger?.type as string) || "manual"} />
-                  <span className="text-xs text-muted-taupe font-mono px-2 py-0.5 rounded-full bg-elevated border border-border/50">
-                    {skill.mode}
-                  </span>
-                  {skill.model && (
-                    <span className="inline-flex items-center rounded-full bg-cyan-500/10 border border-cyan-500/20 px-2.5 py-0.5 text-[11px] font-mono text-cyan-600 dark:text-cyan-400">
-                      {skill.model}
-                    </span>
-                  )}
-                </div>
-                {skill.ai_prompt && (
-                  <p className="mt-2.5 text-xs text-muted-taupe font-mono truncate bg-elevated px-2.5 py-1.5 rounded-lg border border-border/40">
-                    {skill.ai_prompt}
+        <ul className="divide-y divide-border">
+          {skills.map((skill) => (
+            <li key={skill.id} className="py-3">
+              <div className="flex items-start gap-3">
+                <div className="min-w-0 flex-1">
+                  <h3 className="font-semibold">{skill.name}</h3>
+                  <p className="text-[15px]">{skill.description}</p>
+                  <p className="text-[13px] text-ink-muted">
+                    {[
+                      TRIGGERS[(skill.trigger?.type as string) || "manual"] ?? String(skill.trigger?.type),
+                      skill.mode === "ai" ? "AI" : "Fixed steps",
+                      skill.model,
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
                   </p>
-                )}
-                {skillResult?.id === skill.id && (
-                  <div className="mt-3 rounded-xl border border-border bg-elevated p-3.5 shadow-xs">
-                    <div className="flex items-center justify-between mb-1.5">
-                      <span className="text-xs font-mono text-subtle-taupe font-medium">
-                        Result ({(skillResult.ms / 1000).toFixed(1)}s)
-                      </span>
-                      <button
-                        onClick={() => setSkillResult(null)}
-                        className="text-xs text-muted-taupe hover:text-foreground font-medium"
-                      >
-                        dismiss
-                      </button>
-                    </div>
-                    <p className="text-xs text-foreground whitespace-pre-wrap max-h-48 overflow-y-auto font-mono">
-                      {skillResult.text}
-                    </p>
-                  </div>
-                )}
+                  {skill.ai_prompt && <p className="truncate text-[13px] text-ink-muted">{skill.ai_prompt}</p>}
+                </div>
+                <Switch checked={skill.active} onChange={() => handleToggle(skill)} label={`${skill.name} enabled`} />
               </div>
-              <div className="mt-4 flex items-center gap-3 border-t border-border/60 pt-3">
-                <button
-                  onClick={() => handleRun(skill)}
-                  disabled={runningSkill === skill.id || !skill.active}
-                  className="text-xs font-semibold text-[#F27A24] hover:underline disabled:opacity-40 transition-colors"
-                >
-                  {runningSkill === skill.id ? "Running..." : "Run"}
+
+              {skillResult?.id === skill.id && (
+                <div className="tile mt-2">
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="text-[13px] text-ink-muted">Result ({(skillResult.ms / 1000).toFixed(1)} s)</span>
+                    <button type="button" onClick={() => setSkillResult(null)} className="btn-quiet !px-3">
+                      Dismiss
+                    </button>
+                  </div>
+                  <p className="max-h-48 overflow-y-auto whitespace-pre-wrap font-mono text-[13px]">{skillResult.text}</p>
+                </div>
+              )}
+
+              <div className="mt-1 flex flex-wrap items-center gap-1">
+                <button type="button" onClick={() => handleRun(skill)} disabled={runningSkill === skill.id || !skill.active} className="btn">
+                  <Icon name="play" size={14} />
+                  {runningSkill === skill.id ? "Running…" : "Run"}
                 </button>
-                <span className="text-border">|</span>
                 <button
+                  type="button"
                   onClick={() => {
                     setShowForm(false);
                     setEditingSkill(skill);
                   }}
-                  className="text-xs font-medium text-subtle-taupe hover:text-foreground transition-colors"
+                  className="btn-quiet !px-3"
                 >
+                  <Icon name="edit" size={16} />
                   Edit
                 </button>
-                <span className="text-border">|</span>
-                {confirmDelete === skill.id ? (
-                  <>
-                    <span className="text-xs text-red-500 font-medium">Delete?</span>
-                    <button
-                      onClick={() => handleDelete(skill.id)}
-                      className="text-xs text-red-500 hover:underline font-bold transition-colors"
-                    >
-                      Yes
-                    </button>
-                    <button
-                      onClick={() => setConfirmDelete(null)}
-                      className="text-xs text-muted-taupe hover:text-foreground transition-colors"
-                    >
-                      No
-                    </button>
-                  </>
-                ) : (
-                  <button
-                    onClick={() => setConfirmDelete(skill.id)}
-                    className="text-xs font-medium text-muted-taupe hover:text-red-500 transition-colors"
-                  >
-                    Delete
-                  </button>
-                )}
+                <DeleteButton
+                  asking={confirmDelete === skill.id}
+                  onAsk={() => setConfirmDelete(skill.id)}
+                  onYes={() => handleDelete(skill.id)}
+                  onNo={() => setConfirmDelete(null)}
+                />
               </div>
-            </div>
-          </BlurFade>
-        ))}
-      </div>
+            </li>
+          ))}
+        </ul>
+      </Card>
     </div>
   );
 }

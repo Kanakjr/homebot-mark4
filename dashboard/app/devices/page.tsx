@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { BlurFade } from "@/components/magicui/blur-fade";
+import { Card, CardTitle, Empty, Icon, PageHeader } from "@/components/ui";
 import EntityCard from "@/components/EntityCard";
 import { useEntities } from "@/lib/hooks/useEntities";
 import { cn } from "@/lib/utils";
@@ -19,6 +19,28 @@ const PRIORITY_DOMAINS = [
   "person",
   "weather",
 ];
+
+const GROUP_NAMES: Record<string, string> = {
+  light: "Lights",
+  switch: "Switches",
+  fan: "Fans",
+  climate: "Climate",
+  media_player: "Media players",
+  sensor: "Sensors",
+  binary_sensor: "On or off sensors",
+  camera: "Cameras",
+  automation: "Automations",
+  person: "People",
+  weather: "Weather",
+};
+
+function groupName(domain: string): string {
+  const plain = domain.replace(/_/g, " ");
+  return GROUP_NAMES[domain] ?? plain.charAt(0).toUpperCase() + plain.slice(1);
+}
+
+const FILTER = "chip !min-h-11 !px-4";
+const PICKED = "bg-grad-selection !text-white";
 
 export default function DevicesPage() {
   const { data, error, loading, refresh } = useEntities();
@@ -49,100 +71,62 @@ export default function DevicesPage() {
     .filter((d) => d.entities.length > 0);
 
   return (
-    <div className="p-4 sm:p-6 lg:p-8 space-y-6 max-w-7xl mx-auto pb-28">
-      <BlurFade delay={0}>
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-3 border-b border-border">
-          <div>
-            <h1 className="text-2xl sm:text-3xl font-bold text-foreground font-sans tracking-tight">
-              Devices
-            </h1>
-            <p className="text-sm text-subtle-taupe mt-1">
-              {data?.domains
-                ? `${data.total} entities across ${Object.keys(data.domains).length} domains`
-                : "Loading..."}
-            </p>
-          </div>
-          <button
-            onClick={refresh}
-            className="self-start sm:self-auto rounded-full border border-border bg-card px-4 py-1.5 text-xs text-subtle-taupe hover:text-foreground font-medium shadow-xs transition-colors"
-          >
+    <div className="mx-auto max-w-6xl space-y-4">
+      <PageHeader
+        title="Devices"
+        sub={data?.domains ? `${data.total} in ${Object.keys(data.domains).length} groups` : loading ? "Loading…" : undefined}
+        right={
+          <button type="button" onClick={refresh} className="btn">
+            <Icon name="refresh" size={18} />
             Refresh
           </button>
-        </div>
-      </BlurFade>
+        }
+      />
 
-      <BlurFade delay={0.05}>
-        <input
-          type="text"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search entities by name or entity_id..."
-          className="w-full max-w-md rounded-xl border border-border bg-card px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-taupe outline-none focus:border-[#F27A24] focus:ring-1 focus:ring-[#F27A24]/20 shadow-xs transition-all"
-        />
-      </BlurFade>
+      <input
+        type="search"
+        value={search}
+        onChange={(e) => setSearch(e.target.value)}
+        placeholder="Search by name or id"
+        aria-label="Search devices"
+        className="card block min-h-11 w-full max-w-md !rounded-full !px-4 !py-2 text-[15px] placeholder:text-ink-muted"
+      />
 
-      <BlurFade delay={0.1}>
-        <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-2" role="group" aria-label="Show group">
+        <button type="button" onClick={() => setSelectedDomain(null)} aria-pressed={!selectedDomain} className={cn(FILTER, !selectedDomain && PICKED)}>
+          All
+        </button>
+        {domains.map(([domain, group]) => (
           <button
-            onClick={() => setSelectedDomain(null)}
-            className={cn(
-              "rounded-full px-3.5 py-1 text-xs font-medium transition-all shadow-xs",
-              !selectedDomain
-                ? "bg-[#F27A24] text-white font-semibold"
-                : "bg-card border border-border text-subtle-taupe hover:text-foreground hover:bg-hover"
-            )}
+            key={domain}
+            type="button"
+            onClick={() => setSelectedDomain(selectedDomain === domain ? null : domain)}
+            aria-pressed={selectedDomain === domain}
+            className={cn(FILTER, selectedDomain === domain && PICKED)}
           >
-            All
+            {groupName(domain)}
+            <span className="tabular-nums opacity-80">{group.count}</span>
           </button>
-          {domains.map(([domain, group]) => (
-            <button
-              key={domain}
-              onClick={() =>
-                setSelectedDomain(selectedDomain === domain ? null : domain)
-              }
-              className={cn(
-                "rounded-full px-3 py-1 text-xs font-medium transition-all shadow-xs",
-                selectedDomain === domain
-                  ? "bg-[#F27A24] text-white font-semibold"
-                  : "bg-card border border-border text-subtle-taupe hover:text-foreground hover:bg-hover"
-              )}
-            >
-              {domain} <span className="opacity-70 font-mono text-[11px]">({group.count})</span>
-            </button>
-          ))}
-        </div>
-      </BlurFade>
+        ))}
+      </div>
 
-      {loading && (
-        <div className="flex items-center justify-center py-20 text-muted-taupe text-sm animate-pulse">
-          Loading entities...
-        </div>
-      )}
+      {loading && <Empty message="Loading devices…" />}
       {error && (
-        <div className="p-4 rounded-xl bg-red-500/10 border border-red-500/20 text-red-500 text-sm font-medium">
+        <p role="alert" className="card text-danger">
           Error: {error}
-        </div>
+        </p>
       )}
+      {!loading && !error && data && filteredDomains.length === 0 && <Empty message="Nothing matches" />}
 
-      {filteredDomains.map(({ domain, entities }, i) => (
-        <BlurFade key={domain} delay={0.15 + i * 0.03}>
-          <div className="space-y-3">
-            <h2 className="text-sm font-semibold text-foreground tracking-tight flex items-center gap-2">
-              <span className="capitalize">{domain}</span>
-              <span className="text-muted-taupe font-mono text-xs font-normal">({entities.length})</span>
-            </h2>
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {entities.map((entity) => (
-                <EntityCard
-                  key={entity.entity_id}
-                  entity={entity}
-                  domain={domain}
-                  onToggled={refresh}
-                />
-              ))}
-            </div>
+      {filteredDomains.map(({ domain, entities }) => (
+        <Card key={domain}>
+          <CardTitle right={<span className="tabular-nums">{entities.length}</span>}>{groupName(domain)}</CardTitle>
+          <div className="grid grid-cols-1 gap-2 md:grid-cols-2 2xl:grid-cols-3">
+            {entities.map((entity) => (
+              <EntityCard key={entity.entity_id} entity={entity} domain={domain} onToggled={refresh} />
+            ))}
           </div>
-        </BlurFade>
+        </Card>
       ))}
     </div>
   );

@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/ui/Icon";
 import { useState, useCallback, useMemo, useEffect } from "react";
 import {
   generateWidget,
@@ -211,16 +212,16 @@ export default function WidgetBuilder({
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center">
       <div
-        className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+        className="absolute inset-0 bg-black/50"
         onClick={onClose}
       />
-      <div className="relative w-full max-w-2xl max-h-[85vh] flex flex-col rounded-t-2xl sm:rounded-2xl border border-white/10 bg-neutral-950/95 shadow-2xl backdrop-blur-xl overflow-hidden">
+      <div className="relative w-full max-w-2xl max-h-[85vh] flex flex-col rounded-t-2xl sm:rounded-2xl border border-border bg-card shadow-pop overflow-hidden">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-white/10 px-5 py-4">
+        <div className="flex items-center justify-between border-b border-border px-5 py-4">
           <div className="flex items-center gap-3">
-            <div className="h-2 w-2 rounded-full bg-cyber-yellow" />
-            <h3 className="text-sm font-medium text-white">
-              Widget Builder
+            <div className="h-2 w-2 rounded-full bg-tint" />
+            <h3 className="card-title">
+              Widget builder
             </h3>
             <div className="flex gap-1">
               {(["entities", "prompt", "preview"] as Step[]).map(
@@ -230,8 +231,8 @@ export default function WidgetBuilder({
                     className={cn(
                       "h-1 w-6 rounded-full transition-colors",
                       step === s || (s === "entities" && step !== "entities") || (s === "prompt" && step === "preview")
-                        ? "bg-cyber-yellow"
-                        : "bg-white/10",
+                        ? "bg-tint"
+                        : "bg-track",
                     )}
                   />
                 ),
@@ -240,18 +241,9 @@ export default function WidgetBuilder({
           </div>
           <button
             onClick={onClose}
-            className="rounded-md p-1 text-neutral-400 hover:text-white transition-colors"
+            className="btn-quiet !p-0"
           >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth={2}
-              className="h-4 w-4"
-            >
-              <path d="M18 6L6 18M6 6l12 12" />
-            </svg>
+            <Icon name="close" />
           </button>
         </div>
 
@@ -260,60 +252,43 @@ export default function WidgetBuilder({
           {step === "entities" && (
             <div className="space-y-4">
               <div>
-                <h4 className="text-sm font-medium text-white mb-1">
+                <h4 className="card-title mb-1">
                   Select entities for your widget
                 </h4>
-                <p className="text-xs text-neutral-500">
+                <p className="text-[13px] text-ink-muted">
                   Choose the devices and sensors to include.
                 </p>
               </div>
 
               {/* Domain filter */}
               <div className="flex flex-wrap gap-1.5">
-                <button
-                  onClick={() => setDomainFilter("all")}
-                  className={cn(
-                    "rounded-md px-2.5 py-1 text-xs transition-colors",
-                    domainFilter === "all"
-                      ? "bg-cyber-yellow/20 text-cyber-yellow"
-                      : "bg-white/5 text-neutral-400 hover:bg-white/10",
-                  )}
-                >
+                <button type="button" aria-pressed={domainFilter === "all"} onClick={() => setDomainFilter("all")} className={domainFilter === "all" ? "btn-main" : "btn"}>
                   All
                 </button>
                 {domains.map((d) => (
-                  <button
-                    key={d}
-                    onClick={() => setDomainFilter(d)}
-                    className={cn(
-                      "rounded-md px-2.5 py-1 text-xs transition-colors",
-                      domainFilter === d
-                        ? "bg-cyber-yellow/20 text-cyber-yellow"
-                        : "bg-white/5 text-neutral-400 hover:bg-white/10",
-                    )}
-                  >
+                  <button key={d} type="button" aria-pressed={domainFilter === d} onClick={() => setDomainFilter(d)} className={domainFilter === d ? "btn-main" : "btn"}>
                     {d}
                   </button>
                 ))}
               </div>
 
               {/* Entity list */}
-              <div className="max-h-64 overflow-y-auto space-y-1 rounded-lg border border-white/5 p-2">
+              <div className="max-h-64 overflow-y-auto space-y-1 rounded-lg border border-border p-2">
                 {filteredEntities.map((entity) => (
                   <label
                     key={entity.entity_id}
-                    className="flex items-center gap-2 rounded-md px-2 py-1.5 hover:bg-white/5 cursor-pointer transition-colors"
+                    className="flex min-h-11 cursor-pointer items-center gap-2 rounded-tile px-2 hover:bg-track"
                   >
                     <input
                       type="checkbox"
                       checked={selectedEntities.has(entity.entity_id)}
                       onChange={() => toggleEntity(entity.entity_id)}
-                      className="rounded border-white/20 bg-white/5 text-cyber-yellow focus:ring-cyber-yellow/30"
+                      className="h-5 w-5"
                     />
-                    <span className="text-sm text-neutral-200 truncate">
+                    <span className="truncate text-[15px]">
                       {entity.friendly_name}
                     </span>
-                    <span className="ml-auto text-[10px] text-neutral-600 font-mono">
+                    <span className="ml-auto text-[13px] text-ink-muted">
                       {entity.state}
                     </span>
                   </label>
@@ -321,7 +296,7 @@ export default function WidgetBuilder({
               </div>
 
               {selectedEntities.size > 0 && (
-                <p className="text-xs text-neutral-400">
+                <p className="text-[13px] text-ink-muted">
                   {selectedEntities.size} selected
                 </p>
               )}
@@ -331,16 +306,16 @@ export default function WidgetBuilder({
           {step === "prompt" && (
             <div className="space-y-4">
               <div>
-                <h4 className="text-sm font-medium text-white mb-1">
+                <h4 className="card-title mb-1">
                   Describe your widget
                 </h4>
-                <p className="text-xs text-neutral-500">
+                <p className="text-[13px] text-ink-muted">
                   Tell the AI what kind of widget you want.
                 </p>
               </div>
 
               <div>
-                <label className="block text-xs text-neutral-400 mb-1">
+                <label className="block text-[13px] text-ink-muted mb-1">
                   Widget title
                 </label>
                 <div className="relative">
@@ -349,7 +324,7 @@ export default function WidgetBuilder({
                     value={widgetTitle}
                     onChange={(e) => setWidgetTitle(e.target.value)}
                     placeholder="e.g. Bedroom Controls"
-                    className="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 pr-9 text-sm text-white placeholder-neutral-500 outline-none focus:border-cyber-yellow/40 transition-colors"
+                    className="min-h-11 w-full rounded-tile bg-track px-3.5 pr-12 text-[15px] text-ink placeholder:text-ink-muted"
                   />
                   <button
                     type="button"
@@ -358,8 +333,8 @@ export default function WidgetBuilder({
                     className={cn(
                       "absolute right-1.5 top-1/2 -translate-y-1/2 rounded-md p-1 transition-colors",
                       suggesting
-                        ? "text-cyber-yellow/50 animate-pulse"
-                        : "text-neutral-500 hover:text-cyber-yellow",
+                        ? "text-tint opacity-50"
+                        : "text-ink-muted hover:text-tint",
                       selectedEntities.size === 0 && "opacity-30 cursor-not-allowed",
                     )}
                     title="Auto-generate title and description"
@@ -372,7 +347,7 @@ export default function WidgetBuilder({
               </div>
 
               <div>
-                <label className="block text-xs text-neutral-400 mb-1">
+                <label className="block text-[13px] text-ink-muted mb-1">
                   Description
                 </label>
                 <div className="relative">
@@ -381,7 +356,7 @@ export default function WidgetBuilder({
                     onChange={(e) => setDescription(e.target.value)}
                     placeholder="e.g. Show toggle switches for the lights and a brightness slider, with current temperature reading"
                     rows={3}
-                    className="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 pr-9 text-sm text-white placeholder-neutral-500 outline-none focus:border-cyber-yellow/40 transition-colors resize-none"
+                    className="w-full resize-none rounded-tile bg-track px-3.5 py-2.5 pr-12 text-[15px] text-ink placeholder:text-ink-muted"
                   />
                   <button
                     type="button"
@@ -390,8 +365,8 @@ export default function WidgetBuilder({
                     className={cn(
                       "absolute right-1.5 top-2.5 rounded-md p-1 transition-colors",
                       suggesting
-                        ? "text-cyber-yellow/50 animate-pulse"
-                        : "text-neutral-500 hover:text-cyber-yellow",
+                        ? "text-tint opacity-50"
+                        : "text-ink-muted hover:text-tint",
                       selectedEntities.size === 0 && "opacity-30 cursor-not-allowed",
                     )}
                     title="Auto-generate title and description"
@@ -404,20 +379,16 @@ export default function WidgetBuilder({
               </div>
 
               <div>
-                <label className="block text-xs text-neutral-400 mb-1">
+                <label className="block text-[13px] text-ink-muted mb-1">
                   Widget size
                 </label>
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
                   {SIZE_OPTIONS.map((opt) => (
                     <button
                       key={opt.value}
                       onClick={() => setWidgetSize(opt.value)}
-                      className={cn(
-                        "rounded-lg px-3 py-1.5 text-xs transition-all",
-                        widgetSize === opt.value
-                          ? "bg-cyber-yellow/20 text-cyber-yellow border border-cyber-yellow/30"
-                          : "bg-white/5 text-neutral-400 border border-transparent hover:bg-white/10",
-                      )}
+                      aria-pressed={widgetSize === opt.value}
+                      className={widgetSize === opt.value ? "btn-main" : "btn"}
                     >
                       {opt.label}
                     </button>
@@ -430,30 +401,30 @@ export default function WidgetBuilder({
           {step === "preview" && (
             <div className="space-y-4">
               <div>
-                <h4 className="text-sm font-medium text-white mb-1">
+                <h4 className="card-title mb-1">
                   Preview
                 </h4>
-                <p className="text-xs text-neutral-500">
+                <p className="text-[13px] text-ink-muted">
                   Here is your generated widget. Try another variation or
                   save it.
                 </p>
               </div>
 
               {spec ? (
-                <div className="rounded-xl border border-white/10 bg-white/[0.03] p-4">
+                <div className="tile">
                   <GenUIRenderer
                     spec={spec}
                     entityLookup={entityLookup}
                   />
                 </div>
               ) : (
-                <div className="flex items-center justify-center py-12 text-neutral-500 text-sm">
+                <div className="flex items-center justify-center py-12 text-ink-muted text-sm">
                   No preview available.
                 </div>
               )}
 
               <div>
-                <label className="block text-xs text-neutral-400 mb-1">
+                <label className="block text-[13px] text-ink-muted mb-1">
                   Refine (optional)
                 </label>
                 <div className="flex gap-2">
@@ -468,15 +439,12 @@ export default function WidgetBuilder({
                       }
                     }}
                     placeholder="e.g. Make it more compact, add a brightness slider..."
-                    className="flex-1 rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white placeholder-neutral-500 outline-none focus:border-cyber-yellow/40 transition-colors"
+                    className="min-h-11 min-w-0 flex-1 rounded-tile bg-track px-3.5 text-[15px] text-ink placeholder:text-ink-muted"
                   />
                   <button
                     onClick={handleTryAnother}
                     disabled={loading}
-                    className={cn(
-                      "shrink-0 rounded-lg bg-white/5 px-3 py-2 text-sm text-neutral-300 border border-white/10 hover:bg-white/10 transition-colors",
-                      loading && "opacity-40 cursor-not-allowed",
-                    )}
+                    className="btn shrink-0"
                   >
                     {loading ? "..." : "Regenerate"}
                   </button>
@@ -486,14 +454,14 @@ export default function WidgetBuilder({
           )}
 
           {error && (
-            <div className="mt-3 rounded-lg bg-red-500/10 border border-red-500/20 px-3 py-2 text-xs text-red-400">
+            <div className="mt-3 rounded-tile bg-danger/10 px-3 py-2 text-[13px] text-danger">
               {error}
             </div>
           )}
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-between border-t border-white/10 px-5 py-3">
+        <div className="flex items-center justify-between border-t border-border px-5 py-3">
           <div>
             {step !== "entities" && (
               <button
@@ -501,7 +469,7 @@ export default function WidgetBuilder({
                   setStep(step === "preview" ? "prompt" : "entities")
                 }
                 disabled={loading}
-                className="text-xs text-neutral-400 hover:text-white transition-colors"
+                className="btn-quiet"
               >
                 Back
               </button>
@@ -512,11 +480,7 @@ export default function WidgetBuilder({
               <button
                 onClick={() => setStep("prompt")}
                 disabled={selectedEntities.size === 0}
-                className={cn(
-                  "rounded-lg bg-cyber-yellow/90 px-4 py-2 text-sm font-medium text-black hover:bg-cyber-yellow transition-colors",
-                  selectedEntities.size === 0 &&
-                    "opacity-40 cursor-not-allowed",
-                )}
+                className="btn-main"
               >
                 Next
               </button>
@@ -529,26 +493,18 @@ export default function WidgetBuilder({
                   !description.trim() ||
                   selectedEntities.size === 0
                 }
-                className={cn(
-                  "rounded-lg bg-cyber-yellow/90 px-4 py-2 text-sm font-medium text-black hover:bg-cyber-yellow transition-colors",
-                  (loading || !description.trim()) &&
-                    "opacity-40 cursor-not-allowed",
-                )}
+                className="btn-main"
               >
-                {loading ? "Generating..." : "Generate"}
+                {loading ? "Generating…" : "Generate"}
               </button>
             )}
             {step === "preview" && (
               <button
                 onClick={handleSave}
                 disabled={loading || !spec}
-                className={cn(
-                  "rounded-lg bg-cyber-yellow/90 px-4 py-2 text-sm font-medium text-black hover:bg-cyber-yellow transition-colors",
-                  (loading || !spec) &&
-                    "opacity-40 cursor-not-allowed",
-                )}
+                className="btn-main"
               >
-                Save to Dashboard
+                Save to dashboard
               </button>
             )}
           </div>

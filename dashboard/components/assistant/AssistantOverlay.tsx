@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import ChatWidget from "@/components/ChatWidget";
 import { ASSISTANT_CHAT_ID, OPEN_ASSISTANT_EVENT } from "@/lib/assistant";
 import { cn } from "@/lib/utils";
+import { Icon } from "@/components/ui/Icon";
 
 /**
  * Global assistant: a floating button + slide-over panel available on every page.
@@ -71,11 +72,9 @@ export default function AssistantOverlay() {
           onClick={show}
           aria-label="Open HomeBot assistant"
           title="Ask HomeBot (Ctrl/⌘+J)"
-          className="fixed right-4 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-[#F27A24] text-white shadow-lg shadow-[#F27A24]/30 transition-transform hover:scale-105 hover:bg-[#e06816] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F27A24] focus-visible:ring-offset-2 focus-visible:ring-offset-canvas bottom-[calc(1rem+env(safe-area-inset-bottom))]"
+          className="fixed right-4 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-grad-selection text-white shadow-pop bottom-[calc(1rem+env(safe-area-inset-bottom))]"
         >
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} className="h-6 w-6" aria-hidden="true">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M8.625 12a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0ZM2.25 12.76c0 1.6 1.123 2.994 2.707 3.227 1.087.16 2.185.283 3.293.369V21l4.076-4.076a1.526 1.526 0 0 1 1.037-.443 48.282 48.282 0 0 0 5.68-.494c1.584-.233 2.707-1.626 2.707-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0 0 12 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018Z" />
-          </svg>
+          <Icon name="chat" size={24} />
         </button>
       )}
 
@@ -84,7 +83,7 @@ export default function AssistantOverlay() {
           <div
             onClick={hide}
             aria-hidden="true"
-            className={cn("absolute inset-0 bg-black/40 backdrop-blur-[1px] transition-opacity duration-200", open ? "opacity-100" : "opacity-0")}
+            className={cn("absolute inset-0 bg-black/45 transition-opacity duration-200", open ? "opacity-100" : "opacity-0")}
           />
           <aside
             ref={panelRef}
@@ -93,24 +92,15 @@ export default function AssistantOverlay() {
             aria-label="HomeBot assistant"
             inert={!open}
             className={cn(
-              "absolute right-0 top-0 flex h-full w-full flex-col border-l border-border bg-canvas shadow-2xl transition-transform duration-200 ease-out sm:w-[460px]",
+              "absolute right-0 top-0 flex h-full w-full flex-col bg-canvas transition-transform duration-200 ease-out sm:w-[460px]",
               "pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]",
-              open ? "translate-x-0" : "translate-x-full",
+              open ? "translate-x-0 shadow-pop" : "translate-x-full",
             )}
           >
-            <div className="flex items-center justify-between px-4 pt-3 pb-1">
-              <span className="text-xs text-muted-taupe">
-                <kbd className="rounded border border-border bg-elevated px-1.5 py-0.5 font-mono text-[10px]">Esc</kbd> to close
-              </span>
-              <button
-                type="button"
-                onClick={hide}
-                aria-label="Close assistant"
-                className="rounded-full p-1.5 text-muted-taupe transition-colors hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F27A24]"
-              >
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="h-5 w-5" aria-hidden="true">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 18 18 6M6 6l12 12" />
-                </svg>
+            <div className="flex items-center justify-between px-4 pt-2 pb-1">
+              <span className="text-[13px] text-ink-muted">Esc to close</span>
+              <button type="button" onClick={hide} aria-label="Close assistant" className="btn-quiet !p-0">
+                <Icon name="close" />
               </button>
             </div>
             <div className="min-h-0 flex-1 px-3 pb-3">

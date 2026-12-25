@@ -15,20 +15,20 @@ function PresencePill({ entity }: { entity: EntityInfo }) {
   return (
     <div
       className={cn(
-        "flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-medium transition-colors",
+        "flex items-center gap-2 rounded-full px-3 py-1.5 text-[13px] font-medium transition-colors",
         isHome
-          ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25 font-semibold"
-          : "bg-elevated text-subtle-taupe border border-border",
+          ? "bg-ok/10 text-ok font-semibold"
+          : "bg-track text-ink-muted",
       )}
     >
       <span
         className={cn(
           "h-2 w-2 shrink-0 rounded-full",
-          isHome ? "bg-emerald-500 animate-pulse" : "bg-muted-taupe",
+          isHome ? "bg-ok" : "bg-ink-muted",
         )}
       />
       <span className="truncate">{name}</span>
-      <span className={cn("text-[10px] font-medium", isHome ? "text-emerald-600 dark:text-emerald-400" : "text-muted-taupe")}>
+      <span className={cn("text-[13px] font-medium", isHome ? "text-ok" : "text-ink-muted")}>
         {isHome ? "Home" : "Away"}
       </span>
     </div>
@@ -41,7 +41,7 @@ export default function PresenceWidget({ config, entities }: PresenceWidgetProps
     .filter(Boolean) as EntityInfo[];
 
   if (items.length === 0) {
-    return <p className="text-xs text-neutral-500">No presence entities found.</p>;
+    return <p className="text-[13px] text-ink-muted">No presence entities found.</p>;
   }
 
   return (

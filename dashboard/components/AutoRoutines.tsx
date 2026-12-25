@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { addTimer, cancelTimer, getRoutines, pauseRoutines, sayTimer, switchRoutine } from "@/lib/api";
 import { lastRun, refusal, type RoutinesPage } from "@/lib/routines";
 import { cn } from "@/lib/utils";
+import { Card, CardTitle, Empty, Icon, Switch, type IconName } from "@/components/ui";
 
 const QUICK = [
   { label: "15 min", minutes: 15 },
@@ -19,23 +20,11 @@ const EXAMPLES = [
   "Tell me when the print finishes",
 ];
 
-function Switch({ on, label, disabled, onChange }: { on: boolean; label: string; disabled: boolean; onChange: (on: boolean) => void }) {
-  return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={on}
-      aria-label={label}
-      disabled={disabled}
-      onClick={() => onChange(!on)}
-      className="flex h-11 w-14 shrink-0 items-center justify-center disabled:opacity-50"
-    >
-      <span className={cn("flex h-7 w-12 items-center rounded-full p-0.5 transition-colors", on ? "bg-[#F27A24]" : "bg-subtle-taupe/40")}>
-        <span className={cn("h-6 w-6 rounded-full bg-white shadow transition-transform", on && "translate-x-5")} />
-      </span>
-    </button>
-  );
-}
+const RULE_ICONS: Record<string, IconName> = {
+  forgotten_lamps: "light",
+  clean_air: "air",
+  purifier_reset: "refresh",
+};
 
 /** Timers, and the routines HomeBot starts by itself. */
 export function AutoRoutines() {
@@ -84,51 +73,51 @@ export function AutoRoutines() {
   return (
     <section aria-label="Routines and timers" className="space-y-4">
       {problem && (
-        <p role="alert" className="rounded-2xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-600 dark:text-red-400">
+        <p role="alert" className="card text-danger">
           {problem}
         </p>
       )}
-      {!page && !problem && <p className="animate-pulse text-sm text-muted-taupe">Loading routines...</p>}
+      {!page && !problem && <Empty message="Loading routines…" />}
       {page && (
         <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
-          <div className="rounded-2xl border border-border bg-card p-5 shadow-sm">
-            <h2 className="text-base font-bold text-foreground">Timers</h2>
-            {page.timers.length === 0 && <p className="mt-2 text-sm text-subtle-taupe">None set.</p>}
-            <ul className="mt-2 divide-y divide-border/60">
+          <Card tone="lights">
+            <CardTitle className="!mb-1">Timers</CardTitle>
+            {page.timers.length === 0 && <p className="text-[15px] text-ink-muted">None set</p>}
+            <ul className="space-y-2">
               {page.timers.map((t) => (
-                <li key={t.id} className="flex items-center gap-3 py-1">
+                <li key={t.id} className="tile flex items-center gap-3 !py-1.5">
                   <span className="min-w-0 flex-1">
-                    <span className="block break-words text-sm font-medium text-foreground">{t.name}</span>
-                    <span className="block text-xs text-subtle-taupe">{t.time}</span>
+                    <span className="block break-words font-semibold">{t.name}</span>
+                    <span className="block text-[13px] tabular-nums text-ink-muted">{t.time}</span>
                   </span>
                   <button
                     type="button"
                     disabled={busy}
                     aria-label={`Cancel ${t.name}`}
                     onClick={() => void change(cancelTimer(t.id), "The timer was not cancelled.")}
-                    className="h-11 rounded-full px-3 text-sm font-medium text-subtle-taupe transition-colors hover:text-red-500 disabled:opacity-50"
+                    className="btn-quiet !px-3 !text-ink"
                   >
                     Cancel
                   </button>
                 </li>
               ))}
             </ul>
-            <p className="mt-4 text-sm font-medium text-foreground">Lights off in</p>
-            <div className="mt-2 flex flex-wrap gap-2">
+            <p className="mt-4 text-[15px]">Lights off in</p>
+            <div className="mt-2 grid grid-cols-3 gap-2">
               {QUICK.map((q) => (
                 <button
                   key={q.minutes}
                   type="button"
                   disabled={busy}
                   onClick={() => void change(addTimer("lights off", q.minutes), "The timer was not set.")}
-                  className="h-11 rounded-full border border-border bg-elevated px-4 text-sm font-medium text-foreground transition-colors hover:border-[#F27A24]/50 disabled:opacity-50"
+                  className="btn !rounded-tile !px-2"
                 >
                   {q.label}
                 </button>
               ))}
             </div>
             <form
-              className="mt-5 flex gap-2"
+              className="mt-4 flex gap-2"
               onSubmit={(e) => {
                 e.preventDefault();
                 if (words.trim() && !busy) void change(sayTimer(words.trim()), "The timer was not set.").then((ok) => ok && setWords(""));
@@ -141,14 +130,14 @@ export function AutoRoutines() {
                 maxLength={100}
                 aria-label="Set a timer in words"
                 placeholder="Remind me at 6 to call home"
-                className="h-11 min-w-0 flex-1 rounded-full border border-border bg-elevated px-4 text-base text-foreground placeholder:text-subtle-taupe focus:border-[#F27A24] focus:outline-none sm:text-sm"
+                className="min-h-11 min-w-0 flex-1 rounded-full bg-track px-4 text-base text-ink placeholder:text-ink-muted sm:text-[15px]"
               />
-              <button type="submit" disabled={busy || !words.trim()} className="h-11 shrink-0 rounded-full bg-[#F27A24] px-5 text-sm font-semibold text-white disabled:opacity-50">
+              <button type="submit" disabled={busy || !words.trim()} className="btn shrink-0">
                 Set
               </button>
             </form>
-            <p className="mt-4 text-sm font-medium text-foreground">You can also say</p>
-            <ul className="mt-1">
+            <p className="mt-4 text-[13px] text-ink-muted">You can also say</p>
+            <ul>
               {EXAMPLES.map((e) => (
                 <li key={e}>
                   <button
@@ -157,48 +146,47 @@ export function AutoRoutines() {
                       setWords(e);
                       box.current?.focus();
                     }}
-                    className="min-h-11 w-full text-left text-sm text-subtle-taupe transition-colors hover:text-foreground"
+                    className="min-h-11 w-full text-left text-[15px]"
                   >
                     {e}
                   </button>
                 </li>
               ))}
             </ul>
-          </div>
+          </Card>
 
-          <div className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+          <Card>
             <div className="flex items-center justify-between gap-3">
-              <div>
-                <h2 className="text-base font-bold text-foreground">Runs by itself</h2>
-                <p className="text-xs text-subtle-taupe">{page.paused ? "Paused. Your timers still run." : "Leaves a device alone for 2 hours after you change it."}</p>
+              <div className="min-w-0">
+                <h2 className="card-title">Runs by itself</h2>
+                <p className="text-[13px] text-ink-muted">{page.paused ? "Paused. Your timers still run." : "Leaves a device alone for 2 hours after you change it"}</p>
               </div>
               <button
                 type="button"
                 disabled={busy}
                 onClick={() => void change(pauseRoutines(!page.paused), "Nothing was changed.")}
-                className={cn(
-                  "h-11 shrink-0 rounded-full border px-4 text-sm font-medium transition-colors disabled:opacity-50",
-                  page.paused ? "border-[#F27A24] bg-[#F27A24]/10 text-foreground" : "border-border bg-elevated text-foreground hover:border-[#F27A24]/50",
-                )}
+                className={cn("shrink-0", page.paused ? "btn-main" : "btn")}
               >
                 {page.paused ? "Resume" : "Pause all"}
               </button>
             </div>
-            <ul className={cn("mt-3 divide-y divide-border/60", page.paused && "opacity-60")}>
+            <ul className={cn("mt-2 divide-y divide-border", page.paused && "opacity-60")}>
               {page.routines.map((r) => (
                 <li key={r.id} className="flex items-center gap-3 py-3">
-                  <span aria-hidden="true" className="w-7 shrink-0 text-center text-xl">{r.icon}</span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-sm font-semibold text-foreground">{r.name}</span>
-                    <span className="block text-sm text-subtle-taupe">{r.detail}</span>
-                    <span className="block text-xs text-subtle-taupe">{r.when}</span>
-                    <span className="block text-xs text-subtle-taupe">{lastRun(r)}</span>
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] bg-track text-tint">
+                    <Icon name={RULE_ICONS[r.id] ?? "routine"} size={22} />
                   </span>
-                  <Switch on={r.on} label={r.name} disabled={busy} onChange={(on) => void change(switchRoutine(r.id, on), `${r.name} was not changed.`)} />
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-semibold">{r.name}</span>
+                    <span className="block text-[15px]">{r.detail}</span>
+                    <span className="block text-[13px] text-ink-muted">{r.when}</span>
+                    <span className="block text-[13px] text-ink-muted">{lastRun(r)}</span>
+                  </span>
+                  <Switch checked={r.on} label={r.name} disabled={busy} onChange={(on) => void change(switchRoutine(r.id, on), `${r.name} was not changed.`)} />
                 </li>
               ))}
             </ul>
-          </div>
+          </Card>
         </div>
       )}
     </section>

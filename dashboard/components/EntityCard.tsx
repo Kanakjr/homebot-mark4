@@ -3,20 +3,22 @@
 import { useState, useEffect, useRef } from "react";
 import { cn } from "@/lib/utils";
 import { toggleEntity } from "@/lib/api";
+import { useHome } from "@/lib/hooks/useHome";
+import { Icon, Switch, type IconName } from "@/components/ui";
 import type { EntityInfo } from "@/lib/types";
 
-const DOMAIN_ICONS: Record<string, string> = {
-  light: "💡",
-  switch: "🔌",
-  fan: "🌀",
-  climate: "🌡",
-  sensor: "📊",
-  binary_sensor: "🔘",
-  media_player: "🎵",
-  camera: "📷",
-  automation: "⚙",
-  person: "👤",
-  weather: "🌤",
+const DOMAIN_ICONS: Record<string, IconName> = {
+  light: "light",
+  switch: "power",
+  fan: "air",
+  climate: "thermometer",
+  sensor: "chart",
+  binary_sensor: "target",
+  media_player: "music",
+  camera: "camera",
+  automation: "routine",
+  person: "person",
+  weather: "sun",
 };
 
 const TOGGLEABLE_DOMAINS = new Set(["light", "switch", "fan", "automation"]);
@@ -26,15 +28,15 @@ function stateColor(state: string): string {
     case "on":
     case "playing":
     case "home":
-      return "text-green-500 font-semibold";
+      return "text-ok";
     case "off":
     case "not_home":
-      return "text-muted-taupe";
+      return "text-ink-muted";
     case "unavailable":
     case "unknown":
-      return "text-red-500/70";
+      return "text-danger";
     default:
-      return "text-blue-500 dark:text-blue-400 font-medium";
+      return "text-ink";
   }
 }
 
@@ -51,8 +53,13 @@ export default function EntityCard({
   className,
   onToggled,
 }: EntityCardProps) {
-  const icon = DOMAIN_ICONS[domain] || "📦";
-  const canToggle = TOGGLEABLE_DOMAINS.has(domain) && entity.state !== "unavailable";
+  const icon = DOMAIN_ICONS[domain] ?? "devices";
+  // A protected plug must never go off. Until the home is known, no switch can be told apart from one.
+  const { home } = useHome();
+  const isProtected = domain === "switch" && home?.plugs.find((p) => p.entity_id === entity.entity_id)?.protected === true;
+  const unknownPlug = domain === "switch" && !home;
+  const toggleable = TOGGLEABLE_DOMAINS.has(domain) && entity.state !== "unavailable" && !isProtected;
+  const canToggle = toggleable && !unknownPlug;
   const [optimisticOn, setOptimisticOn] = useState<boolean | null>(null);
   const prevStateRef = useRef(entity.state);
   const [busy, setBusy] = useState(false);
@@ -69,9 +76,8 @@ export default function EntityCard({
       ? optimisticOn
       : entity.state === "on" || entity.state === "playing";
 
-  const handleToggle = async (e: React.MouseEvent) => {
-    e.stopPropagation();
-    if (busy) return;
+  const handleToggle = async () => {
+    if (busy || !canToggle) return;
     setBusy(true);
     setOptimisticOn(!isOn);
     try {
@@ -86,46 +92,25 @@ export default function EntityCard({
 
   return (
     <div
-      className={cn(
-        "flex items-center gap-3.5 rounded-2xl border border-border bg-card px-4 py-3.5 transition-all hover:border-border/80 shadow-xs",
-        canToggle && "cursor-pointer hover:bg-hover/50",
-        className,
-      )}
+      className={cn("tile flex min-h-[68px] min-w-0 items-center gap-3 !py-2.5", canToggle && "cursor-pointer", className)}
       onClick={canToggle ? handleToggle : undefined}
+      title={isProtected ? "Protected plug: it always stays on" : entity.entity_id}
     >
-      <span className="text-xl shrink-0">{icon}</span>
-      <div className="flex-1 min-w-0">
-        <p className="text-sm font-semibold text-foreground truncate">
-          {entity.friendly_name}
-        </p>
-        <p className="text-[11px] text-muted-taupe font-mono truncate mt-0.5">
-          {entity.entity_id}
-        </p>
+      <Icon name={icon} size={20} className="text-ink-muted" />
+      <div className="min-w-0 flex-1">
+        <p className="truncate font-semibold">{entity.friendly_name}</p>
+        <p className="truncate text-[13px] text-ink-muted">{isProtected ? "Protected" : entity.entity_id}</p>
       </div>
 
-      {canToggle ? (
-        <button
-          onClick={handleToggle}
-          disabled={busy}
-          className={cn(
-            "relative h-6 w-11 shrink-0 rounded-full transition-colors cursor-pointer",
-            busy && "opacity-50",
-            isOn ? "bg-green-500" : "bg-neutral-300 dark:bg-neutral-700",
-          )}
-          aria-label={isOn ? "Turn off" : "Turn on"}
-        >
-          <span
-            className={cn(
-              "absolute top-0.5 h-5 w-5 rounded-full bg-white shadow-xs transition-all",
-              isOn
-                ? "left-[22px]"
-                : "left-0.5",
-            )}
-          />
-        </button>
+      {toggleable ? (
+        // The row toggles too, so a tap on the switch must not count twice.
+        <span className="shrink-0" onClick={(e) => e.stopPropagation()}>
+          <Switch checked={isOn} onChange={handleToggle} disabled={busy || unknownPlug} label={entity.friendly_name} />
+        </span>
       ) : (
-        <span className={cn("text-xs font-mono", stateColor(entity.state))}>
-          {entity.state}
+        <span className="flex max-w-[45%] shrink-0 items-center gap-1.5 text-sm font-semibold">
+          {isProtected && <Icon name="lock" size={16} className="text-ink-muted" />}
+          <span className={cn("truncate tabular-nums", stateColor(entity.state))}>{entity.state.replace(/_/g, " ")}</span>
         </span>
       )}
     </div>

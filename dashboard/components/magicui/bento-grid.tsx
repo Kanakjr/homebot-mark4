@@ -44,19 +44,16 @@ export function BentoCard({
     <div
       key={name}
       className={cn(
-        "group relative col-span-3 flex flex-col justify-between overflow-hidden rounded-2xl",
-        "bg-card border border-border shadow-xs",
-        "hover:border-[#F27A24]/50 transition-all duration-300 ease-out",
-        "hover:shadow-md",
+        "card relative col-span-3 flex flex-col justify-between overflow-hidden p-0",
         className
       )}
     >
-      <div className="pointer-events-none absolute inset-0 transform-gpu transition-all duration-500 group-hover:scale-105">
+      <div className="pointer-events-none absolute inset-0 transform-gpu">
         {background}
       </div>
-      <div className="pointer-events-none z-10 flex transform-gpu flex-col gap-1 p-6 transition-all duration-300">
-        {icon && <div className="text-[#F27A24]">{icon}</div>}
-        <h3 className="text-xl font-bold text-foreground">
+      <div className="pointer-events-none z-10 flex flex-col gap-1 p-6">
+        {icon && <div className="text-tint">{icon}</div>}
+        <h3 className="card-title">
           {name}
         </h3>
         <p className="max-w-lg text-sm text-subtle-taupe mt-1">{description}</p>
@@ -66,7 +63,7 @@ export function BentoCard({
         <div className="pointer-events-auto relative z-10 flex items-center justify-between p-6">
           <a
             href={href}
-            className="inline-flex items-center gap-1 text-sm font-semibold text-[#F27A24] hover:underline transition-colors"
+            className="inline-flex items-center min-h-11 gap-1 text-[15px] font-semibold text-tint hover:underline"
           >
             {cta || "Learn more"} →
           </a>

@@ -15,9 +15,9 @@ export default function StatWidget({ config, entities }: StatWidgetProps) {
   return (
     <div className="flex flex-col justify-between h-full">
       <div className="mt-1">
-        <span className="text-3xl font-bold text-foreground font-mono">{value}</span>
+        <span className="text-3xl font-bold text-foreground tabular-nums">{value}</span>
         {unit && (
-          <span className="ml-1.5 text-sm text-subtle-taupe font-medium">{unit}</span>
+          <span className="ml-1.5 text-sm text-ink-muted font-medium">{unit}</span>
         )}
       </div>
     </div>

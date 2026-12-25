@@ -36,7 +36,7 @@ export default function SceneButtonsWidget({ config }: SceneButtonsWidgetProps) 
           onClick={() => handleActivate(scene, i)}
           disabled={busyIdx !== null}
           className={cn(
-            "rounded-xl border border-[#F27A24]/20 bg-[#F27A24]/10 px-3.5 py-2 text-xs font-semibold text-[#F27A24] hover:bg-[#F27A24]/20 shadow-2xs transition-all",
+            "btn",
             busyIdx === i && "opacity-50",
           )}
         >

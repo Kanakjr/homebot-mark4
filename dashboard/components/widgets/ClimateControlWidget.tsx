@@ -1,8 +1,7 @@
 "use client";
 
+import { Switch } from "@/components/ui/Switch";
 import { useState, useEffect, useRef } from "react";
-import { motion } from "framer-motion";
-import { cn } from "@/lib/utils";
 import { setClimateState, toggleEntity } from "@/lib/api";
 import type { EntityInfo } from "@/lib/types";
 
@@ -66,54 +65,26 @@ export default function ClimateControlWidget({
   };
 
   if (!entity) {
-    return <p className="text-xs text-subtle-taupe">Entity not found.</p>;
+    return <p className="text-[13px] text-ink-muted">Device not found.</p>;
   }
 
   return (
-    <div className="space-y-3">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <motion.div
-            className="h-2.5 w-2.5 rounded-full"
-            animate={{
-              backgroundColor: isOn ? "#22c55e" : "#a8a29e",
-            }}
-            transition={{ duration: 0.3 }}
-            style={{
-              boxShadow: isOn ? "0 0 8px rgba(34,197,94,0.5)" : "none",
-            }}
-          />
-          <span className="text-sm font-semibold text-foreground">{entity.friendly_name}</span>
-        </div>
-        <button
-          onClick={handleToggle}
-          disabled={busy}
-          className={cn(
-            "rounded-full px-3 py-1 text-xs font-semibold transition-all duration-150",
-            isOn
-              ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25 hover:bg-emerald-500/25"
-              : "bg-elevated text-subtle-taupe hover:text-foreground border border-border",
-            busy && "opacity-50",
-          )}
-        >
-          {isOn ? "ON" : "OFF"}
-        </button>
+    <div className="space-y-2">
+      <div className="flex items-center justify-between gap-2">
+        <span className="min-w-0 truncate text-[15px] font-semibold">{entity.friendly_name}</span>
+        <Switch checked={isOn} onChange={handleToggle} label={entity.friendly_name} disabled={busy} />
       </div>
 
       {presetModes.length > 0 && (
-        <div className="flex flex-wrap gap-1.5">
+        <div className="flex flex-wrap gap-2">
           {presetModes.map((mode) => (
             <button
               key={mode}
+              type="button"
+              aria-pressed={activePreset === mode}
               onClick={() => handlePresetChange(mode)}
               disabled={busy}
-              className={cn(
-                "rounded-xl px-2.5 py-1.5 text-xs font-medium transition-all duration-150",
-                activePreset === mode
-                  ? "bg-[#F27A24] text-white shadow-xs font-semibold"
-                  : "bg-card text-subtle-taupe border border-border hover:bg-hover hover:text-foreground",
-                busy && "opacity-50",
-              )}
+              className={activePreset === mode ? "btn-main" : "btn"}
             >
               {mode.charAt(0).toUpperCase() + mode.slice(1)}
             </button>
@@ -122,11 +93,9 @@ export default function ClimateControlWidget({
       )}
 
       {entity.current_temperature != null && (
-        <div className="flex items-center justify-between rounded-xl bg-elevated border border-border px-3 py-2">
-          <span className="text-xs text-subtle-taupe font-medium">Current Temperature</span>
-          <span className="text-sm font-bold font-mono text-foreground">
-            {entity.current_temperature}&deg;C
-          </span>
+        <div className="tile flex items-center justify-between">
+          <span className="text-[13px] text-ink-muted">Temperature now</span>
+          <span className="text-[15px] font-semibold tabular-nums">{entity.current_temperature}&deg;C</span>
         </div>
       )}
     </div>

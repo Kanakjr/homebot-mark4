@@ -1,12 +1,15 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { Card, Empty, Icon, PageHeader } from "@/components/ui";
 import { addMediaDownload, getMediaDownloads, mediaDownloadAction } from "@/lib/api";
 import { useUiConfig } from "@/lib/hooks/useUiConfig";
 import type { Torrent } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 const ORDER: Record<string, number> = { downloading: 0, queued_download: 1, seeding: 2, stopped: 3 };
+
+const STATUS: Record<string, string> = { downloading: "Downloading", queued_download: "Waiting", seeding: "Sharing", stopped: "Paused" };
 
 function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
@@ -54,54 +57,92 @@ export default function DownloadsPage() {
   const sorted = [...torrents].sort((a, b) => (ORDER[a.status] ?? 9) - (ORDER[b.status] ?? 9));
 
   return (
-    <div className="p-4 sm:p-6 lg:p-8 space-y-4 max-w-4xl mx-auto pb-28">
-      <div className="flex items-center justify-between gap-3 pb-3 border-b border-border">
-        <h1 className="text-xl sm:text-2xl font-bold text-foreground">Downloads</h1>
-        {cinema_url && (
-          <a href={cinema_url} target="_blank" rel="noreferrer" className="rounded-full border border-border px-3 py-1 text-xs font-semibold text-foreground hover:bg-elevated">
-            Open Cinema
-          </a>
-        )}
-      </div>
+    <div className="mx-auto max-w-4xl space-y-4">
+      <PageHeader
+        title="Downloads"
+        right={
+          cinema_url && (
+            <a href={cinema_url} target="_blank" rel="noreferrer" className="btn">
+              <Icon name="film" size={18} />
+              Open Cinema
+            </a>
+          )
+        }
+      />
 
       <form
-        className="flex gap-2"
+        className="card flex gap-2 !p-3"
         onSubmit={(e) => {
           e.preventDefault();
           if (link.trim()) run(addMediaDownload(link.trim()).then(() => setLink("")));
         }}
       >
-        <input value={link} onChange={(e) => setLink(e.target.value)} placeholder="Magnet or torrent link" className="flex-1 min-w-0 rounded-full border border-border bg-card px-4 py-2 text-sm text-foreground" />
-        <button type="submit" className="rounded-full border border-border px-4 py-2 text-sm font-semibold text-foreground hover:bg-elevated">Add</button>
+        <input
+          value={link}
+          onChange={(e) => setLink(e.target.value)}
+          placeholder="Magnet or torrent link"
+          aria-label="Magnet or torrent link"
+          className="min-h-11 min-w-0 flex-1 rounded-full bg-track px-4 text-[15px] text-ink placeholder:text-ink-muted"
+        />
+        <button type="submit" className="btn-main">
+          Add
+        </button>
       </form>
 
-      {error && <p className="text-sm text-red-500">{error}</p>}
-      {sorted.length === 0 && !error && <p className="py-10 text-center text-sm text-muted-taupe">No active torrents.</p>}
+      {error && (
+        <p role="alert" className="card text-danger">
+          {error}
+        </p>
+      )}
+      {sorted.length === 0 && !error && <Empty message="Nothing is downloading" />}
 
-      {sorted.map((t) => {
-        const active = t.status === "downloading" || t.status === "seeding";
-        return (
-          <div key={t.id} className="rounded-2xl border border-border bg-card p-4">
-            <div className="flex items-start justify-between gap-3">
-              <div className="min-w-0">
-                <p className="truncate text-sm font-semibold text-foreground">{t.name}</p>
-                <p className="mt-1 text-[11px] font-mono text-muted-taupe">
-                  {t.status} · {formatBytes(t.size)}
-                  {t.download_speed > 0 && ` · ${formatBytes(t.download_speed)}/s down`}
-                  {t.upload_speed > 0 && ` · ${formatBytes(t.upload_speed)}/s up`}
-                  {t.eta > 0 && ` · ETA ${formatEta(t.eta)}`}
-                </p>
-              </div>
-              <button onClick={() => run(mediaDownloadAction(t.id, active ? "pause" : "resume"))} className="shrink-0 rounded-full border border-border px-3 py-1 text-xs font-semibold text-foreground hover:bg-elevated">
-                {active ? "Pause" : "Resume"}
-              </button>
-            </div>
-            <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-elevated">
-              <div className={cn("h-full rounded-full", t.progress >= 100 ? "bg-green-500" : "bg-[#F27A24]")} style={{ width: `${Math.min(t.progress, 100)}%` }} />
-            </div>
-          </div>
-        );
-      })}
+      {sorted.length > 0 && (
+        <Card className="!py-1">
+          <ul className="divide-y divide-border">
+            {sorted.map((t) => {
+              const active = t.status === "downloading" || t.status === "seeding";
+              const done = Math.min(t.progress, 100);
+              return (
+                <li key={t.id} className="py-3.5">
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="truncate font-semibold">{t.name}</p>
+                      <p className="text-[13px] tabular-nums text-ink-muted">
+                        {STATUS[t.status] ?? t.status.replace(/_/g, " ")} · {Math.floor(done)}% · {formatBytes(t.size)}
+                        {t.download_speed > 0 && ` · ${formatBytes(t.download_speed)}/s down`}
+                        {t.upload_speed > 0 && ` · ${formatBytes(t.upload_speed)}/s up`}
+                        {t.eta > 0 && ` · ${formatEta(t.eta)} left`}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => run(mediaDownloadAction(t.id, active ? "pause" : "resume"))}
+                      aria-label={`${active ? "Pause" : "Resume"} ${t.name}`}
+                      className="btn shrink-0 !px-0 sm:!px-4"
+                    >
+                      <Icon name={active ? "pause" : "play"} size={16} />
+                      <span className="hidden sm:inline">{active ? "Pause" : "Resume"}</span>
+                    </button>
+                  </div>
+                  <div
+                    role="progressbar"
+                    aria-label={t.name}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-valuenow={Math.floor(done)}
+                    className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-track"
+                  >
+                    <div
+                      className={cn("h-full rounded-full", done >= 100 ? "bg-grad-bars" : active ? "bg-tint" : "bg-[var(--hb-compare)]")}
+                      style={{ width: `${done}%` }}
+                    />
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </Card>
+      )}
     </div>
   );
 }

@@ -3,8 +3,11 @@
 import { useState, useCallback, useRef, useEffect } from "react";
 import { defineRegistry } from "@json-render/react";
 import { cn } from "@/lib/utils";
+import { Slider } from "@/components/ui/Slider";
+import { Switch } from "@/components/ui/Switch";
 import { catalog } from "./catalog";
 import { actionHandlers } from "./actions";
+import { percentOf } from "@/lib/brightness";
 
 export type EntityLookup = (id: string) => {
   entity_id: string;
@@ -68,26 +71,9 @@ function DeviceToggleImpl({
   };
 
   return (
-    <div
-      className="flex items-center justify-between gap-2 rounded-md border border-white/5 bg-white/[0.02] px-2.5 py-2.5 cursor-pointer hover:border-white/10 active:bg-white/5 transition-colors"
-      onClick={handleToggle}
-    >
-      <span className="text-sm text-neutral-200 truncate">{name}</span>
-      <button
-        disabled={busy}
-        className={cn(
-          "relative h-5 w-9 shrink-0 rounded-full transition-colors",
-          busy && "opacity-50",
-          isOn ? "bg-green-500/30" : "bg-white/10",
-        )}
-      >
-        <span
-          className={cn(
-            "absolute top-0.5 h-4 w-4 rounded-full transition-all",
-            isOn ? "left-[18px] bg-green-400" : "left-0.5 bg-neutral-500",
-          )}
-        />
-      </button>
+    <div className="flex min-h-11 items-center justify-between gap-2">
+      <span className="min-w-0 truncate text-[15px]">{name}</span>
+      <Switch checked={isOn} onChange={handleToggle} label={name} disabled={busy} />
     </div>
   );
 }
@@ -101,24 +87,15 @@ function LightControlImpl({
 }) {
   const entity = _entityLookup(entity_id);
   const isOn = entity?.state === "on";
-  const currentBrt =
-    entity?.brightness != null
-      ? Math.round((entity.brightness / 255) * 100)
-      : 0;
-  const [brightness, setBrightness] = useState(isOn ? currentBrt : 0);
+  const currentBrt = isOn ? percentOf(entity) : 0;
+  const [brightness, setBrightness] = useState(currentBrt);
   const [busy, setBusy] = useState(false);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const name = label || entity?.friendly_name || entity_id;
 
   useEffect(() => {
-    const brt =
-      entity?.state === "on" && entity?.brightness != null
-        ? Math.round((entity.brightness / 255) * 100)
-        : entity?.state === "on"
-          ? 100
-          : 0;
-    setBrightness(brt);
-  }, [entity?.state, entity?.brightness]);
+    setBrightness(currentBrt);
+  }, [currentBrt]);
 
   const sendBrightness = useCallback(
     (pct: number) => {
@@ -128,7 +105,7 @@ function LightControlImpl({
         try {
           await actionHandlers.set_light({
             entity_id,
-            brightness: Math.round((pct / 100) * 255),
+            brightness: pct,
           });
           setTimeout(() => _onRefresh?.(), 800);
         } catch {
@@ -158,56 +135,23 @@ function LightControlImpl({
     }
   };
 
-  const glowColor = `rgba(255, 215, 0, ${brightness / 200})`;
-
   return (
-    <div className="space-y-3">
-      <div className="flex items-center justify-between">
-        <span className="text-sm text-neutral-200">{name}</span>
-        <div className="flex items-center gap-2">
-          <span
-            className={cn(
-              "text-xs font-mono",
-              brightness > 0 ? "text-cyber-yellow" : "text-neutral-600",
-            )}
-          >
-            {brightness}%
-          </span>
-          <button
-            onClick={handleToggle}
-            disabled={busy}
-            className={cn(
-              "relative h-5 w-9 shrink-0 rounded-full transition-colors",
-              busy && "opacity-50",
-              isOn ? "bg-cyber-yellow/30" : "bg-white/10",
-            )}
-          >
-            <span
-              className={cn(
-                "absolute top-0.5 h-4 w-4 rounded-full transition-all",
-                isOn
-                  ? "left-[18px] bg-cyber-yellow"
-                  : "left-0.5 bg-neutral-500",
-              )}
-            />
-          </button>
+    <div className="space-y-2">
+      <div className="flex items-center justify-between gap-2">
+        <span className="min-w-0 truncate text-[15px] font-semibold">{name}</span>
+        <div className="flex shrink-0 items-center gap-2">
+          <span className="text-[13px] tabular-nums text-ink-muted">{brightness}%</span>
+          <Switch checked={isOn} onChange={handleToggle} label={name} disabled={busy} />
         </div>
       </div>
-      <input
-        type="range"
-        min={0}
-        max={100}
+      <Slider
         value={brightness}
-        onChange={(e) => {
-          const val = parseInt(e.target.value, 10);
+        onChange={(val) => {
           setBrightness(val);
           sendBrightness(val);
         }}
+        label={`${name} brightness`}
         disabled={busy}
-        className="light-slider w-full"
-        style={{
-          background: `linear-gradient(to right, rgba(255,255,255,0.1) 0%, ${glowColor} ${brightness}%, rgba(255,255,255,0.06) ${brightness}%)`,
-        }}
       />
     </div>
   );
@@ -267,37 +211,21 @@ function ClimateControlImpl({
   };
 
   return (
-    <div className="space-y-3">
-      <div className="flex items-center justify-between">
-        <span className="text-sm text-neutral-200">{name}</span>
-        <button
-          onClick={handleToggle}
-          disabled={busy}
-          className={cn(
-            "rounded-full px-3 py-1 text-xs font-medium transition-colors",
-            isOn
-              ? "bg-green-500/20 text-green-400"
-              : "bg-white/5 text-neutral-500",
-            busy && "opacity-50",
-          )}
-        >
-          {isOn ? "ON" : "OFF"}
-        </button>
+    <div className="space-y-2">
+      <div className="flex items-center justify-between gap-2">
+        <span className="min-w-0 truncate text-[15px] font-semibold">{name}</span>
+        <Switch checked={isOn} onChange={handleToggle} label={name} disabled={busy} />
       </div>
       {presetModes.length > 0 && (
-        <div className="flex flex-wrap gap-1.5">
+        <div className="flex flex-wrap gap-2">
           {presetModes.map((mode) => (
             <button
               key={mode}
+              type="button"
+              aria-pressed={activePreset === mode}
               onClick={() => handlePreset(mode)}
               disabled={busy}
-              className={cn(
-                "rounded-lg px-2.5 py-1.5 text-xs font-medium transition-all",
-                activePreset === mode
-                  ? "bg-cyber-yellow/20 text-cyber-yellow border border-cyber-yellow/30"
-                  : "bg-white/5 text-neutral-400 border border-transparent hover:bg-white/10",
-                busy && "opacity-50",
-              )}
+              className={activePreset === mode ? "btn-main" : "btn"}
             >
               {mode.charAt(0).toUpperCase() + mode.slice(1)}
             </button>
@@ -305,12 +233,9 @@ function ClimateControlImpl({
         </div>
       )}
       {entity?.current_temperature != null && (
-        <div className="flex items-center gap-2 rounded-lg bg-white/[0.03] px-3 py-2">
-          <span className="text-xs text-neutral-500">Current</span>
-          <span className="text-sm font-mono text-white">
-            {entity.current_temperature}&deg;C
-          </span>
-        </div>
+        <p className="text-[13px] text-ink-muted">
+          Now <span className="text-[15px] font-semibold tabular-nums text-ink">{entity.current_temperature}&deg;C</span>
+        </p>
       )}
     </div>
   );
@@ -320,17 +245,16 @@ const GAP_MAP = { sm: "gap-1.5", md: "gap-3", lg: "gap-5" };
 
 export const { registry, handlers } = defineRegistry(catalog, {
   components: {
+    // The root card has no box of its own (whoever renders the spec draws one); cards inside it do.
     Card: ({ props, children }) => (
       <div
         className={cn(
-          "rounded-xl border border-white/10 bg-white/[0.03]",
-          props.padding === "sm" && "p-2",
-          props.padding === "lg" && "p-6",
-          (!props.padding || props.padding === "md") && "p-4",
+          "min-w-0 rounded-tile border border-border [.genui>&]:border-0 [.genui>&]:p-0",
+          props.padding === "sm" ? "p-2" : props.padding === "lg" ? "p-5" : "p-3",
         )}
       >
         {props.title && (
-          <h3 className="mb-3 text-sm font-medium text-neutral-300">
+          <h3 className="card-title mb-3">
             {props.title}
           </h3>
         )}
@@ -388,16 +312,16 @@ export const { registry, handlers } = defineRegistry(catalog, {
     ),
 
     StatCard: ({ props }) => (
-      <div className="rounded-md border border-white/5 bg-white/[0.02] p-3">
-        <p className="text-[11px] text-neutral-500 truncate">
+      <div className="tile min-w-0">
+        <p className="truncate text-[13px] text-ink-muted">
           {props.label}
         </p>
         <div className="mt-1">
-          <span className="text-2xl font-bold text-white font-mono">
+          <span className="text-2xl font-bold tabular-nums">
             {props.value}
           </span>
           {props.unit && (
-            <span className="ml-1 text-sm text-neutral-400">
+            <span className="ml-1 text-sm text-ink-muted">
               {props.unit}
             </span>
           )}
@@ -409,9 +333,9 @@ export const { registry, handlers } = defineRegistry(catalog, {
       const entity = _entityLookup(props.entity_id);
       const name = props.label || entity?.friendly_name || props.entity_id;
       return (
-        <div className="rounded-md border border-white/5 bg-white/[0.02] p-2.5">
-          <p className="text-[11px] text-neutral-500 truncate">{name}</p>
-          <p className="mt-1 text-lg font-mono text-white">
+        <div className="tile min-w-0">
+          <p className="truncate text-[13px] text-ink-muted">{name}</p>
+          <p className="mt-1 text-lg font-semibold tabular-nums [overflow-wrap:anywhere]">
             {entity?.state ?? "--"}
           </p>
         </div>
@@ -443,17 +367,10 @@ export const { registry, handlers } = defineRegistry(catalog, {
 
       return (
         <button
+          type="button"
           onClick={handleClick}
           disabled={busy}
-          className={cn(
-            "rounded-lg px-3 py-2 text-xs font-medium transition-colors",
-            busy && "opacity-50",
-            props.variant === "ghost"
-              ? "bg-transparent text-neutral-400 hover:bg-white/5"
-              : props.variant === "secondary"
-                ? "bg-white/5 text-neutral-300 border border-white/10 hover:bg-white/10"
-                : "bg-cyber-yellow/20 text-cyber-yellow border border-cyber-yellow/30 hover:bg-cyber-yellow/30",
-          )}
+          className={props.variant === "ghost" ? "btn-quiet" : props.variant === "secondary" ? "btn" : "btn-main"}
         >
           {props.label}
         </button>
@@ -462,13 +379,13 @@ export const { registry, handlers } = defineRegistry(catalog, {
 
     DataTable: ({ props }) => (
       <div className="overflow-x-auto">
-        <table className="w-full text-xs border-collapse">
-          <thead className="border-b border-white/20">
+        <table className="w-full border-collapse text-[13px]">
+          <thead className="border-b border-border">
             <tr>
               {props.columns.map((col, i) => (
                 <th
                   key={i}
-                  className="px-2 py-1 text-left font-semibold text-white"
+                  className="px-2 py-1.5 text-left font-semibold"
                 >
                   {col}
                 </th>
@@ -481,7 +398,7 @@ export const { registry, handlers } = defineRegistry(catalog, {
                 {row.map((cell, ci) => (
                   <td
                     key={ci}
-                    className="px-2 py-1 border-t border-white/5 text-neutral-300"
+                    className="border-t border-border px-2 py-1.5"
                   >
                     {cell}
                   </td>
@@ -496,14 +413,15 @@ export const { registry, handlers } = defineRegistry(catalog, {
     TextInput: ({ props }) => (
       <div>
         {props.label && (
-          <label className="block text-xs text-neutral-400 mb-1">
+          <label className="mb-1 block text-[13px] text-ink-muted">
             {props.label}
           </label>
         )}
         <input
+          aria-label={props.label ?? props.placeholder ?? "Text"}
           type={props.field_type ?? "text"}
           placeholder={props.placeholder ?? ""}
-          className="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white placeholder-neutral-500 outline-none focus:border-cyber-yellow/40 transition-colors"
+          className="min-h-11 w-full rounded-tile bg-track px-3.5 text-[15px] text-ink placeholder:text-ink-muted"
         />
       </div>
     ),
@@ -511,11 +429,11 @@ export const { registry, handlers } = defineRegistry(catalog, {
     SelectInput: ({ props }) => (
       <div>
         {props.label && (
-          <label className="block text-xs text-neutral-400 mb-1">
+          <label className="mb-1 block text-[13px] text-ink-muted">
             {props.label}
           </label>
         )}
-        <select className="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white outline-none focus:border-cyber-yellow/40 transition-colors">
+        <select aria-label={props.label ?? "Choose"} className="min-h-11 w-full rounded-tile bg-track px-3.5 text-[15px] text-ink">
           {props.options.map((opt) => (
             <option key={opt.value} value={opt.value}>
               {opt.label}

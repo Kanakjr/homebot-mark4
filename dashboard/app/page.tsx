@@ -12,23 +12,20 @@ export default function DashboardPage() {
   const { entities: liveEntities } = useStateBus();
 
   return (
-    <div className="w-full space-y-4 max-w-[1600px] 2xl:max-w-[1800px] mx-auto">
-      {/* Top Presence & Quick Status Pills */}
-      <div className="px-1 pt-1 pb-0.5">
-        <PresenceBar entitiesData={entitiesData} liveEntities={liveEntities} onRefresh={refresh} />
-      </div>
+    <div className="mx-auto w-full max-w-[1600px] space-y-4 pt-1 2xl:max-w-[1800px]">
+      {/* The app's Home has no heading on screen; this one is for screen readers. */}
+      <h1 className="sr-only">Home</h1>
 
-      {/* Home check: what needs attention, or one line saying all is well */}
-      <div className="px-1 empty:hidden">
+      {/* Who is home, the door, plugs and lights */}
+      <PresenceBar entitiesData={entitiesData} liveEntities={liveEntities} onRefresh={refresh} />
+
+      {/* Home check: what needs you, or one line saying all is well */}
+      <div className="empty:hidden">
         <NeedsAttentionCard />
       </div>
 
-      {/* Quick 1-Tap Orchestration Scenes Bar */}
-      <div className="px-1">
-        <QuickScenesBar onRefresh={refresh} />
-      </div>
+      <QuickScenesBar onRefresh={refresh} />
 
-      {/* Primary HomeSphere Connected Living Bento Grid */}
       <HomeSphereBentoGrid />
     </div>
   );

@@ -4,6 +4,7 @@ import { useState, useRef, useEffect, memo, useMemo, useCallback } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { cn } from "@/lib/utils";
+import { Icon } from "@/components/ui/Icon";
 import { useChat } from "@/lib/hooks/useChat";
 import { useVoiceInput } from "@/lib/hooks/useVoiceInput";
 import { stripForSpeech } from "@/lib/voice";
@@ -35,14 +36,14 @@ export const Markdown = memo(function Markdown({ content }: { content: string })
           const isBlock = className?.includes("language-");
           if (isBlock) {
             return (
-              <pre className="my-2 overflow-x-auto rounded-xl bg-elevated border border-border p-3 text-xs">
+              <pre className="my-2 overflow-x-auto rounded-tile bg-track p-3 text-[13px]">
                 <code className="text-foreground font-mono">{children}</code>
               </pre>
             );
           }
           return (
             <code
-              className="rounded-md bg-elevated border border-border px-1.5 py-0.5 text-xs text-[#F27A24] font-mono font-medium"
+              className="rounded-md bg-track px-1.5 py-0.5 text-[13px] text-ink font-mono"
               {...props}
             >
               {children}
@@ -55,7 +56,7 @@ export const Markdown = memo(function Markdown({ content }: { content: string })
             href={href}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-[#F27A24] underline underline-offset-2 hover:text-[#d96719] font-medium"
+            className="text-tint underline underline-offset-2 font-medium"
           >
             {children}
           </a>
@@ -70,13 +71,13 @@ export const Markdown = memo(function Markdown({ content }: { content: string })
           <h3 className="mb-1 text-sm font-bold text-foreground">{children}</h3>
         ),
         blockquote: ({ children }) => (
-          <blockquote className="my-2 border-l-2 border-[#F27A24] pl-3 text-subtle-taupe italic">
+          <blockquote className="my-2 border-l-2 border-tint pl-3 text-subtle-taupe italic">
             {children}
           </blockquote>
         ),
         table: ({ children }) => (
           <div className="my-2 overflow-x-auto">
-            <table className="w-full text-xs border-collapse">{children}</table>
+            <table className="w-full text-[13px] border-collapse">{children}</table>
           </div>
         ),
         thead: ({ children }) => (
@@ -99,33 +100,24 @@ export const Markdown = memo(function Markdown({ content }: { content: string })
 function ToolCallBubble({ tc }: { tc: ToolCallInfo }) {
   const [expanded, setExpanded] = useState(false);
   return (
-    <div
-      className="rounded-xl border border-border bg-card/60 text-xs font-mono cursor-pointer select-none shadow-xs"
-      onClick={() => setExpanded((v) => !v)}
-    >
-      <div className="flex items-center gap-2 px-3 py-2 text-[#F27A24]">
-        <svg
-          className={cn("h-3 w-3 shrink-0 text-muted-taupe transition-transform", expanded && "rotate-90")}
-          viewBox="0 0 16 16"
-          fill="currentColor"
-        >
-          <path d="M6 3l5 5-5 5V3z" />
-        </svg>
-        <span className="font-semibold uppercase tracking-wider text-[10px]">tool</span>
-        <span className="text-foreground font-semibold truncate">{tc.name}</span>
+    <div className="rounded-tile bg-track text-[13px]">
+      <button type="button" aria-expanded={expanded} onClick={() => setExpanded((v) => !v)} className="flex min-h-11 w-full items-center gap-2 px-3 text-left">
+        <Icon name="chevron" size={14} className={cn("text-ink-muted transition-transform", expanded && "rotate-90")} />
+        <span className="text-ink-muted">Used</span>
+        <span className="truncate font-mono font-semibold text-ink">{tc.name}</span>
         {tc.duration_ms != null && (
-          <span className="text-muted-taupe ml-auto shrink-0">{tc.duration_ms}ms</span>
+          <span className="ml-auto shrink-0 tabular-nums text-ink-muted">{tc.duration_ms} ms</span>
         )}
-      </div>
+      </button>
       {expanded && (
         <div className="border-t border-border px-3 pb-2.5 pt-1.5">
           {tc.args && Object.keys(tc.args).length > 0 && (
-            <pre className="mt-1 text-subtle-taupe overflow-x-auto text-[11px]">
+            <pre className="mt-1 text-subtle-taupe overflow-x-auto text-[13px]">
               {JSON.stringify(tc.args, null, 2)}
             </pre>
           )}
           {tc.result && (
-            <div className="mt-1 text-muted-taupe break-all whitespace-pre-wrap text-[11px]">
+            <div className="mt-1 font-mono text-muted-taupe break-all whitespace-pre-wrap text-[13px]">
               {tc.result.slice(0, 500)}
             </div>
           )}
@@ -141,26 +133,25 @@ function StreamingIndicator({ events }: { events: StreamEvent[] }) {
 
   if (latest.type === "thinking") {
     return (
-      <div className="flex items-center gap-2 text-sm text-subtle-taupe animate-pulse font-medium">
-        <div className="h-2 w-2 rounded-full bg-[#F27A24] animate-pulse" />
-        Thinking...
+      <div className="flex items-center gap-2 text-[15px] text-ink-muted animate-pulse">
+        <span className="h-2 w-2 rounded-full bg-tint" />
+        Thinking…
       </div>
     );
   }
 
   if (latest.type === "tool_call") {
     return (
-      <div className="rounded-xl border border-[#F27A24]/30 bg-[#F27A24]/10 p-3 text-xs font-mono">
-        <span className="text-[#F27A24] font-semibold">calling</span>{" "}
-        <span className="text-foreground font-semibold">{latest.name}</span>
+      <div className="rounded-tile bg-track p-3 text-[13px] text-ink-muted">
+        Calling <span className="font-mono font-semibold text-ink">{latest.name}</span>
       </div>
     );
   }
 
   if (latest.type === "tool_result") {
     return (
-      <div className="flex items-center gap-2 text-sm text-subtle-taupe font-medium">
-        <div className="h-2 w-2 rounded-full bg-green-500" />
+      <div className="flex items-center gap-2 text-[15px] text-ink-muted">
+        <Icon name="check" size={16} className="text-ok" />
         {latest.name} completed
       </div>
     );
@@ -290,20 +281,19 @@ export default function ChatWidget({
   return (
     <div
       className={cn(
-        "flex flex-col rounded-2xl border border-border bg-card shadow-xs overflow-hidden",
+        "card flex flex-col overflow-hidden !p-0",
         compact ? "h-80" : "h-full",
         className
       )}
     >
-      <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3 bg-card/80">
-        <h3 className="text-sm font-semibold text-foreground shrink-0 font-mono">
-          HomeBot (AI Assistant)
-        </h3>
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-2">
+        <h3 className="card-title shrink-0">HomeBot</h3>
         {availableModels.length > 1 && (
           <select
             value={selectedModel}
             onChange={(e) => setSelectedModel(e.target.value)}
-            className="min-w-0 flex-1 max-w-[220px] truncate rounded-xl border border-border bg-elevated px-2.5 py-1 text-xs font-mono text-foreground outline-none focus:border-[#F27A24] transition-colors shadow-xs"
+            aria-label="Model"
+            className="min-h-11 min-w-0 flex-1 max-w-[220px] truncate rounded-tile bg-track px-3 text-[13px] text-ink"
           >
             <option value="">Default</option>
             {availableModels.map((m) => (
@@ -313,36 +303,32 @@ export default function ChatWidget({
             ))}
           </select>
         )}
-        {voice && (
-          <button
-            type="button"
-            onClick={toggleSpeakReplies}
-            aria-pressed={speakReplies}
-            title={speakReplies ? "Replies are read aloud (click to turn off)" : "Read replies aloud"}
-            className={cn(
-              "shrink-0 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors",
-              speakReplies
-                ? "border-[#F27A24]/40 bg-[#F27A24]/10 text-[#F27A24]"
-                : "border-border text-muted-taupe hover:text-foreground",
-            )}
-          >
-            {speakReplies ? "🔊 Voice on" : "🔈 Voice off"}
+        <div className="ml-auto flex items-center gap-1">
+          {voice && (
+            <button
+              type="button"
+              onClick={toggleSpeakReplies}
+              aria-pressed={speakReplies}
+              aria-label="Read replies aloud"
+              title={speakReplies ? "Replies are read aloud (click to turn off)" : "Read replies aloud"}
+              className={cn("btn-quiet !px-3", speakReplies && "!bg-track !text-ink")}
+            >
+              <Icon name="speaker" className={speakReplies ? "text-tint" : undefined} />
+              <span className="text-[13px]">{speakReplies ? "Voice on" : "Voice off"}</span>
+            </button>
+          )}
+          <button type="button" onClick={handleClear} className="btn-quiet !px-3 !text-[13px]">
+            Clear
           </button>
-        )}
-        <button
-          onClick={handleClear}
-          className="shrink-0 text-xs font-medium text-muted-taupe hover:text-foreground transition-colors"
-        >
-          Clear
-        </button>
+        </div>
       </div>
 
       <div ref={scrollRef} className="flex-1 overflow-y-auto p-4 space-y-4">
         {messages.length === 0 && !isStreaming && (
           <div className="flex flex-col items-center justify-center py-16 text-center space-y-2">
-            <p className="text-sm font-semibold text-foreground">Welcome to HomeBot</p>
-            <p className="text-xs text-subtle-taupe max-w-md">
-              Ask anything — control lights, monitor energy & air quality, check your 3D printer, or trigger HomeSphere routines.
+            <p className="card-title">Ask HomeBot</p>
+            <p className="text-[15px] text-ink-muted max-w-md">
+              Control lights, check power and air, look at the printer or run a routine.
             </p>
           </div>
         )}
@@ -351,7 +337,7 @@ export default function ChatWidget({
           <div key={i} className="space-y-2">
             {msg.role === "user" ? (
               <div className="flex justify-end">
-                <div className="max-w-[80%] rounded-2xl bg-[#F27A24] text-white px-4 py-2.5 text-sm font-medium shadow-xs leading-relaxed">
+                <div className="max-w-[80%] rounded-[20px] bg-grad-selection px-4 py-2.5 text-[15px] leading-relaxed text-white [overflow-wrap:anywhere]">
                   {msg.content}
                 </div>
               </div>
@@ -365,12 +351,12 @@ export default function ChatWidget({
                     <img
                       src={url}
                       alt="Camera snapshot"
-                      className="rounded-xl border border-border max-h-80 w-auto shadow-xs"
+                      className="rounded-tile max-h-80 w-auto"
                     />
                   </div>
                 ))}
                 {msg.uiSpec && (
-                  <div className="max-w-[95%] rounded-2xl bg-card border border-border p-4 shadow-xs">
+                  <div className="max-w-[95%] rounded-[20px] border border-border p-4">
                     <GenUIRenderer
                       spec={msg.uiSpec}
                       entityLookup={entityLookup}
@@ -379,7 +365,7 @@ export default function ChatWidget({
                   </div>
                 )}
                 {msg.content && (
-                  <div className="max-w-[90%] rounded-2xl bg-card border border-border px-4 py-3 text-sm text-foreground shadow-xs leading-relaxed">
+                  <div className="max-w-[90%] rounded-[20px] bg-track px-4 py-3 text-[15px] leading-relaxed text-ink [overflow-wrap:anywhere]">
                     <Markdown content={msg.content} />
                   </div>
                 )}
@@ -392,60 +378,44 @@ export default function ChatWidget({
       </div>
 
       {voice && voiceInput.error && (
-        <div role="alert" className="flex items-start justify-between gap-2 border-t border-red-500/20 bg-red-500/10 px-4 py-2 text-xs text-red-500">
+        <div role="alert" className="flex items-center justify-between gap-2 border-t border-border bg-danger/10 px-4 py-1 text-[13px] text-danger">
           <span>{voiceInput.error}</span>
-          <button type="button" onClick={voiceInput.clearError} aria-label="Dismiss" className="shrink-0 font-semibold">✕</button>
+          <button type="button" onClick={voiceInput.clearError} aria-label="Dismiss" className="flex h-11 w-11 shrink-0 items-center justify-center">
+            <Icon name="close" size={16} />
+          </button>
         </div>
       )}
 
-      <form
-        onSubmit={handleSubmit}
-        className="flex items-center gap-2 border-t border-border p-3 bg-card/60"
-      >
+      <form onSubmit={handleSubmit} className="flex items-center gap-2 border-t border-border p-3">
         {voice && voiceInput.state === "requesting" ? (
           <>
-            <div className="flex flex-1 items-center gap-3 rounded-full border border-border bg-card px-4 py-2.5 text-sm text-subtle-taupe" role="status" aria-live="polite">
-              <span className="h-4 w-4 animate-spin rounded-full border-2 border-[#F27A24] border-t-transparent" aria-hidden="true" />
+            <div className="flex min-h-11 flex-1 items-center gap-3 rounded-full bg-track px-4 text-[15px] text-ink-muted" role="status" aria-live="polite">
+              <span className="h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-tint border-t-transparent" aria-hidden="true" />
               Waiting for microphone permission…
             </div>
-            <button
-              type="button"
-              onClick={voiceInput.cancel}
-              aria-label="Cancel microphone request"
-              className="shrink-0 rounded-full border border-border px-4 py-2.5 text-sm font-medium text-muted-taupe hover:text-foreground transition-all"
-            >
+            <button type="button" onClick={voiceInput.cancel} aria-label="Cancel microphone request" className="btn shrink-0">
               Cancel
             </button>
           </>
         ) : voice && voiceInput.state === "recording" ? (
           <>
-            <div className="flex flex-1 items-center gap-3 rounded-full border border-red-500/30 bg-red-500/10 px-4 py-2.5 text-sm text-red-500" role="status" aria-live="polite">
-              <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-red-500" aria-hidden="true" />
+            <div className="flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-full bg-danger/10 px-4 text-[15px] text-danger" role="status" aria-live="polite">
+              <span className="h-2.5 w-2.5 shrink-0 animate-pulse rounded-full bg-danger" aria-hidden="true" />
               <span className="font-medium">Listening…</span>
-              <span className="font-mono text-xs tabular-nums">
+              <span className="text-[13px] tabular-nums">
                 {Math.floor(voiceInput.elapsedMs / 60000)}:{String(Math.floor((voiceInput.elapsedMs % 60000) / 1000)).padStart(2, "0")}
               </span>
             </div>
-            <button
-              type="button"
-              onClick={voiceInput.cancel}
-              aria-label="Cancel recording"
-              className="shrink-0 rounded-full border border-border px-4 py-2.5 text-sm font-medium text-muted-taupe hover:text-foreground transition-all"
-            >
+            <button type="button" onClick={voiceInput.cancel} aria-label="Cancel recording" className="btn shrink-0">
               Cancel
             </button>
-            <button
-              type="button"
-              onClick={voiceInput.stop}
-              aria-label="Finish recording and send"
-              className="shrink-0 rounded-full bg-[#F27A24] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#e06816] transition-all shadow-xs"
-            >
+            <button type="button" onClick={voiceInput.stop} aria-label="Finish recording and send" className="btn-main shrink-0">
               Done
             </button>
           </>
         ) : voice && voiceInput.state === "transcribing" ? (
-          <div className="flex flex-1 items-center gap-3 rounded-full border border-border bg-card px-4 py-2.5 text-sm text-subtle-taupe" role="status" aria-live="polite">
-            <span className="h-4 w-4 animate-spin rounded-full border-2 border-[#F27A24] border-t-transparent" aria-hidden="true" />
+          <div className="flex min-h-11 flex-1 items-center gap-3 rounded-full bg-track px-4 text-[15px] text-ink-muted" role="status" aria-live="polite">
+            <span className="h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-tint border-t-transparent" aria-hidden="true" />
             Transcribing…
           </div>
         ) : (
@@ -454,10 +424,10 @@ export default function ChatWidget({
               type="text"
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder={voice ? "Ask HomeBot…" : "Ask HomeBot anything..."}
+              placeholder="Ask HomeBot"
               disabled={isStreaming}
               aria-label="Message HomeBot"
-              className="flex-1 rounded-full border border-border bg-card px-4 py-2.5 text-sm text-foreground placeholder:text-muted-taupe outline-none focus:border-[#F27A24] focus:ring-1 focus:ring-[#F27A24]/20 transition-all shadow-xs"
+              className="min-h-11 min-w-0 flex-1 rounded-full bg-track px-4 text-[15px] text-ink placeholder:text-ink-muted"
             />
             {voice && !isStreaming && (
               <button
@@ -465,28 +435,18 @@ export default function ChatWidget({
                 onClick={voiceInput.start}
                 disabled={!voiceInput.supported}
                 aria-label="Speak your message"
-                title={voiceInput.supported ? "Speak" : "Voice input isn't supported in this browser"}
-                className="shrink-0 rounded-full border border-border bg-card p-2.5 text-subtle-taupe hover:text-[#F27A24] hover:border-[#F27A24]/50 disabled:opacity-40 disabled:cursor-not-allowed transition-all shadow-xs"
+                title={voiceInput.supported === false ? "Voice input isn't supported in this browser" : "Speak"}
+                className="btn shrink-0 !p-0"
               >
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} className="h-5 w-5" aria-hidden="true">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 18.75a6 6 0 0 0 6-6v-1.5m-6 7.5a6 6 0 0 1-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 0 1-3-3V4.5a3 3 0 1 1 6 0v8.25a3 3 0 0 1-3 3Z" />
-                </svg>
+                <Icon name="mic" />
               </button>
             )}
             {isStreaming ? (
-              <button
-                type="button"
-                onClick={stop}
-                className="rounded-full bg-red-500/15 border border-red-500/20 px-5 py-2.5 text-sm font-semibold text-red-500 hover:bg-red-500/25 transition-all shrink-0"
-              >
+              <button type="button" onClick={stop} className="btn shrink-0 !text-danger">
                 Stop
               </button>
             ) : (
-              <button
-                type="submit"
-                disabled={!input.trim()}
-                className="rounded-full bg-[#F27A24] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#e06816] disabled:opacity-40 disabled:cursor-not-allowed transition-all shadow-xs shrink-0"
-              >
+              <button type="submit" disabled={!input.trim()} className="btn-main shrink-0">
                 Send
               </button>
             )}

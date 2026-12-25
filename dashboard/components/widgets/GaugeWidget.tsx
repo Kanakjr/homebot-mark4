@@ -36,9 +36,9 @@ function describeArc(cx: number, cy: number, r: number, startDeg: number, endDeg
 }
 
 function getColor(value: number, thresholds: { warn: number; critical: number }) {
-  if (value >= thresholds.critical) return { stroke: "#f87171", text: "text-red-400" };
-  if (value >= thresholds.warn) return { stroke: "#fbbf24", text: "text-amber-400" };
-  return { stroke: "#4ade80", text: "text-green-400" };
+  if (value >= thresholds.critical) return { stroke: "rgb(var(--hb-danger-rgb))", text: "text-danger" };
+  if (value >= thresholds.warn) return { stroke: "var(--hb-warn)", text: "text-warn" };
+  return { stroke: "var(--hb-ok)", text: "text-ok" };
 }
 
 export default function GaugeWidget({ config, entities }: GaugeWidgetProps) {
@@ -74,8 +74,7 @@ export default function GaugeWidget({ config, entities }: GaugeWidgetProps) {
         <path
           d={bgPath}
           fill="none"
-          stroke="currentColor"
-          className="text-border/60"
+          stroke="var(--hb-track)"
           strokeWidth={STROKE_WIDTH}
           strokeLinecap="round"
         />
@@ -93,10 +92,10 @@ export default function GaugeWidget({ config, entities }: GaugeWidgetProps) {
         )}
       </svg>
       <div className="flex flex-col items-center -mt-4">
-        <span className={`text-2xl font-bold font-mono ${colors.text}`}>
+        <span className={`text-2xl font-bold tabular-nums ${colors.text}`}>
           {reading === null ? "--" : Number.isInteger(value) ? value : value.toFixed(1)}
         </span>
-        <span className="text-xs text-subtle-taupe font-medium">{config.unit}</span>
+        <span className="text-[13px] text-ink-muted font-medium">{config.unit}</span>
       </div>
     </div>
   );

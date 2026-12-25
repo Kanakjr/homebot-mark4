@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback, useRef } from "react";
-import { BlurFade } from "@/components/magicui/blur-fade";
+import { Card, CardTitle, Empty, Icon, PageHeader } from "@/components/ui";
 import { useEntities } from "@/lib/hooks/useEntities";
 import { takeCameraSnapshot, getSnapshotUrl, executeEntityAction, toggleEntity } from "@/lib/api";
 import { cn } from "@/lib/utils";
@@ -24,6 +24,9 @@ interface SnapshotItem {
   entityId: string;
   timestamp: string;
 }
+
+const OVERLAY = "flex min-h-7 items-center gap-1.5 rounded-full bg-black/60 px-2.5 text-[13px] font-semibold text-white";
+const CLOSE = "flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full bg-white/20 text-white hover:bg-white/30";
 
 function CameraCard({
   cam,
@@ -90,143 +93,100 @@ function CameraCard({
 
   return (
     <>
-      <div className="rounded-2xl border border-border bg-card overflow-hidden shadow-sm transition-all duration-200 hover:border-border/80 flex flex-col">
+      <div className="card flex min-w-0 flex-col !p-2.5">
         {/* Video / Snapshot Container */}
-        <div className="relative aspect-video bg-neutral-950 flex items-center justify-center overflow-hidden group">
+        <div className="relative flex aspect-video items-center justify-center overflow-hidden rounded-tile bg-black">
           {live && isAvailable ? (
-            <WebRtcPlayer
-              streamId={cam.entityId}
-              fitCover={fitCover}
-              onSnapshot={handleTakeSnapshot}
-              showControls={false}
-              showBadge={false}
-            />
+            <WebRtcPlayer streamId={cam.entityId} fitCover={fitCover} onSnapshot={handleTakeSnapshot} showControls={false} showBadge={false} />
           ) : snapshotUrl && !cam.imgError ? (
+            // eslint-disable-next-line @next/next/no-img-element
             <img
               src={snapshotUrl}
               alt={cam.friendlyName}
-              className={cn(
-                "h-full w-full transition-all duration-300",
-                fitCover ? "object-cover" : "object-contain"
-              )}
+              className={cn("h-full w-full", fitCover ? "object-cover" : "object-contain")}
               onError={() => onRefresh()}
             />
           ) : (
-            <div className="flex flex-col items-center justify-center text-muted-taupe text-sm p-6 text-center">
-              <span className="text-xl mb-1">📹</span>
-              {cam.loading ? "Fetching live keyframe..." : "Feed on standby or connecting..."}
+            <div className="flex flex-col items-center justify-center gap-2 p-6 text-center text-[15px] text-white/80">
+              <Icon name="camera" size={28} />
+              {cam.loading ? "Getting a picture…" : "No picture yet"}
             </div>
           )}
 
           {cam.loading && !live && (
-            <div className="absolute inset-0 flex items-center justify-center bg-black/40 backdrop-blur-xs">
-              <div className="h-6 w-6 animate-spin rounded-full border-2 border-[#F27A24] border-t-transparent" />
+            <div className="absolute inset-0 flex items-center justify-center bg-black/40">
+              <div className="h-6 w-6 animate-spin rounded-full border-2 border-white border-t-transparent" />
             </div>
           )}
 
-          {/* Top-Left Overlay: Clean Unified Badges (LIVE + Status) */}
-          <div className="absolute top-3 left-3 flex items-center gap-2 z-10">
-            {live && isAvailable ? (
-              <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-red-500/80 backdrop-blur-md text-white text-[10px] font-semibold tracking-wide uppercase shadow-sm">
-                <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
-                LIVE
-              </div>
-            ) : (
-              <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/50 backdrop-blur-md text-neutral-300 border border-white/10 text-[10px] font-mono tracking-wide uppercase">
-                <span className="w-1.5 h-1.5 rounded-full bg-neutral-400" />
-                STANDBY
-              </div>
-            )}
-
-            <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-black/45 backdrop-blur-md text-neutral-200 border border-white/10 uppercase">
-              {cam.state}
+          {/* Top left: live or still, and the camera's state */}
+          <div className="absolute left-2.5 top-2.5 z-10 flex items-center gap-1.5">
+            <span className={OVERLAY}>
+              <span className={cn("h-2 w-2 rounded-full", live && isAvailable ? "bg-danger" : "bg-white/60")} />
+              {live && isAvailable ? "Live" : "Still"}
             </span>
+            <span className={cn(OVERLAY, "capitalize")}>{cam.state}</span>
           </div>
 
-          {/* Top-Right Overlay: Fit / Fill Toggle */}
-          <div className="absolute top-3 right-3 flex items-center gap-1.5 z-10 opacity-80 group-hover:opacity-100 transition-opacity">
-            <button
-              onClick={() => setFitCover((f) => !f)}
-              title={fitCover ? "Fit to aspect ratio (un-cropped)" : "Fill frame (edge-to-edge)"}
-              className="px-2.5 py-1 rounded-full bg-black/55 hover:bg-black/80 backdrop-blur-md text-white text-[10px] font-mono font-medium border border-white/15 transition-all cursor-pointer shadow-sm"
-            >
-              {fitCover ? "⤢ Fit" : "⤡ Fill"}
-            </button>
-          </div>
+          {/* Top right: show all of the picture, or fill the frame */}
+          <button
+            type="button"
+            onClick={() => setFitCover((f) => !f)}
+            title={fitCover ? "Show the whole picture" : "Fill the frame"}
+            className="absolute right-1 top-1 z-10 flex min-h-11 min-w-11 items-center justify-center px-1.5"
+          >
+            <span className={OVERLAY}>{fitCover ? "Fit" : "Fill"}</span>
+          </button>
 
-          {/* 3D Printer Chamber Telemetry HUD Overlay */}
+          {/* Printer readings over its own camera */}
           {isPrinterCam && (
-            <div className="absolute bottom-3 left-3 z-10 flex items-center gap-2 bg-black/65 backdrop-blur-md px-3 py-1.5 rounded-xl border border-white/15 shadow-lg select-none">
-              <span className="text-sm">🖨️</span>
-              <div className="flex items-center gap-2 text-[11px] font-mono text-white/90">
+            <div className="absolute bottom-2.5 left-2.5 z-10 flex max-w-[calc(100%-1.25rem)] items-center gap-2 rounded-full bg-black/65 pl-3 text-[13px] text-white">
+              <span className="flex flex-wrap gap-x-3 py-1 tabular-nums">
                 <span>
-                  L {hud?.current_layer ?? "—"}/{hud?.total_layers ?? "—"}
+                  Layer {hud?.current_layer ?? "—"}/{hud?.total_layers ?? "—"}
                 </span>
-                <span className="text-white/40">•</span>
-                <span>🔥 {hud?.nozzle_temp ?? "—"}&deg;C</span>
-                <span className="text-white/40">•</span>
-                <span>♨️ {hud?.bed_temp ?? "—"}&deg;C</span>
-              </div>
-              <div className="w-[1px] h-3 bg-white/20 mx-0.5" />
+                <span>Nozzle {hud?.nozzle_temp ?? "—"}&deg;</span>
+                <span>Bed {hud?.bed_temp ?? "—"}&deg;</span>
+              </span>
               <button
+                type="button"
                 onClick={handleToggleChamberLight}
                 disabled={togglingLight}
-                title={`Chamber light: ${chamberLightOn ? "ON" : "OFF"}`}
+                title={`Printer light: ${chamberLightOn ? "on" : "off"}`}
+                aria-label="Printer light"
+                aria-pressed={chamberLightOn}
                 className={cn(
-                  "p-1 rounded-lg text-xs transition-colors cursor-pointer",
-                  chamberLightOn ? "text-[#F5B027] bg-[#F5B027]/20" : "text-white/60 hover:text-white"
+                  "flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full",
+                  chamberLightOn ? "text-[var(--hb-now-top)]" : "text-white/70",
                 )}
               >
-                💡
+                <Icon name="light" size={20} />
               </button>
             </div>
           )}
         </div>
 
-        {/* Bottom Footer: Dedicated Exclusively to Interactive Actions */}
-        <div className="flex items-center justify-between px-4 py-3 bg-card border-t border-border/50">
-          <div className="min-w-0 pr-2">
-            <p className="text-sm font-semibold text-foreground truncate">
-              {cam.friendlyName}
-            </p>
-            <p className="text-xs text-muted-taupe font-mono truncate">
-              {cam.entityId}
-            </p>
+        {/* Name and actions */}
+        <div className="flex flex-wrap items-center justify-between gap-2 px-2 pb-1 pt-2.5">
+          <div className="min-w-0 flex-1 basis-32">
+            <h2 className="card-title truncate">{cam.friendlyName}</h2>
+            <p className="truncate text-[13px] text-ink-muted">{cam.entityId}</p>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
-            {/* Fullscreen Button */}
-            <button
-              onClick={() => setFullscreen(true)}
-              title="Fullscreen Lightbox"
-              className="p-1.5 rounded-full bg-elevated hover:bg-elevated/80 border border-border text-muted-taupe hover:text-foreground transition-all cursor-pointer"
-            >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} className="w-4 h-4">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 3.75v4.5m0-4.5h4.5m-4.5 0L9 9M3.75 20.25v-4.5m0 4.5h4.5m-4.5 0L9 15M20.25 3.75h-4.5m4.5 0v4.5m0-4.5L15 9m5.25 11.25h-4.5m4.5 0v-4.5m0 4.5L15 15" />
+          <div className="flex shrink-0 items-center gap-2">
+            <button type="button" onClick={() => setFullscreen(true)} title="Make bigger" aria-label={`Make ${cam.friendlyName} bigger`} className="btn !px-0">
+              <svg viewBox="0 0 24 24" width={18} height={18} fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
               </svg>
             </button>
 
-            {/* Live Toggle Button */}
             {isAvailable && (
-              <button
-                onClick={onToggleLive}
-                className={cn(
-                  "rounded-full px-3 py-1 text-xs font-medium transition-colors border cursor-pointer",
-                  live
-                    ? "bg-emerald-500/15 text-emerald-500 border-emerald-500/30 hover:bg-emerald-500/25"
-                    : "bg-elevated text-subtle-taupe hover:text-foreground border-border hover:bg-hover"
-                )}
-              >
-                {live ? "Live" : "Standby"}
+              <button type="button" onClick={onToggleLive} aria-pressed={live} className={cn("btn !px-4", live && "!text-ok")}>
+                {live ? "Live" : "Still"}
               </button>
             )}
 
-            {/* Snapshot Trigger */}
-            <button
-              onClick={handleTakeSnapshot}
-              disabled={cam.loading}
-              className="rounded-full bg-[#F27A24]/10 hover:bg-[#F27A24]/20 text-[#F27A24] border border-[#F27A24]/20 px-3 py-1 text-xs font-semibold disabled:opacity-50 transition-colors cursor-pointer active:scale-95"
-            >
+            <button type="button" onClick={handleTakeSnapshot} disabled={cam.loading} className="btn-main !px-4">
               Snapshot
             </button>
           </div>
@@ -236,36 +196,25 @@ function CameraCard({
       {/* Lightbox Modal */}
       {fullscreen && (
         <div
-          className="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4 sm:p-8 animate-in fade-in"
+          role="dialog"
+          aria-modal="true"
+          aria-label={cam.friendlyName}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4 sm:p-8"
           onClick={() => setFullscreen(false)}
         >
-          <div
-            className="relative w-full max-w-5xl rounded-[28px] overflow-hidden border border-border bg-card shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="absolute top-4 right-4 z-20">
-              <button
-                onClick={() => setFullscreen(false)}
-                className="w-10 h-10 rounded-full bg-black/60 border border-white/20 text-white flex items-center justify-center hover:bg-black cursor-pointer"
-              >
-                ✕
+          <div className="w-full max-w-5xl" onClick={(e) => e.stopPropagation()}>
+            <div className="mb-2 flex items-center justify-between gap-3 text-white">
+              <span className="card-title truncate">{cam.friendlyName}</span>
+              <button type="button" onClick={() => setFullscreen(false)} aria-label="Close" className={CLOSE}>
+                <Icon name="close" size={20} />
               </button>
             </div>
-            <div className="aspect-video w-full bg-black flex items-center justify-center">
+            <div className="flex aspect-video w-full items-center justify-center overflow-hidden rounded-card bg-black">
               {live && isAvailable ? (
-                <WebRtcPlayer
-                  streamId={cam.entityId}
-                  fitCover={false}
-                  onSnapshot={handleTakeSnapshot}
-                  showControls={true}
-                  showBadge={true}
-                />
+                <WebRtcPlayer streamId={cam.entityId} fitCover={false} onSnapshot={handleTakeSnapshot} showControls={true} showBadge={true} />
               ) : snapshotUrl ? (
-                <img
-                  src={snapshotUrl}
-                  alt={cam.friendlyName}
-                  className="w-full h-full object-contain"
-                />
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={snapshotUrl} alt={cam.friendlyName} className="h-full w-full object-contain" />
               ) : null}
             </div>
           </div>
@@ -395,137 +344,88 @@ export default function CamerasPage() {
   };
 
   return (
-    <div className="p-4 sm:p-6 lg:p-8 space-y-6 max-w-6xl mx-auto pb-28">
-      {/* 1. Page Header */}
-      <BlurFade delay={0}>
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-2 border-b border-border">
-          <div>
-            <h1 className="text-2xl sm:text-3xl font-bold text-foreground font-sans tracking-tight">Cameras</h1>
-            <p className="text-sm text-subtle-taupe mt-1">
-              {cameras.length === 0 && !entitiesLoading
-                ? "No cameras found"
-                : `${cameras.length} camera${cameras.length !== 1 ? "s" : ""} connected • Low-latency WebRTC enabled`}
-            </p>
-          </div>
-
-          <div className="flex items-center gap-3">
+    <div className="mx-auto max-w-6xl space-y-4">
+      <PageHeader
+        title="Cameras"
+        sub={cameras.length === 0 && !entitiesLoading ? "No cameras found" : `${cameras.length} camera${cameras.length !== 1 ? "s" : ""}`}
+        right={
+          <>
             {allLive ? (
-              <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-500 text-xs font-mono font-medium">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                Live Streams Active
+              <span className="chip">
+                <span className="h-2 w-2 rounded-full bg-ok" />
+                All live
               </span>
             ) : (
-              <label className="flex items-center gap-2 text-xs text-subtle-taupe cursor-pointer select-none bg-elevated px-3 py-1.5 rounded-full border border-border">
-                <input
-                  type="checkbox"
-                  checked={autoRefresh}
-                  onChange={(e) => setAutoRefresh(e.target.checked)}
-                  className="accent-[#F27A24] cursor-pointer"
-                />
-                Auto-refresh (15s)
+              <label className="chip !min-h-11 cursor-pointer select-none">
+                <input type="checkbox" checked={autoRefresh} onChange={(e) => setAutoRefresh(e.target.checked)} className="h-4 w-4 cursor-pointer accent-[var(--hb-accent)]" />
+                Refresh every 15 s
               </label>
             )}
-
-            <button
-              onClick={refreshAll}
-              className="rounded-full bg-[#F27A24] px-4 py-1.5 text-xs font-semibold text-white hover:bg-[#e06816] shadow-sm transition-all cursor-pointer"
-            >
-              Refresh All
+            <button type="button" onClick={refreshAll} className="btn">
+              <Icon name="refresh" size={18} />
+              Refresh all
             </button>
-          </div>
-        </div>
-      </BlurFade>
+          </>
+        }
+      />
 
-      {entitiesLoading && cameras.length === 0 && (
-        <div className="flex items-center justify-center p-12 text-muted-taupe text-sm animate-pulse">
-          Loading camera feeds...
-        </div>
-      )}
+      {entitiesLoading && cameras.length === 0 && <Empty message="Loading cameras…" />}
 
-      {/* 2. Primary Camera Grid */}
-      <div className="grid gap-5 sm:grid-cols-1 lg:grid-cols-2">
-        {cameras.map((cam, i) => (
-          <BlurFade key={cam.entityId} delay={0.08 + i * 0.05}>
-            <CameraCard
-              cam={cam}
-              onRefresh={() => refreshCamera(cam.entityId)}
-              live={liveSet.has(cam.entityId)}
-              onToggleLive={() => toggleLive(cam.entityId)}
-              onSnapshotSuccess={handleSnapshotSuccess}
-              printerAttrs={printerAttrs}
-            />
-          </BlurFade>
+      {/* Camera grid */}
+      <div className="grid gap-4 lg:grid-cols-2">
+        {cameras.map((cam) => (
+          <CameraCard
+            key={cam.entityId}
+            cam={cam}
+            onRefresh={() => refreshCamera(cam.entityId)}
+            live={liveSet.has(cam.entityId)}
+            onToggleLive={() => toggleLive(cam.entityId)}
+            onSnapshotSuccess={handleSnapshotSuccess}
+            printerAttrs={printerAttrs}
+          />
         ))}
       </div>
 
-      {/* 3. Recent Captures & Timelapses Filmstrip */}
+      {/* Snapshots taken on this visit */}
       {recentSnapshots.length > 0 && (
-        <BlurFade delay={0.2}>
-          <div className="rounded-2xl border border-border bg-card p-4 space-y-3">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <span className="text-base">📸</span>
-                <h3 className="text-sm font-semibold text-foreground">Recent Captures & Timelapses</h3>
-                <span className="text-[10px] font-mono text-muted-taupe bg-elevated px-2 py-0.5 rounded-full border border-border">
-                  {recentSnapshots.length} frames
+        <Card>
+          <CardTitle right={<span className="tabular-nums">{recentSnapshots.length}</span>}>Snapshots</CardTitle>
+          <div className="flex items-center gap-3 overflow-x-auto pb-1">
+            {recentSnapshots.map((item) => (
+              <button type="button" key={item.id} onClick={() => setSelectedSnapshot(item)} className="w-36 shrink-0 text-left sm:w-44">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={item.url} alt={item.camName} className="aspect-video w-full rounded-tile bg-black object-cover" />
+                <span className="mt-1 flex justify-between gap-2 text-[13px] text-ink-muted">
+                  <span className="truncate">{item.camName}</span>
+                  <span className="shrink-0 tabular-nums">{item.timestamp}</span>
                 </span>
-              </div>
-              <span className="text-xs text-muted-taupe font-mono">Click frame to expand</span>
-            </div>
-
-            <div className="flex items-center gap-3 overflow-x-auto pb-1 scrollbar-none">
-              {recentSnapshots.map((item) => (
-                <div
-                  key={item.id}
-                  onClick={() => setSelectedSnapshot(item)}
-                  className="group relative w-36 sm:w-44 aspect-video shrink-0 rounded-xl overflow-hidden border border-border bg-black cursor-pointer hover:border-[#F27A24] transition-all shadow-xs"
-                >
-                  <img
-                    src={item.url}
-                    alt={item.camName}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                  />
-                  <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent p-1.5 flex items-center justify-between text-[10px] text-white/90 font-mono">
-                    <span className="truncate max-w-[80px]">{item.camName}</span>
-                    <span>{item.timestamp}</span>
-                  </div>
-                </div>
-              ))}
-            </div>
+              </button>
+            ))}
           </div>
-        </BlurFade>
+        </Card>
       )}
 
       {/* Snapshot Lightbox Modal */}
       {selectedSnapshot && (
         <div
-          className="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4 sm:p-8 animate-in fade-in"
+          role="dialog"
+          aria-modal="true"
+          aria-label={selectedSnapshot.camName}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4 sm:p-8"
           onClick={() => setSelectedSnapshot(null)}
         >
-          <div
-            className="relative w-full max-w-4xl rounded-2xl overflow-hidden border border-border bg-card shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between px-4 py-3 border-b border-border bg-card">
-              <div className="flex items-center gap-2 font-mono text-xs">
-                <span className="font-semibold text-foreground">{selectedSnapshot.camName}</span>
-                <span className="text-muted-taupe">•</span>
-                <span className="text-muted-taupe">{selectedSnapshot.timestamp}</span>
-              </div>
-              <button
-                onClick={() => setSelectedSnapshot(null)}
-                className="w-7 h-7 rounded-full bg-elevated text-muted-taupe hover:text-foreground flex items-center justify-center cursor-pointer"
-              >
-                ✕
+          <div className="w-full max-w-4xl" onClick={(e) => e.stopPropagation()}>
+            <div className="mb-2 flex items-center justify-between gap-3 text-white">
+              <span className="min-w-0 truncate">
+                <span className="card-title">{selectedSnapshot.camName}</span>
+                <span className="ml-2 text-sm text-white/80">{selectedSnapshot.timestamp}</span>
+              </span>
+              <button type="button" onClick={() => setSelectedSnapshot(null)} aria-label="Close" className={CLOSE}>
+                <Icon name="close" size={20} />
               </button>
             </div>
-            <div className="aspect-video w-full bg-black flex items-center justify-center">
-              <img
-                src={selectedSnapshot.url}
-                alt={selectedSnapshot.camName}
-                className="w-full h-full object-contain"
-              />
-            </div>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={selectedSnapshot.url} alt={selectedSnapshot.camName} className="aspect-video w-full rounded-card bg-black object-contain" />
           </div>
         </div>
       )}

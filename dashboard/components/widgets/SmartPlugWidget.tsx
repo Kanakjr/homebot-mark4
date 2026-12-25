@@ -1,5 +1,6 @@
 "use client";
 
+import { Switch } from "@/components/ui/Switch";
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
@@ -24,7 +25,7 @@ interface SmartPlugWidgetProps {
 function MiniGauge({ value, max, color }: { value: number; max: number; color: string }) {
   const pct = Math.min(value / max, 1);
   return (
-    <div className="h-1.5 w-full rounded-full bg-elevated border border-border/50 overflow-hidden">
+    <div className="h-1.5 w-full rounded-full bg-track overflow-hidden">
       <motion.div
         className="h-full rounded-full"
         style={{ backgroundColor: color }}
@@ -55,7 +56,7 @@ export default function SmartPlugWidget({ config, entities, onRefresh }: SmartPl
   const overheated = config.overheated_entity ? find(config.overheated_entity)?.state === "on" : false;
   const overloaded = config.overloaded_entity ? find(config.overloaded_entity)?.state === "on" : false;
 
-  const powerColor = power > 500 ? "#ef4444" : power > 100 ? "#F27A24" : power > 10 ? "#10b981" : "#888888";
+  const powerColor = power > 500 ? "rgb(var(--hb-danger-rgb))" : power > 100 ? "var(--hb-warn)" : power > 10 ? "var(--hb-ok)" : "var(--hb-muted)";
   const hasWarning = overheated || overloaded;
 
   const handleToggle = async () => {
@@ -74,44 +75,27 @@ export default function SmartPlugWidget({ config, entities, onRefresh }: SmartPl
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           {hasWarning && (
-            <span className="rounded-full bg-red-500/15 border border-red-500/25 px-2 py-0.5 text-[10px] text-red-600 dark:text-red-400 font-semibold">
+            <span className="rounded-full bg-danger/10 px-2 py-0.5 text-[13px] font-semibold text-danger">
               {overheated ? "HOT" : "OVERLOAD"}
             </span>
           )}
           <span className={cn(
-            "text-xs font-semibold capitalize",
-            isOn ? "text-emerald-600 dark:text-emerald-400" : "text-subtle-taupe",
+            "text-[13px] font-semibold capitalize",
+            isOn ? "text-ok" : "text-ink-muted",
           )}>
             {isOn ? "Active (On)" : "Standby (Off)"}
           </span>
         </div>
-        <button
-          onClick={handleToggle}
-          disabled={toggling}
-          className={cn(
-            "relative h-6 w-11 shrink-0 rounded-full transition-colors duration-200 shadow-2xs",
-            isOn ? "bg-[#F27A24]" : "bg-elevated border border-border",
-            toggling && "opacity-50",
-          )}
-        >
-          <motion.div
-            className={cn(
-              "absolute top-0.5 h-5 w-5 rounded-full shadow-sm",
-              isOn ? "bg-white" : "bg-muted-taupe"
-            )}
-            animate={{ left: isOn ? 22 : 2 }}
-            transition={{ type: "spring", stiffness: 500, damping: 30 }}
-          />
-        </button>
+        <Switch checked={isOn} onChange={handleToggle} label="Plug power" disabled={toggling} />
       </div>
 
       {/* Power draw */}
       <div>
         <div className="flex items-baseline gap-1">
-          <span className="text-3xl font-bold font-mono" style={{ color: isOn ? powerColor : "#888888" }}>
+          <span className="text-3xl font-bold tabular-nums" style={{ color: isOn ? powerColor : "var(--hb-muted)" }}>
             {isOn ? (power >= 1 ? power.toFixed(1) : power.toFixed(2)) : "--"}
           </span>
-          <span className="text-xs text-subtle-taupe font-medium">W</span>
+          <span className="text-[13px] text-ink-muted font-medium">W</span>
         </div>
         {isOn && <MiniGauge value={power} max={1000} color={powerColor} />}
       </div>
@@ -119,21 +103,21 @@ export default function SmartPlugWidget({ config, entities, onRefresh }: SmartPl
       {/* Consumption */}
       <div className="flex items-center justify-between">
         <div>
-          <span className="text-[10px] text-muted-taupe block font-medium">Today</span>
-          <span className="text-sm font-mono font-semibold text-foreground">{todayKwh.toFixed(3)}</span>
-          <span className="text-[10px] text-subtle-taupe ml-0.5">kWh</span>
+          <span className="text-[13px] text-ink-muted block font-medium">Today</span>
+          <span className="text-sm tabular-nums font-semibold text-foreground">{todayKwh.toFixed(3)}</span>
+          <span className="text-[13px] text-ink-muted ml-0.5">kWh</span>
         </div>
         <div className="text-right">
-          <span className="text-[10px] text-muted-taupe block font-medium">Month</span>
-          <span className="text-sm font-mono font-semibold text-foreground">{monthKwh.toFixed(2)}</span>
-          <span className="text-[10px] text-subtle-taupe ml-0.5">kWh</span>
+          <span className="text-[13px] text-ink-muted block font-medium">Month</span>
+          <span className="text-sm tabular-nums font-semibold text-foreground">{monthKwh.toFixed(2)}</span>
+          <span className="text-[13px] text-ink-muted ml-0.5">kWh</span>
         </div>
       </div>
 
       {/* Voltage / Current */}
       <div className="flex items-center justify-between pt-2 border-t border-border">
-        <span className="text-xs font-mono text-subtle-taupe">{voltage.toFixed(1)} V</span>
-        <span className="text-xs font-mono text-subtle-taupe">{current.toFixed(2)} A</span>
+        <span className="text-[13px] tabular-nums text-ink-muted">{voltage.toFixed(1)} V</span>
+        <span className="text-[13px] tabular-nums text-ink-muted">{current.toFixed(2)} A</span>
       </div>
     </div>
   );

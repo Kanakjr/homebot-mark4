@@ -3,7 +3,9 @@ import {
   setLightState,
   setClimateState,
   activateScene,
+  getEntity,
 } from "@/lib/api";
+import { brightnessValue } from "@/lib/brightness";
 
 export const actionHandlers = {
   toggle_entity: async (params: {
@@ -13,13 +15,14 @@ export const actionHandlers = {
     await toggleEntity(params.entity_id, params.action);
   },
 
+  /** `brightness` is a percent; each lamp is sent its own scale. */
   set_light: async (params: {
     entity_id: string;
     brightness: number | null;
   }) => {
     if (params.brightness != null) {
       await setLightState(params.entity_id, {
-        brightness: params.brightness,
+        brightness: brightnessValue(await getEntity(params.entity_id), params.brightness),
       });
     }
   },

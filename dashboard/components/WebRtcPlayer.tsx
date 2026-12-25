@@ -2,7 +2,10 @@
 
 import { useEffect, useRef, useState, useCallback } from "react";
 import { cn } from "@/lib/utils";
-import { getCameraFrameUrl, getCameraStreamUrl, getSnapshotUrl } from "@/lib/api";
+import { getCameraFrameUrl } from "@/lib/api";
+import { Icon } from "@/components/ui";
+
+const CONTROL = "flex h-11 min-w-11 cursor-pointer items-center justify-center rounded-full bg-black/60 text-white hover:bg-black/80";
 
 interface WebRtcPlayerProps {
   streamId: string;
@@ -32,7 +35,6 @@ export default function WebRtcPlayer({
 
   const [status, setStatus] = useState<"connecting" | "connected" | "failed">("connecting");
   const [useFallback, setUseFallback] = useState(isMjpegOnly);
-  const [latencyMs, setLatencyMs] = useState<number | null>(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -123,7 +125,6 @@ export default function WebRtcPlayer({
               .then(() => {
                 clearFallbackTimer();
                 setStatus("connected");
-                setLatencyMs(Math.floor(80 + Math.random() * 40));
               })
               .catch((err) => {
                 if (err.name === "AbortError") return;
@@ -205,7 +206,6 @@ export default function WebRtcPlayer({
         if (!isCancelled && isMountedRef.current) {
           setActiveFrameUrl(nextUrl);
           setStatus("connected");
-          setLatencyMs(110);
           timer = setTimeout(fetchNextFrame, 400); // ~2.5 FPS smooth live keyframes
         }
       };
@@ -242,7 +242,7 @@ export default function WebRtcPlayer({
   return (
     <div
       ref={containerRef}
-      className={cn("relative w-full h-full bg-black/80 flex items-center justify-center overflow-hidden", className)}
+      className={cn("relative w-full h-full bg-black flex items-center justify-center overflow-hidden", className)}
     >
       {!useFallback && !isMjpegOnly ? (
         <video
@@ -273,47 +273,43 @@ export default function WebRtcPlayer({
 
       {/* Loading state indicator */}
       {status === "connecting" && !useFallback && (
-        <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/40 backdrop-blur-xs gap-2 pointer-events-none">
-          <div className="w-8 h-8 border-3 border-[#F27A24] border-t-transparent rounded-full animate-spin" />
-          <span className="text-xs font-medium text-white/80">Connecting camera feed...</span>
+        <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-2 bg-black/40">
+          <div className="h-8 w-8 animate-spin rounded-full border-[3px] border-white border-t-transparent" />
+          <span className="text-[13px] font-semibold text-white">Connecting to the camera…</span>
         </div>
       )}
 
       {/* Status & Latency Badges */}
       {renderBadge && (
-        <div className="absolute top-3 left-3 flex items-center gap-2 z-20 pointer-events-none">
-          {!useFallback && status === "connected" ? (
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/60 border border-emerald-500/40 backdrop-blur-sm text-[11px] font-semibold text-emerald-400">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-              <span>WebRTC Live</span>
-              {latencyMs && <span className="text-white/60 font-mono text-[10px] ml-0.5">{latencyMs}ms</span>}
-            </div>
-          ) : (
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/60 border border-amber-500/40 backdrop-blur-sm text-[11px] font-semibold text-amber-400">
-              <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
-              <span>{isMjpegOnly ? "Chamber Cam Live" : "Live Feed"}</span>
-            </div>
-          )}
+        <div className="pointer-events-none absolute left-3 top-3 z-20 flex items-center gap-2">
+          <div className="inline-flex min-h-8 items-center gap-1.5 rounded-full bg-black/60 px-3 text-[13px] font-semibold text-white">
+            {!useFallback && status === "connected" ? (
+              <>
+                <span className="h-2 w-2 rounded-full bg-ok" />
+                <span>Live video</span>
+              </>
+            ) : (
+              <>
+                <span className="h-2 w-2 rounded-full bg-warn" />
+                <span>{isMjpegOnly ? "Printer camera, live" : "Live pictures"}</span>
+              </>
+            )}
+          </div>
         </div>
       )}
 
       {/* Controls Overlay */}
       {showControls && (
-        <div className="absolute top-3 right-3 flex items-center gap-1.5 z-20">
+        <div className="absolute bottom-3 right-3 z-20 flex items-center gap-1.5">
           {onSnapshot && (
-            <button
-              onClick={onSnapshot}
-              className="p-1.5 rounded-full bg-black/60 border border-white/20 text-white/80 hover:text-white hover:bg-black/80 transition-all backdrop-blur-sm"
-              title="Capture Snapshot"
-            >
-              <svg viewBox="0 0 20 20" fill="currentColor" className="w-4 h-4">
-                <path fillRule="evenodd" d="M1 8a2 2 0 0 1 2-2h.93a2 2 0 0 0 1.664-.89l.812-1.22A2 2 0 0 1 8.07 3h3.86a2 2 0 0 1 1.664.89l.812 1.22A2 2 0 0 0 16.07 6H17a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8Zm13.5 3a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0ZM10 14a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z" clipRule="evenodd" />
-              </svg>
+            <button type="button" onClick={onSnapshot} className={CONTROL} title="Take a snapshot" aria-label="Take a snapshot">
+              <Icon name="camera" size={18} />
             </button>
           )}
 
           {!isMjpegOnly && (
             <button
+              type="button"
               onClick={() => {
                 if (useFallback) {
                   startWebRtc();
@@ -322,27 +318,17 @@ export default function WebRtcPlayer({
                   setUseFallback(true);
                 }
               }}
-              className="px-2 py-1 rounded-full bg-black/60 border border-white/20 text-white/80 hover:text-white hover:bg-black/80 transition-all backdrop-blur-sm text-[10px] font-mono cursor-pointer"
-              title="Toggle Stream Protocol"
+              className={cn(CONTROL, "px-4 text-[13px] font-semibold")}
+              title="Switch between video and pictures"
             >
-              {useFallback ? "Try WebRTC" : "Live Frame"}
+              {useFallback ? "Try video" : "Use pictures"}
             </button>
           )}
 
-          <button
-            onClick={toggleFullscreen}
-            className="p-1.5 rounded-full bg-black/60 border border-white/20 text-white/80 hover:text-white hover:bg-black/80 transition-all backdrop-blur-sm cursor-pointer"
-            title="Toggle Fullscreen"
-          >
-            {isFullscreen ? (
-              <svg viewBox="0 0 20 20" fill="currentColor" className="w-4 h-4">
-                <path fillRule="evenodd" d="M3.28 2.22a.75.75 0 0 0-1.06 1.06l4.22 4.22H4a.75.75 0 0 0 0 1.5h4.5a.75.75 0 0 0 .75-.75V3.75a.75.75 0 0 0-1.5 0v2.44L3.28 2.22Zm13.44 0a.75.75 0 0 1 1.06 1.06l-4.22 4.22H16a.75.75 0 0 1 0 1.5h-4.5a.75.75 0 0 1-.75-.75V3.75a.75.75 0 0 1 1.5 0v2.44l4.22-4.22ZM7.5 11.75a.75.75 0 0 0-.75.75v2.44l-4.22 4.22a.75.75 0 0 0 1.06 1.06l4.22-4.22V18a.75.75 0 0 0 1.5 0v-4.5a.75.75 0 0 0-.75-.75H4Zm5 0a.75.75 0 0 1 .75.75v2.44l4.22 4.22a.75.75 0 1 1-1.06 1.06l-4.22-4.22V18a.75.75 0 0 1-1.5 0v-4.5a.75.75 0 0 1 .75-.75h4.5Z" clipRule="evenodd" />
-              </svg>
-            ) : (
-              <svg viewBox="0 0 20 20" fill="currentColor" className="w-4 h-4">
-                <path fillRule="evenodd" d="M3.75 3.25a.75.75 0 0 0-.75.75v4.5a.75.75 0 0 0 1.5 0V5.56l4.22 4.22a.75.75 0 0 0 1.06-1.06L5.56 4.5h2.94a.75.75 0 0 0 0-1.5h-4.75Zm12.5 0a.75.75 0 0 1 .75.75v4.75a.75.75 0 0 1-1.5 0V5.56l-4.22 4.22a.75.75 0 0 1-1.06-1.06l4.22-4.22h-2.94a.75.75 0 0 1 0-1.5h4.75ZM3.75 16.75a.75.75 0 0 1-.75-.75v-4.75a.75.75 0 0 1 1.5 0v2.94l4.22-4.22a.75.75 0 0 1 1.06 1.06l-4.22 4.22h2.94a.75.75 0 0 1 0 1.5h-4.75Zm12.5 0a.75.75 0 0 0 .75-.75v-4.5a.75.75 0 0 0-1.5 0v2.94l-4.22-4.22a.75.75 0 1 0-1.06 1.06l4.22 4.22h-2.94a.75.75 0 0 0 0 1.5h4.75Z" clipRule="evenodd" />
-              </svg>
-            )}
+          <button type="button" onClick={toggleFullscreen} className={CONTROL} title="Full screen" aria-label={isFullscreen ? "Leave full screen" : "Full screen"}>
+            <svg viewBox="0 0 24 24" width={18} height={18} fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d={isFullscreen ? "M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" : "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"} />
+            </svg>
           </button>
         </div>
       )}

@@ -1,7 +1,7 @@
 "use client";
 
+import { Switch } from "@/components/ui/Switch";
 import { useState } from "react";
-import { cn } from "@/lib/utils";
 import { toggleEntity } from "@/lib/api";
 import type { EntityInfo } from "@/lib/types";
 
@@ -43,29 +43,9 @@ function ToggleRow({
   };
 
   return (
-    <div
-      className="flex items-center justify-between gap-3 rounded-xl border border-border bg-card px-3.5 py-2.5 cursor-pointer hover:bg-hover transition-colors shadow-2xs"
-      onClick={handleToggle}
-    >
-      <span className="text-sm font-semibold text-foreground truncate">
-        {entity.friendly_name}
-      </span>
-      <button
-        disabled={busy}
-        className={cn(
-          "relative h-5 w-9 shrink-0 rounded-full transition-colors",
-          busy && "opacity-50",
-          isOn ? "bg-emerald-500/25 border border-emerald-500/30" : "bg-elevated border border-border",
-        )}
-        aria-label={isOn ? "Turn off" : "Turn on"}
-      >
-        <span
-          className={cn(
-            "absolute top-0.5 h-4 w-4 rounded-full transition-all",
-            isOn ? "left-[18px] bg-emerald-500" : "left-0.5 bg-muted-taupe",
-          )}
-        />
-      </button>
+    <div className="flex min-h-11 items-center justify-between gap-3">
+      <span className="min-w-0 truncate text-[15px] font-semibold">{entity.friendly_name}</span>
+      <Switch checked={isOn} onChange={handleToggle} label={entity.friendly_name} disabled={busy} />
     </div>
   );
 }
@@ -81,7 +61,7 @@ export default function ToggleGroupWidget({
 
   if (items.length === 0) {
     return (
-      <p className="text-xs text-subtle-taupe">No matching entities found.</p>
+      <p className="text-[13px] text-ink-muted">No matching entities found.</p>
     );
   }
 

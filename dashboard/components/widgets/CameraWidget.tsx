@@ -2,7 +2,6 @@
 
 import { useState, useCallback, useEffect } from "react";
 import { takeCameraSnapshot, getSnapshotUrl, getCameraStreamUrl } from "@/lib/api";
-import { cn } from "@/lib/utils";
 import WebRtcPlayer from "@/components/WebRtcPlayer";
 
 interface CameraWidgetProps {
@@ -39,7 +38,7 @@ export default function CameraWidget({ config }: CameraWidgetProps) {
 
   return (
     <div className="space-y-2">
-      <div className="relative aspect-video rounded-lg bg-black/40 overflow-hidden group">
+      <div className="relative aspect-video overflow-hidden rounded-tile bg-track">
         {live ? (
           <WebRtcPlayer
             streamId={config.entity_id}
@@ -55,37 +54,30 @@ export default function CameraWidget({ config }: CameraWidgetProps) {
             onError={() => setImgError(true)}
           />
         ) : (
-          <div className="flex h-full items-center justify-center text-neutral-500 text-xs">
+          <div className="flex h-full items-center justify-center text-ink-muted text-[13px]">
             {loading ? "Loading..." : "No snapshot"}
           </div>
         )}
         {loading && !live && (
           <div className="absolute inset-0 flex items-center justify-center bg-black/40">
-            <div className="h-6 w-6 animate-spin rounded-full border-2 border-[#F27A24] border-t-transparent" />
+            <div className="h-6 w-6 animate-spin rounded-full border-2 border-tint border-t-transparent" />
           </div>
         )}
         <button
           onClick={(e) => { e.stopPropagation(); setLive((v) => !v); }}
-          className={cn(
-            "absolute top-2 right-2 flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[10px] font-semibold transition-colors z-10",
-            live
-              ? "bg-emerald-500/25 text-emerald-400 border border-emerald-500/40"
-              : "bg-black/60 text-white/80 hover:text-white border border-white/20 backdrop-blur-xs",
-          )}
+          aria-pressed={live}
+          className="chip absolute right-2 top-2 z-10 !min-h-11"
         >
-          {live && <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />}
-          {live ? "LIVE" : "PAUSED"}
+          {live && <span className="h-2 w-2 rounded-full bg-ok" />}
+          {live ? "Live" : "Paused"}
         </button>
       </div>
       <button
         onClick={refresh}
         disabled={loading}
-        className={cn(
-          "w-full rounded-xl bg-elevated border border-border py-2 text-xs font-semibold text-subtle-taupe hover:text-foreground hover:bg-hover transition-colors shadow-2xs",
-          loading && "opacity-50",
-        )}
+        className="btn w-full"
       >
-        Refresh Snapshot
+        New picture
       </button>
     </div>
   );

@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/ui/Icon";
 import { useCallback, useState, useMemo } from "react";
 import {
   ResponsiveGridLayout,
@@ -168,15 +169,13 @@ function WidgetCard({
   return (
     <div
       className={cn(
-        "relative rounded-xl border bg-white/[0.03] p-4 backdrop-blur-sm transition-all h-full overflow-hidden",
-        editMode
-          ? "border-dashed border-white/20"
-          : "border-white/10 hover:border-white/15",
+        "card relative h-full overflow-hidden",
+        editMode && "!border-dashed !border-tint",
       )}
     >
       {editMode && (
-        <div className="absolute top-0 left-0 right-0 flex items-center justify-between rounded-t-xl bg-white/[0.06] px-3 py-1.5 border-b border-white/10 z-10">
-          <div className="dashboard-drag-handle cursor-grab active:cursor-grabbing rounded p-0.5 text-neutral-500 hover:text-white transition-colors">
+        <div className="absolute left-0 right-0 top-0 z-10 flex items-center justify-between bg-track px-3">
+          <div className="dashboard-drag-handle flex h-11 w-11 cursor-grab items-center justify-center text-ink-muted active:cursor-grabbing">
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="h-4 w-4">
               <circle cx="9" cy="5" r="1.5" />
               <circle cx="15" cy="5" r="1.5" />
@@ -187,49 +186,33 @@ function WidgetCard({
             </svg>
           </div>
           <div className="flex items-center gap-1">
-            <button
-              onClick={() => onEditWidget?.(widget.id)}
-              className="rounded p-1 text-neutral-500 hover:text-cyber-yellow transition-colors"
-              title="Edit widget"
-            >
-              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="h-3.5 w-3.5">
-                <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7" />
-                <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" />
-              </svg>
+            <button type="button" onClick={() => onEditWidget?.(widget.id)} className="btn-quiet !p-0" aria-label={`Edit ${widget.title}`} title="Edit widget">
+              <Icon name="edit" size={18} />
             </button>
             {confirmDelete ? (
               <div className="flex items-center gap-1">
                 <button
+                  type="button"
                   onClick={() => { onDelete?.(widget.id); setConfirmDelete(false); }}
-                  className="rounded px-1.5 py-0.5 text-[10px] font-medium bg-red-500/20 text-red-400 hover:bg-red-500/30 transition-colors"
+                  className="btn !bg-danger/10 !text-danger"
                 >
                   Delete
                 </button>
-                <button
-                  onClick={() => setConfirmDelete(false)}
-                  className="rounded px-1.5 py-0.5 text-[10px] text-neutral-400 hover:text-white transition-colors"
-                >
+                <button type="button" onClick={() => setConfirmDelete(false)} className="btn-quiet">
                   Cancel
                 </button>
               </div>
             ) : (
-              <button
-                onClick={() => setConfirmDelete(true)}
-                className="rounded p-1 text-neutral-500 hover:text-red-400 transition-colors"
-                title="Delete widget"
-              >
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="h-3.5 w-3.5">
-                  <polyline points="3 6 5 6 21 6" />
-                  <path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2" />
-                </svg>
+              <button type="button" onClick={() => setConfirmDelete(true)} className="btn-quiet !p-0" aria-label={`Delete ${widget.title}`} title="Delete widget">
+                <Icon name="trash" size={18} />
               </button>
             )}
           </div>
         </div>
       )}
 
-      <div className={cn("h-full overflow-hidden", editMode && "pt-6")}>
-        <h3 className="mb-3 text-sm font-medium text-neutral-300">
+      <div className={cn("h-full overflow-y-auto", editMode && "pt-10")}>
+        <h3 className="card-title mb-3">
           {widget.title}
         </h3>
         {children}
@@ -288,7 +271,7 @@ function renderWidget(
       return <GenerativeWidget config={cfg} entities={entities} onRefresh={onRefresh} />;
     default:
       return (
-        <p className="text-xs text-neutral-500">
+        <p className="text-[13px] text-ink-muted">
           Unknown widget type: {widget.type}
         </p>
       );
@@ -310,7 +293,7 @@ function GenerativeWidget({
   );
 
   if (!config.spec) {
-    return <p className="text-xs text-neutral-500">No spec configured.</p>;
+    return <p className="text-[13px] text-ink-muted">No spec configured.</p>;
   }
 
   return (
@@ -362,7 +345,7 @@ export default function DashboardRenderer({
 
   if (!config.widgets || config.widgets.length === 0) {
     return (
-      <div className="flex items-center justify-center py-20 text-neutral-500">
+      <div className="flex items-center justify-center py-20 text-ink-muted">
         No widgets configured. Use the AI assistant to set up your dashboard.
       </div>
     );

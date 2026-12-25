@@ -1,6 +1,7 @@
 import type {
   ChatRequest,
   ChatResponse,
+  CostReport,
   HealthResponse,
   ToolInfo,
   SkillDetail,
@@ -18,10 +19,6 @@ import type {
   EnergyResponse,
   NetworkResponse,
   AnalyticsResponse,
-  DeviceAliasesResponse,
-  DeviceAlias,
-  NotificationRulesResponse,
-  NotificationRule,
   HealthDataResponse,
   ScenesResponse,
   Scene,
@@ -39,6 +36,7 @@ import type {
 } from "./types";
 import { parseModes, parseRunResult } from "./modes";
 import { parseColours } from "./colours";
+import { parseCosts } from "./costs";
 import { parseHome, type HomeLayout } from "./home";
 import { parseRoutines, type RoutinesPage } from "./routines";
 import type { HomeCheckReport } from "./home-check";
@@ -186,6 +184,8 @@ export async function getHealth(): Promise<HealthResponse> {
   return fetchJSON<HealthResponse>("/api/health");
 }
 
+export const getCosts = async (): Promise<CostReport> => parseCosts(await fetchJSON<unknown>("/api/costs?range=month"));
+
 export async function getHomeCheck(): Promise<HomeCheckReport> {
   return fetchJSON<HomeCheckReport>("/api/home-check");
 }
@@ -274,6 +274,13 @@ export async function executeSkill(id: string): Promise<SkillExecuteResponse> {
 
 export async function getEntities(): Promise<EntitiesResponse> {
   return fetchJSON<EntitiesResponse>("/api/entities");
+}
+
+/** One entity as the core reports it now; undefined when the core does not answer or does not know it. */
+export async function getEntity(entityId: string): Promise<import("./types").EntityInfo | undefined> {
+  return getEntities()
+    .then((data) => Object.values(data.domains).flatMap((d) => d.entities).find((e) => e.entity_id === entityId))
+    .catch(() => undefined);
 }
 
 // --- Chat history (server-side, shared across devices) ---
@@ -440,62 +447,6 @@ export async function getNetwork(hours = 24): Promise<NetworkResponse> {
 
 export async function getAnalytics(metric: string, hours = 168): Promise<AnalyticsResponse> {
   return fetchJSON<AnalyticsResponse>(`/api/analytics?metric=${metric}&hours=${hours}`);
-}
-
-export async function getDeviceAliases(): Promise<DeviceAliasesResponse> {
-  return fetchJSON<DeviceAliasesResponse>("/api/devices/aliases");
-}
-
-export async function setDeviceAlias(
-  mac: string,
-  alias: string,
-  device_type = "",
-  icon = "",
-  is_presence = false,
-): Promise<DeviceAlias> {
-  return fetchJSON<DeviceAlias>(`/api/devices/aliases/${encodeURIComponent(mac)}`, {
-    method: "PUT",
-    body: JSON.stringify({ alias, device_type, icon, is_presence }),
-  });
-}
-
-export async function deleteDeviceAlias(mac: string): Promise<void> {
-  await fetchJSON(`/api/devices/aliases/${encodeURIComponent(mac)}`, { method: "DELETE" });
-}
-
-export async function getNotificationRules(): Promise<NotificationRulesResponse> {
-  return fetchJSON<NotificationRulesResponse>("/api/notifications/rules");
-}
-
-export async function updateNotificationRule(
-  ruleId: string,
-  updates: { enabled?: boolean; config?: Record<string, unknown>; cooldown_seconds?: number },
-): Promise<NotificationRule> {
-  return fetchJSON<NotificationRule>(`/api/notifications/rules/${encodeURIComponent(ruleId)}`, {
-    method: "PUT",
-    body: JSON.stringify(updates),
-  });
-}
-
-export async function createNotificationRule(
-  rule: {
-    name: string;
-    rule_type: string;
-    enabled?: boolean;
-    config?: Record<string, unknown>;
-    cooldown_seconds?: number;
-  },
-): Promise<NotificationRule> {
-  return fetchJSON<NotificationRule>("/api/notifications/rules", {
-    method: "POST",
-    body: JSON.stringify(rule),
-  });
-}
-
-export async function deleteNotificationRule(ruleId: string): Promise<void> {
-  await fetchJSON(`/api/notifications/rules/${encodeURIComponent(ruleId)}`, {
-    method: "DELETE",
-  });
 }
 
 export async function getHealthData(hours = 24): Promise<HealthDataResponse> {

@@ -1,5 +1,6 @@
 "use client";
 
+import { Switch } from "@/components/ui/Switch";
 import { numericState } from "@/lib/readings";
 import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
@@ -21,12 +22,12 @@ interface AirPurifierWidgetProps {
   onRefresh?: () => void;
 }
 
-function AqiLevel(pm25: number): { label: string; color: string; bg: string } {
-  if (pm25 <= 12) return { label: "Good", color: "text-green-400", bg: "bg-green-500" };
-  if (pm25 <= 35) return { label: "Fair", color: "text-yellow-400", bg: "bg-yellow-500" };
-  if (pm25 <= 55) return { label: "Moderate", color: "text-orange-400", bg: "bg-orange-500" };
-  if (pm25 <= 150) return { label: "Poor", color: "text-red-400", bg: "bg-red-500" };
-  return { label: "Hazardous", color: "text-red-600", bg: "bg-red-600" };
+function AqiLevel(pm25: number): { label: string; color: string } {
+  if (pm25 <= 12) return { label: "Good", color: "text-ok" };
+  if (pm25 <= 35) return { label: "Fair", color: "text-warn" };
+  if (pm25 <= 55) return { label: "Moderate", color: "text-warn" };
+  if (pm25 <= 150) return { label: "Poor", color: "text-danger" };
+  return { label: "Hazardous", color: "text-danger" };
 }
 
 function CircularGauge({
@@ -50,7 +51,7 @@ function CircularGauge({
     <div className="flex flex-col items-center">
       <div className="relative h-16 w-16">
         <svg viewBox="0 0 64 64" className="h-full w-full -rotate-90">
-          <circle cx="32" cy="32" r="28" fill="none" stroke="rgba(255,255,255,0.05)" strokeWidth="4" />
+          <circle cx="32" cy="32" r="28" fill="none" stroke="var(--hb-track)" strokeWidth="4" />
           <motion.circle
             cx="32" cy="32" r="28" fill="none"
             stroke={color}
@@ -63,11 +64,11 @@ function CircularGauge({
           />
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center">
-          <span className="text-sm font-bold font-mono text-white">{value ?? "—"}</span>
-          <span className="text-[8px] text-neutral-500">{unit}</span>
+          <span className="text-sm font-bold tabular-nums">{value ?? "—"}</span>
+          <span className="text-[13px] leading-none text-ink-muted">{unit}</span>
         </div>
       </div>
-      <span className="mt-1 text-[10px] text-neutral-500">{label}</span>
+      <span className="mt-1 text-[13px] text-ink-muted">{label}</span>
     </div>
   );
 }
@@ -92,7 +93,7 @@ export default function AirPurifierWidget({
   const hasPm25 = numericState(find(config.pm25_entity)) !== null;
   const filterLife = num(config.filter_life_entity);
   const motorSpeed = num(config.motor_speed_entity);
-  const aqi = hasPm25 ? AqiLevel(pm25) : { label: "No reading", color: "text-neutral-500", bg: "bg-neutral-500" };
+  const aqi = hasPm25 ? AqiLevel(pm25) : { label: "No reading", color: "text-ink-muted" };
 
   const presetModes = climateEntity?.preset_modes ?? [];
   const currentPreset = climateEntity?.preset_mode ?? null;
@@ -138,86 +139,50 @@ export default function AirPurifierWidget({
   return (
     <div className="space-y-3">
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <motion.div
-            className="h-2.5 w-2.5 rounded-full"
-            animate={{
-              backgroundColor: isOn ? "#4ade80" : "rgba(255,255,255,0.15)",
-              boxShadow: isOn ? "0 0 8px rgba(74,222,128,0.5)" : "none",
-            }}
-          />
-          <span className="text-sm text-neutral-200">
-            {fanEntity?.friendly_name ?? "Air Purifier"}
-          </span>
-        </div>
-        <button
-          onClick={handleToggle}
-          disabled={busy}
-          className={cn(
-            "relative h-5 w-9 shrink-0 rounded-full transition-colors",
-            busy && "opacity-50",
-            isOn ? "bg-green-500/30" : "bg-white/10",
-          )}
-        >
-          <span className={cn(
-            "absolute top-0.5 h-4 w-4 rounded-full transition-all",
-            isOn ? "left-[18px] bg-green-400" : "left-0.5 bg-neutral-500",
-          )} />
-        </button>
+      <div className="flex items-center justify-between gap-2">
+        <span className="min-w-0 truncate text-[15px] font-semibold">{fanEntity?.friendly_name ?? "Air purifier"}</span>
+        <Switch checked={isOn} onChange={handleToggle} label={fanEntity?.friendly_name ?? "Air purifier"} disabled={busy} />
       </div>
 
       {/* Main readings */}
       <div className="flex items-center justify-around">
         <div className="text-center">
-          <p className={cn("text-3xl font-bold font-mono", aqi.color)}>{hasPm25 ? pm25 : "—"}</p>
-          <p className="text-[10px] text-neutral-500">PM2.5 ug/m3</p>
-          <p className={cn("text-[10px] font-medium mt-0.5", aqi.color)}>{aqi.label}</p>
+          <p className={cn("text-3xl font-bold tabular-nums", aqi.color)}>{hasPm25 ? pm25 : "—"}</p>
+          <p className="text-[13px] text-ink-muted">PM2.5 µg/m³</p>
+          <p className={cn("text-[13px] font-medium", aqi.color)}>{aqi.label}</p>
         </div>
-        <CircularGauge value={temp === null ? null : Math.round(temp)} max={50} unit="C" label="Temp" color="#f59e0b" />
-        <CircularGauge value={humidity === null ? null : Math.round(humidity)} max={100} unit="%" label="Humidity" color="#3b82f6" />
+        <CircularGauge value={temp === null ? null : Math.round(temp)} max={50} unit="°C" label="Temperature" color="var(--hb-now-bottom)" />
+        <CircularGauge value={humidity === null ? null : Math.round(humidity)} max={100} unit="%" label="Humidity" color="var(--hb-accent)" />
       </div>
 
       {/* Filter + Motor */}
       <div className="grid grid-cols-2 gap-2">
-        <div className="rounded-lg bg-white/[0.03] p-2">
-          <div className="flex items-center justify-between">
-            <span className="text-[10px] text-neutral-500">Filter Life</span>
-            <span className={cn(
-              "text-xs font-mono",
-              filterLife > 20 ? "text-green-400" : "text-amber-400",
-            )}>
-              {filterLife}%
-            </span>
+        <div className="tile">
+          <div className="flex items-center justify-between gap-1">
+            <span className="text-[13px] text-ink-muted">Filter</span>
+            <span className={cn("text-[13px] font-semibold tabular-nums", filterLife > 20 ? "text-ink" : "text-warn")}>{filterLife}%</span>
           </div>
-          <div className="mt-1 h-1 rounded-full bg-elevated border border-border/50 overflow-hidden">
-            <div
-              className={cn("h-full rounded-full transition-all", filterLife > 20 ? "bg-emerald-500" : "bg-amber-500")}
-              style={{ width: `${filterLife}%` }}
-            />
+          <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-track">
+            <div className={cn("h-full rounded-full", filterLife > 20 ? "bg-grad-bars" : "bg-grad-now")} style={{ width: `${filterLife}%` }} />
           </div>
         </div>
-        <div className="rounded-xl bg-elevated border border-border/50 p-2">
-          <span className="text-[10px] text-subtle-taupe font-medium">Motor</span>
-          <p className="text-xs font-mono font-semibold text-foreground mt-0.5">{motorSpeed} rpm</p>
+        <div className="tile">
+          <span className="text-[13px] text-ink-muted">Motor</span>
+          <p className="text-[13px] font-semibold tabular-nums">{motorSpeed} rpm</p>
         </div>
       </div>
 
       {/* Preset modes */}
       {presetModes.length > 0 && (
-        <div className="flex flex-wrap gap-1.5">
+        <div className="flex flex-wrap gap-2">
           {presetModes.map((mode) => (
             <button
               key={mode}
+              type="button"
+              aria-pressed={activePreset === mode}
               onClick={() => handlePreset(mode)}
               disabled={busy}
-              className={cn(
-                "rounded-xl px-2.5 py-1.5 text-xs font-medium transition-all",
-                activePreset === mode
-                  ? "bg-[#F27A24] text-white shadow-xs font-semibold"
-                  : "bg-card text-subtle-taupe border border-border hover:bg-hover hover:text-foreground",
-                busy && "opacity-50",
-              )}
+              className={activePreset === mode ? "btn-main" : "btn"}
             >
               {mode.charAt(0).toUpperCase() + mode.slice(1)}
             </button>

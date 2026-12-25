@@ -37,7 +37,11 @@ export function useVoiceInput(onTranscript: (text: string) => void) {
     streamRef.current = null;
   }, []);
 
-  const supported = typeof window !== "undefined" && typeof MediaRecorder !== "undefined" && !!navigator.mediaDevices?.getUserMedia;
+  // null until mounted: the server can't know, and the first browser render has to match it.
+  const [supported, setSupported] = useState<boolean | null>(null);
+  useEffect(() => {
+    setSupported(typeof MediaRecorder !== "undefined" && !!navigator.mediaDevices?.getUserMedia);
+  }, []);
 
   const start = useCallback(async () => {
     if (state !== "idle") return;

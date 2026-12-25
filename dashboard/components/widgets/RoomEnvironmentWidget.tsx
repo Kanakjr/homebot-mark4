@@ -39,8 +39,7 @@ function MiniArc({
       <path
         d={`M 4 ${cy} A ${r} ${r} 0 0 1 ${size - 4} ${cy}`}
         fill="none"
-        stroke="currentColor"
-        className="text-border/60"
+        stroke="var(--hb-track)"
         strokeWidth="5"
         strokeLinecap="round"
       />
@@ -63,9 +62,9 @@ function getColor(
   value: number,
   thresholds: { warn: number; critical: number },
 ): string {
-  if (value >= thresholds.critical) return "#f87171";
-  if (value >= thresholds.warn) return "#fbbf24";
-  return "#4ade80";
+  if (value >= thresholds.critical) return "rgb(var(--hb-danger-rgb))";
+  if (value >= thresholds.warn) return "var(--hb-warn)";
+  return "var(--hb-ok)";
 }
 
 export default function RoomEnvironmentWidget({
@@ -87,12 +86,12 @@ export default function RoomEnvironmentWidget({
       <div className="flex flex-col items-center">
         <MiniArc value={isNaN(temp) ? 15 : temp} min={15} max={45} color={tempColor} />
         <span
-          className="text-2xl font-bold font-mono -mt-1"
+          className="text-2xl font-bold tabular-nums -mt-1"
           style={{ color: tempColor }}
         >
           {isNaN(temp) ? "--" : temp.toFixed(1)}
         </span>
-        <span className="text-xs text-subtle-taupe font-medium mt-0.5">°C</span>
+        <span className="text-[13px] text-ink-muted font-medium mt-0.5">°C</span>
       </div>
 
       <div className="h-12 w-px bg-border" />
@@ -100,12 +99,12 @@ export default function RoomEnvironmentWidget({
       <div className="flex flex-col items-center">
         <MiniArc value={isNaN(hum) ? 0 : hum} min={0} max={100} color={humColor} />
         <span
-          className="text-2xl font-bold font-mono -mt-1"
+          className="text-2xl font-bold tabular-nums -mt-1"
           style={{ color: humColor }}
         >
           {isNaN(hum) ? "--" : Math.round(hum)}
         </span>
-        <span className="text-xs text-subtle-taupe font-medium mt-0.5">% RH</span>
+        <span className="text-[13px] text-ink-muted font-medium mt-0.5">% RH</span>
       </div>
     </div>
   );

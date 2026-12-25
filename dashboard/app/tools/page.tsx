@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { BlurFade } from "@/components/magicui/blur-fade";
 import { getTools } from "@/lib/api";
+import { Card, CardTitle, Empty, PageHeader } from "@/components/ui";
 import type { ToolInfo } from "@/lib/types";
 
 const TOOL_CATEGORIES: Record<string, string[]> = {
@@ -42,54 +42,33 @@ export default function ToolsPage() {
   const categoryOrder = ["Home", "Media", "Memory", "Other"];
 
   return (
-    <div className="p-4 sm:p-6 lg:p-8 space-y-6 max-w-5xl mx-auto pb-28">
-      <BlurFade delay={0}>
-        <div className="pb-3 border-b border-border">
-          <h1 className="text-xl sm:text-2xl font-bold text-foreground">Tools</h1>
-          <p className="text-xs sm:text-sm text-subtle-taupe">
-            {tools.length > 0
-              ? `${tools.length} agent tools registered in DeepAgent`
-              : "Loading tools..."}
-          </p>
-        </div>
-      </BlurFade>
+    <div className="mx-auto max-w-4xl space-y-4">
+      <PageHeader title="Tools" sub={tools.length > 0 ? `${tools.length} thing${tools.length === 1 ? "" : "s"} HomeBot can use` : undefined} />
 
-      {loading && (
-        <div className="flex items-center justify-center py-20 text-muted-taupe font-mono text-sm animate-pulse">
-          Loading tools...
-        </div>
-      )}
+      {loading && <Empty message="Loading tools…" />}
       {error && (
-        <p className="text-sm text-red-500 bg-red-500/10 border border-red-500/20 px-4 py-2 rounded-xl">
-          Error: {error}
+        <p role="alert" className="rounded-tile bg-danger/10 px-4 py-3 text-[15px] text-danger [overflow-wrap:anywhere]">
+          Couldn&apos;t load the tools: {error}
         </p>
       )}
+      {!loading && !error && tools.length === 0 && <Empty message="No tools found." />}
 
       {categoryOrder
         .filter((cat) => grouped[cat]?.length)
-        .map((cat, i) => (
-          <BlurFade key={cat} delay={0.1 + i * 0.05}>
-            <div className="space-y-3">
-              <h2 className="text-xs font-semibold uppercase tracking-wider font-mono text-subtle-taupe">
-                {cat} ({grouped[cat].length})
-              </h2>
-              <div className="space-y-2">
-                {grouped[cat].map((tool) => (
-                  <div
-                    key={tool.name}
-                    className="flex flex-col sm:flex-row sm:items-start gap-2 sm:gap-3.5 rounded-2xl border border-border bg-card p-4 hover:border-border/80 transition-colors shadow-xs"
-                  >
-                    <code className="self-start shrink-0 rounded-lg bg-elevated border border-border px-2.5 py-1 text-xs text-[#F27A24] font-mono font-medium shadow-2xs">
-                      {tool.name}
-                    </code>
-                    <p className="text-sm text-foreground leading-relaxed">
-                      {tool.description}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </BlurFade>
+        .map((cat) => (
+          <Card key={cat}>
+            <CardTitle right={grouped[cat].length} className="!mb-0">
+              {cat}
+            </CardTitle>
+            <ul className="divide-y divide-border">
+              {grouped[cat].map((tool) => (
+                <li key={tool.name} className="py-3">
+                  <p className="text-[15px] font-semibold [overflow-wrap:anywhere]">{tool.name}</p>
+                  <p className="whitespace-pre-line text-[13px] text-ink-muted [overflow-wrap:anywhere]">{tool.description}</p>
+                </li>
+              ))}
+            </ul>
+          </Card>
         ))}
     </div>
   );

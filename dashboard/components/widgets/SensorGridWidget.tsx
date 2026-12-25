@@ -13,7 +13,7 @@ export default function SensorGridWidget({ config, entities }: SensorGridWidgetP
     .filter(Boolean) as EntityInfo[];
 
   if (items.length === 0) {
-    return <p className="text-xs text-subtle-taupe">No sensors found.</p>;
+    return <p className="text-[13px] text-ink-muted">No sensors found.</p>;
   }
 
   return (
@@ -21,12 +21,12 @@ export default function SensorGridWidget({ config, entities }: SensorGridWidgetP
       {items.map((s) => (
         <div
           key={s.entity_id}
-          className="rounded-xl border border-border bg-elevated/50 p-3"
+          className="tile min-w-0"
         >
-          <p className="text-xs text-subtle-taupe font-medium truncate">
+          <p className="text-[13px] text-ink-muted font-medium truncate">
             {s.friendly_name}
           </p>
-          <p className="mt-1 text-base font-bold font-mono text-foreground">{s.state}</p>
+          <p className="mt-1 text-base font-bold tabular-nums text-foreground">{s.state}</p>
         </div>
       ))}
     </div>

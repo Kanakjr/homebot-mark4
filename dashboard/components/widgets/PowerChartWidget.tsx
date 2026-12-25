@@ -19,11 +19,11 @@ interface PowerChartWidgetProps {
 function MiniTooltip({ active, payload, label }: any) {
   if (!active || !payload?.length) return null;
   return (
-    <div className="rounded-xl border border-border bg-card px-2.5 py-1.5 text-xs shadow-md">
-      <p className="text-subtle-taupe font-medium">{label}</p>
+    <div className="tile px-2.5 py-1.5 text-[13px] shadow-md">
+      <p className="text-ink-muted font-medium">{label}</p>
       {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
       {payload.map((p: any) => (
-        <p key={p.dataKey} className="font-bold text-[#F27A24]">
+        <p key={p.dataKey} className="font-bold tabular-nums">
           {p.value.toFixed(1)} {p.name}
         </p>
       ))}
@@ -70,10 +70,10 @@ export default function PowerChartWidget({ config }: PowerChartWidgetProps) {
     <div>
       {currentPower !== null && (
         <div className="mb-2 flex items-baseline gap-1.5">
-          <span className="text-2xl font-bold font-mono text-[#F27A24]">
+          <span className="text-2xl font-bold tabular-nums ">
             {currentPower.toFixed(0)}
           </span>
-          <span className="text-xs text-subtle-taupe font-medium">W now</span>
+          <span className="text-[13px] text-ink-muted font-medium">W now</span>
         </div>
       )}
       {chartData.length > 1 ? (
@@ -82,13 +82,13 @@ export default function PowerChartWidget({ config }: PowerChartWidgetProps) {
             <AreaChart data={chartData}>
               <defs>
                 <linearGradient id="powerGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#F27A24" stopOpacity={0.35} />
-                  <stop offset="95%" stopColor="#F27A24" stopOpacity={0} />
+                  <stop offset="5%" stopColor="var(--hb-bars-top)" stopOpacity={0.35} />
+                  <stop offset="95%" stopColor="var(--hb-bars-top)" stopOpacity={0} />
                 </linearGradient>
               </defs>
               <XAxis
                 dataKey="time"
-                tick={{ fontSize: 9, fill: "#888" }}
+                tick={{ fontSize: 13, fill: "var(--hb-muted)" }}
                 axisLine={false}
                 tickLine={false}
                 interval="preserveStartEnd"
@@ -99,7 +99,7 @@ export default function PowerChartWidget({ config }: PowerChartWidgetProps) {
                 type="monotone"
                 dataKey="W"
                 name="W"
-                stroke="#F27A24"
+                stroke="var(--hb-bars-bottom)"
                 strokeWidth={2}
                 fill="url(#powerGrad)"
               />
@@ -107,7 +107,7 @@ export default function PowerChartWidget({ config }: PowerChartWidgetProps) {
           </ResponsiveContainer>
         </div>
       ) : (
-        <p className="text-xs text-subtle-taupe py-4">Collecting power data...</p>
+        <p className="text-[13px] text-ink-muted py-4">Collecting power data...</p>
       )}
     </div>
   );

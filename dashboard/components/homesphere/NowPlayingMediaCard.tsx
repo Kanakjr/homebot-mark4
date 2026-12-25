@@ -5,6 +5,7 @@ import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { executeEntityAction, getSpotifyDevices, transferSpotifyPlayback } from "@/lib/api";
 import type { SpotifyDevice } from "@/lib/types";
+import { Card, Icon, type IconName } from "@/components/ui";
 
 interface NowPlayingMediaCardProps {
   entities?: any[];
@@ -36,48 +37,11 @@ function getMediaState(entity?: any): string {
   return attrState || rawState || "idle";
 }
 
-function getDeviceIcon(type?: string) {
+function getDeviceIcon(type?: string): IconName {
   const t = (type || "").toLowerCase();
-  if (t.includes("smartphone") || t.includes("phone")) {
-    return (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="w-3.5 h-3.5 shrink-0">
-        <rect x="5" y="2" width="14" height="20" rx="2" />
-        <line x1="12" y1="18" x2="12.01" y2="18" strokeWidth={3} strokeLinecap="round" />
-      </svg>
-    );
-  }
-  if (t.includes("speaker") || t.includes("echo") || t.includes("audio")) {
-    return (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="w-3.5 h-3.5 shrink-0">
-        <rect x="4" y="2" width="16" height="20" rx="3" />
-        <circle cx="12" cy="14" r="4" />
-        <line x1="12" y1="6" x2="12.01" y2="6" strokeWidth={3} strokeLinecap="round" />
-      </svg>
-    );
-  }
-  if (t.includes("computer") || t.includes("laptop") || t.includes("desktop")) {
-    return (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="w-3.5 h-3.5 shrink-0">
-        <rect x="3" y="4" width="18" height="12" rx="2" />
-        <line x1="2" y1="20" x2="22" y2="20" />
-        <line x1="12" y1="16" x2="12" y2="20" />
-      </svg>
-    );
-  }
-  if (t.includes("watch")) {
-    return (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="w-3.5 h-3.5 shrink-0">
-        <rect x="6" y="7" width="12" height="10" rx="3" />
-        <path d="M9 7V3h6v4m-6 10v4h6v-4" />
-      </svg>
-    );
-  }
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="w-3.5 h-3.5 shrink-0">
-      <path d="M2 16.1A5 5 0 0 1 5.9 20M2 12.05A9 9 0 0 1 9.95 20M2 8V6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6" />
-      <line x1="2" y1="20" x2="2.01" y2="20" strokeWidth={3} strokeLinecap="round" />
-    </svg>
-  );
+  if (t.includes("phone")) return "phone";
+  if (t.includes("computer") || t.includes("laptop") || t.includes("desktop")) return "devices";
+  return "speaker";
 }
 
 export default function NowPlayingMediaCard({ entities }: NowPlayingMediaCardProps) {
@@ -105,7 +69,6 @@ export default function NowPlayingMediaCard({ entities }: NowPlayingMediaCardPro
 
   const [localPlaying, setLocalPlaying] = useState(true);
   const [optimisticPlaying, setOptimisticPlaying] = useState<boolean | null>(null);
-  const [isFavorite, setIsFavorite] = useState(false);
   const [progressPct, setProgressPct] = useState(0);
 
   const prevEntityPlayingRef = useRef(isEntityPlaying);
@@ -125,15 +88,15 @@ export default function NowPlayingMediaCard({ entities }: NowPlayingMediaCardPro
     ? entityAttrs.media_title
     : isSpotify
     ? "Spotify"
-    : "Media Player";
+    : "Music";
 
   const subtitle = entityAttrs.media_artist
     ? `${entityAttrs.media_artist}${entityAttrs.media_album_name ? ` · ${entityAttrs.media_album_name}` : ""}`
     : isSpotify
     ? entityAttrs.device_name
       ? `Connected · ${entityAttrs.device_name}`
-      : "Ready to stream · Tap play"
-    : "No media currently playing";
+      : "Ready to play"
+    : "Nothing playing";
 
   const albumArt = entityAttrs.entity_picture;
   const durationSec = entityAttrs.media_duration;
@@ -332,271 +295,99 @@ export default function NowPlayingMediaCard({ entities }: NowPlayingMediaCardPro
     }
   };
 
-  const handleToggleFavorite = (e: React.MouseEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    setIsFavorite((v) => !v);
-  };
+  const round = "flex h-11 w-11 shrink-0 items-center justify-center rounded-full";
 
   return (
-    <Link
-      href="/media"
-      className="w-full h-[170px] rounded-[28px] bg-card border border-border p-3.5 flex items-center gap-4 shadow-lg group hover:border-[#1DB954]/40 transition-all relative overflow-hidden"
-    >
-      {/* Background Subtle Accent Glow */}
-      {isSpotify && (
-        <div className="absolute top-0 right-0 w-32 h-32 bg-[#1DB954]/5 rounded-full blur-2xl pointer-events-none" />
+    <Card className="relative flex w-full flex-1 flex-col justify-center gap-3">
+      <div className="flex min-w-0 items-center gap-3">
+        <Link href="/media" aria-label="Open music" className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-tile bg-track text-ink-muted">
+          {albumArt ? (
+            /* eslint-disable-next-line @next/next/no-img-element */
+            <img src={albumArt} alt="" className="h-full w-full object-cover" />
+          ) : (
+            <Icon name="music" size={28} />
+          )}
+        </Link>
+
+        <div className="min-w-0 flex-1">
+          <h2 className="card-title truncate">
+            <Link href="/media">{title}</Link>
+          </h2>
+          <p className="truncate text-[13px] text-ink-muted">{subtitle}</p>
+          {isSpotify && (
+            <p className="mt-1 flex items-center gap-1.5 text-[13px] text-ink-muted">
+              <svg viewBox="0 0 24 24" fill="currentColor" className="h-3.5 w-3.5 text-[#1DB954]" aria-hidden="true">
+                <path d="M12 2C6.477 2 2 6.477 2 12c0 5.524 4.477 10 10 10s10-4.476 10-10c0-5.523-4.477-10-10-10zm4.586 14.424c-.18.295-.563.387-.857.207-2.35-1.434-5.308-1.758-8.793-.963-.335.077-.67-.133-.746-.469-.077-.334.132-.67.467-.747 3.808-.87 7.076-.506 9.722 1.116.294.18.386.564.207.856zm1.224-2.724c-.226.367-.706.482-1.072.257-2.69-1.653-6.79-2.133-9.97-1.168-.413.125-.85-.107-.975-.52-.125-.413.107-.85.52-.975 3.633-1.102 8.147-.568 11.24 1.334.366.226.481.706.257 1.072zm.105-2.835C14.692 8.95 9.375 8.775 6.297 9.71c-.494.15-1.018-.128-1.168-.622-.15-.494.128-1.018.622-1.168 3.532-1.073 9.404-.866 13.115 1.337.445.264.59.838.327 1.282-.264.444-.838.59-1.281.327z" />
+              </svg>
+              Spotify
+            </p>
+          )}
+        </div>
+      </div>
+
+      {Boolean(durationSec) && (
+        <div className="flex items-center gap-2 text-[13px] tabular-nums text-ink-muted">
+          <span>{curPosFormatted}</span>
+          <div className="group flex h-6 flex-1 cursor-pointer items-center" onClick={handleSeek} title="Click to seek">
+            <div className="h-2 w-full overflow-hidden rounded-full bg-track">
+              <div className="h-full rounded-full bg-grad-selection" style={{ width: `${computedPct}%` }} />
+            </div>
+          </div>
+          <span>{curDurFormatted}</span>
+        </div>
       )}
 
-      {/* Left: Cover Art (136x136, rounded-[20px]) */}
-      <div className="w-[136px] h-[136px] rounded-[20px] overflow-hidden shrink-0 relative bg-gradient-to-tr from-[#121212] via-[#181818] to-[#282828] shadow-inner flex items-center justify-center border border-white/5">
-        {albumArt ? (
-          /* eslint-disable-next-line @next/next/no-img-element */
-          <img
-            src={albumArt}
-            alt={title}
-            className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-          />
-        ) : (
-          /* Stylized Spotify Vinyl Illustration */
-          <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-[#121212] via-[#191414] to-[#0A0A0A]">
-            {/* Vinyl Record Outer Rim */}
-            <div className="w-26 h-26 rounded-full border border-white/10 flex items-center justify-center bg-[#111111] shadow-2xl relative">
-              {/* Subtle Vinyl Grooves */}
-              <div className="w-20 h-20 rounded-full border border-white/5 flex items-center justify-center">
-                <div className="w-14 h-14 rounded-full border border-white/5 flex items-center justify-center bg-gradient-to-br from-[#1DB954]/30 to-[#191414]">
-                  {/* Center Spotify Logo / Hub */}
-                  <div className="w-7 h-7 rounded-full bg-[#1DB954] flex items-center justify-center shadow-md">
-                    <svg viewBox="0 0 24 24" fill="black" className="w-4 h-4">
-                      <path d="M12 2C6.477 2 2 6.477 2 12c0 5.524 4.477 10 10 10s10-4.476 10-10c0-5.523-4.477-10-10-10zm4.586 14.424c-.18.295-.563.387-.857.207-2.35-1.434-5.308-1.758-8.793-.963-.335.077-.67-.133-.746-.469-.077-.334.132-.67.467-.747 3.808-.87 7.076-.506 9.722 1.116.294.18.386.564.207.856zm1.224-2.724c-.226.367-.706.482-1.072.257-2.69-1.653-6.79-2.133-9.97-1.168-.413.125-.85-.107-.975-.52-.125-.413.107-.85.52-.975 3.633-1.102 8.147-.568 11.24 1.334.366.226.481.706.257 1.072zm.105-2.835C14.692 8.95 9.375 8.775 6.297 9.71c-.494.15-1.018-.128-1.168-.622-.15-.494.128-1.018.622-1.168 3.532-1.073 9.404-.866 13.115 1.337.445.264.59.838.327 1.282-.264.444-.838.59-1.281.327z" />
-                    </svg>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* Live Audio Waves Badge */}
-        {isPlaying && (
-          <div className="absolute bottom-2.5 left-2.5 px-2 py-0.5 rounded-full bg-black/75 backdrop-blur-md flex items-center gap-1 border border-[#1DB954]/40 shadow-sm">
-            <span className="w-1 h-3 bg-[#1DB954] rounded-full animate-pulse" />
-            <span className="w-1 h-2 bg-[#1ed760] rounded-full animate-pulse delay-75" />
-            <span className="w-1 h-3.5 bg-[#1DB954] rounded-full animate-pulse delay-150" />
-          </div>
-        )}
-      </div>
-
-      {/* Right: Controls Column */}
-      <div className="flex-1 flex flex-col justify-between h-full py-1 pr-1 overflow-hidden">
-        {/* Top Row: Service Badge & Device Status */}
-        <div className="flex items-start justify-between gap-2">
-          <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-2 mb-1">
-              {isSpotify ? (
-                <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-[#1DB954]/15 border border-[#1DB954]/30 text-[#1DB954] text-[10px] font-semibold tracking-wide">
-                  <svg viewBox="0 0 24 24" fill="currentColor" className="w-3 h-3">
-                    <path d="M12 2C6.477 2 2 6.477 2 12c0 5.524 4.477 10 10 10s10-4.476 10-10c0-5.523-4.477-10-10-10zm4.586 14.424c-.18.295-.563.387-.857.207-2.35-1.434-5.308-1.758-8.793-.963-.335.077-.67-.133-.746-.469-.077-.334.132-.67.467-.747 3.808-.87 7.076-.506 9.722 1.116.294.18.386.564.207.856zm1.224-2.724c-.226.367-.706.482-1.072.257-2.69-1.653-6.79-2.133-9.97-1.168-.413.125-.85-.107-.975-.52-.125-.413.107-.85.52-.975 3.633-1.102 8.147-.568 11.24 1.334.366.226.481.706.257 1.072zm.105-2.835C14.692 8.95 9.375 8.775 6.297 9.71c-.494.15-1.018-.128-1.168-.622-.15-.494.128-1.018.622-1.168 3.532-1.073 9.404-.866 13.115 1.337.445.264.59.838.327 1.282-.264.444-.838.59-1.281.327z" />
-                  </svg>
-                  <span>Spotify</span>
-                </div>
-              ) : (
-                <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-elevated border border-border text-muted-taupe text-[10px] font-semibold tracking-wide">
-                  <span>Now Playing</span>
-                </div>
-              )}
-
-              {/* Interactive Device Selector Pill */}
-              <button
-                type="button"
-                onClick={handleOpenDevicePicker}
-                className={cn(
-                  "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono transition-all cursor-pointer border max-w-[140px]",
-                  showDevicePicker
-                    ? "bg-[#1DB954]/25 border-[#1DB954] text-[#1DB954] font-semibold"
-                    : isSpotify
-                    ? "bg-elevated hover:bg-[#1DB954]/15 border-border hover:border-[#1DB954]/40 text-muted-taupe hover:text-[#1DB954]"
-                    : "bg-elevated hover:bg-hover border-border text-muted-taupe hover:text-foreground"
-                )}
-                title="Select playback device"
-                aria-label="Select playback device"
-              >
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="w-2.5 h-2.5 shrink-0">
-                  <path d="M2 16.1A5 5 0 0 1 5.9 20M2 12.05A9 9 0 0 1 9.95 20M2 8V6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6" />
-                  <line x1="2" y1="20" x2="2.01" y2="20" strokeWidth={3} strokeLinecap="round" />
-                </svg>
-                <span className="truncate">{displayDeviceName}</span>
-                <svg viewBox="0 0 20 20" fill="currentColor" className={cn("w-2.5 h-2.5 shrink-0 transition-transform", showDevicePicker && "rotate-180")}>
-                  <path fillRule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clipRule="evenodd" />
-                </svg>
-              </button>
-            </div>
-
-            <h4 className="text-[14px] font-medium text-foreground truncate leading-tight group-hover:text-[#1DB954] transition-colors">
-              {title}
-            </h4>
-            <p className="text-xs text-muted-taupe truncate mt-0.5 leading-tight">
-              {subtitle}
-            </p>
-          </div>
-
-          {/* Favorite Heart Button */}
-          <button
-            onClick={handleToggleFavorite}
-            className={cn(
-              "w-8 h-8 rounded-full flex items-center justify-center shrink-0 transition-transform active:scale-90",
-              isFavorite
-                ? "bg-[var(--status-heart-bg)] text-[#E04F5F]"
-                : "bg-elevated text-muted-taupe hover:text-[#E04F5F]",
-            )}
-            title="Favorite"
-            aria-label="Favorite"
-          >
-            <svg viewBox="0 0 24 24" fill={isFavorite ? "currentColor" : "none"} stroke="currentColor" strokeWidth={2} className="w-3.5 h-3.5">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12Z" />
-            </svg>
-          </button>
-        </div>
-
-        {/* Middle Scrubber Row */}
-        <div className="flex items-center gap-2 my-auto">
-          <span className="text-[10px] text-muted-taupe font-mono shrink-0">{curPosFormatted}</span>
-          <div
-            className="flex-1 h-1.5 bg-elevated rounded-full overflow-hidden relative cursor-pointer group/scrub"
-            onClick={handleSeek}
-            title={durationSec ? "Click to seek" : undefined}
-          >
-            <div
-              className={cn(
-                "h-full rounded-full transition-all",
-                isSpotify ? "bg-[#1DB954] group-hover/scrub:bg-[#1ed760]" : "bg-foreground group-hover/scrub:bg-[#F27A24]"
-              )}
-              style={{ width: `${computedPct}%` }}
-            />
-          </div>
-          <span className="text-[10px] text-muted-taupe font-mono shrink-0">{curDurFormatted}</span>
-        </div>
-
-        {/* Bottom Transport Row */}
-        <div className="flex items-center justify-center gap-6">
-          {/* Previous Track */}
-          <button
-            onClick={handlePrevious}
-            className="text-subtle-taupe hover:text-foreground transition-colors active:scale-90"
-            title="Previous track"
-            aria-label="Previous track"
-          >
-            <svg viewBox="0 0 24 24" fill="currentColor" className="w-4 h-4">
-              <path d="M9.53 11.47a.75.75 0 0 0 0 1.06l7.5 7.5a.75.75 0 0 0 1.22-.53V4.5a.75.75 0 0 0-1.22-.53l-7.5 7.5ZM5.25 4.5a.75.75 0 0 0-.75.75v13.5a.75.75 0 0 0 1.5 0V5.25a.75.75 0 0 0-.75-.75Z" />
-            </svg>
-          </button>
-
-          {/* Play / Pause Button */}
-          <button
-            onClick={handlePlayPause}
-            className={cn(
-              "w-9 h-9 rounded-full flex items-center justify-center shadow-md hover:scale-105 active:scale-95 transition-all text-black",
-              isSpotify ? "bg-[#1DB954] hover:bg-[#1ed760]" : "bg-foreground text-canvas"
-            )}
-            title={isPlaying ? "Pause" : "Play"}
-            aria-label={isPlaying ? "Pause" : "Play"}
-          >
-            {isPlaying ? (
-              <svg viewBox="0 0 24 24" fill="currentColor" className="w-4 h-4">
-                <path fillRule="evenodd" d="M6.75 5.25a.75.75 0 0 1 .75.75v12a.75.75 0 0 1-1.5 0V6a.75.75 0 0 1 .75-.75Zm10.5 0a.75.75 0 0 1 .75.75v12a.75.75 0 0 1-1.5 0V6a.75.75 0 0 1 .75-.75Z" clipRule="evenodd" />
-              </svg>
-            ) : (
-              <svg viewBox="0 0 24 24" fill="currentColor" className="w-4 h-4 ml-0.5">
-                <path fillRule="evenodd" d="M4.5 5.653c0-1.427 1.529-2.33 2.779-1.643l11.54 6.347c1.295.712 1.295 2.573 0 3.286L7.28 19.99c-1.25.687-2.779-.217-2.779-1.643V5.653Z" clipRule="evenodd" />
-              </svg>
-            )}
-          </button>
-
-          {/* Next Track */}
-          <button
-            onClick={handleNext}
-            className="text-subtle-taupe hover:text-foreground transition-colors active:scale-90"
-            title="Next track"
-            aria-label="Next track"
-          >
-            <svg viewBox="0 0 24 24" fill="currentColor" className="w-4 h-4">
-              <path d="M14.47 11.47a.75.75 0 0 1 0 1.06l-7.5 7.5a.75.75 0 0 1-1.22-.53V4.5a.75.75 0 0 1 1.22-.53l7.5 7.5ZM18.75 4.5a.75.75 0 0 1 .75.75v13.5a.75.75 0 0 1-1.5 0V5.25a.75.75 0 0 1 .75-.75Z" />
-            </svg>
-          </button>
-        </div>
-      </div>
-
-      {/* Device Picker Overlay */}
-      {showDevicePicker && (
-        <div
-          onClick={(e) => {
-            e.preventDefault();
-            e.stopPropagation();
-          }}
-          className="absolute inset-0 z-30 bg-[#0F0F0F]/95 backdrop-blur-md p-3.5 flex flex-col justify-between animate-in fade-in zoom-in-95 duration-150 rounded-[28px]"
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <button
+          type="button"
+          onClick={handleOpenDevicePicker}
+          aria-label={`Playback device: ${displayDeviceName}`}
+          aria-expanded={showDevicePicker}
+          title="Select playback device"
+          className="btn min-w-0 max-w-[10rem] !px-3 !text-[13px]"
         >
-          {/* Top Bar */}
-          <div className="flex items-center justify-between pb-2 border-b border-white/10 shrink-0">
-            <div className="flex items-center gap-2 min-w-0">
-              <div className="w-6 h-6 rounded-full bg-[#1DB954]/20 flex items-center justify-center text-[#1DB954] shrink-0">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="w-3.5 h-3.5">
-                  <path d="M2 16.1A5 5 0 0 1 5.9 20M2 12.05A9 9 0 0 1 9.95 20M2 8V6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6" />
-                </svg>
-              </div>
-              <div className="min-w-0">
-                <h5 className="text-[12px] font-semibold text-foreground tracking-wide truncate leading-tight">
-                  Connect to a Device
-                </h5>
-                <p className="text-[10px] text-muted-taupe truncate leading-tight">
-                  Switch playback destination
-                </p>
-              </div>
-            </div>
+          <Icon name="speaker" size={16} />
+          <span className="truncate">{displayDeviceName}</span>
+        </button>
 
-            <div className="flex items-center gap-1.5 shrink-0">
-              <button
-                type="button"
-                onClick={handleRefreshDevices}
-                disabled={loadingDevices}
-                className="w-6 h-6 rounded-full flex items-center justify-center text-muted-taupe hover:text-foreground hover:bg-white/10 transition-colors cursor-pointer"
-                title="Refresh devices"
-              >
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className={cn("w-3 h-3", loadingDevices && "animate-spin text-[#1DB954]")}>
-                  <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
-                  <path d="M3 3v5h5" />
-                  <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
-                  <path d="M16 21h5v-5" />
-                </svg>
-              </button>
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.preventDefault();
-                  e.stopPropagation();
-                  setShowDevicePicker(false);
-                }}
-                className="w-6 h-6 rounded-full flex items-center justify-center text-muted-taupe hover:text-foreground hover:bg-white/10 transition-colors cursor-pointer"
-                title="Close"
-              >
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="w-3.5 h-3.5">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 18 18 6M6 6l12 12" />
-                </svg>
-              </button>
-            </div>
+        <div className="ml-auto flex items-center gap-1">
+          <button type="button" onClick={handlePrevious} aria-label="Previous track" title="Previous track" className={round}>
+            <Icon name="previous" />
+          </button>
+          <button
+            type="button"
+            onClick={handlePlayPause}
+            aria-label={isPlaying ? "Pause" : "Play"}
+            title={isPlaying ? "Pause" : "Play"}
+            className={cn(round, "!h-12 !w-12 bg-grad-selection text-white shadow-soft")}
+          >
+            <Icon name={isPlaying ? "pause" : "play"} />
+          </button>
+          <button type="button" onClick={handleNext} aria-label="Next track" title="Next track" className={round}>
+            <Icon name="next" />
+          </button>
+        </div>
+      </div>
+
+      {showDevicePicker && (
+        <div className="absolute inset-x-0 top-0 z-30 flex h-[320px] flex-col rounded-card border border-border bg-card p-3 shadow-pop">
+          <div className="flex shrink-0 items-center gap-1">
+            <p className="card-title min-w-0 flex-1 truncate pl-1">Play on</p>
+            <button type="button" onClick={handleRefreshDevices} disabled={loadingDevices} aria-label="Refresh devices" title="Refresh devices" className={cn(round, "text-ink-muted disabled:opacity-45")}>
+              <Icon name="refresh" className={loadingDevices ? "animate-spin" : undefined} />
+            </button>
+            <button type="button" onClick={() => setShowDevicePicker(false)} aria-label="Close" title="Close" className={cn(round, "text-ink-muted")}>
+              <Icon name="close" />
+            </button>
           </div>
 
-          {/* Device List (scrollable) */}
-          <div className="flex-1 overflow-y-auto my-1.5 space-y-1 pr-1 custom-scrollbar">
+          <div className="min-h-0 flex-1 space-y-1 overflow-y-auto">
             {loadingDevices && devices.length === 0 ? (
-              <div className="flex items-center justify-center h-full gap-2 text-xs text-muted-taupe">
-                <div className="w-3.5 h-3.5 border-2 border-[#1DB954]/30 border-t-[#1DB954] rounded-full animate-spin" />
-                <span>Scanning devices...</span>
-              </div>
+              <p className="py-8 text-center text-[15px] text-ink-muted" role="status">Looking for devices…</p>
             ) : availableDevices.length === 0 ? (
-              <div className="flex flex-col items-center justify-center h-full text-center px-4">
-                <p className="text-xs text-muted-taupe">No playback devices found.</p>
-                <p className="text-[10px] text-subtle-taupe mt-0.5">Open Spotify on phone/PC or power on an Echo.</p>
-              </div>
+              <p className="px-4 py-8 text-center text-[15px] text-ink-muted">
+                No playback devices found. Open Spotify on a phone or computer, or switch on a speaker.
+              </p>
             ) : (
               availableDevices.map((dev) => {
                 const isSelected = dev.isActive || dev.name.toLowerCase() === displayDeviceName.toLowerCase();
@@ -607,51 +398,26 @@ export default function NowPlayingMediaCard({ entities }: NowPlayingMediaCardPro
                     type="button"
                     disabled={isSwitching}
                     onClick={(e) => handleTransferDevice(e, dev)}
-                    className={cn(
-                      "w-full flex items-center justify-between px-3 py-1.5 rounded-xl text-left text-xs transition-all cursor-pointer group/item",
-                      isSelected
-                        ? "bg-[#1DB954]/15 border border-[#1DB954]/40 text-[#1DB954] font-medium"
-                        : "hover:bg-white/5 border border-transparent text-foreground"
-                    )}
+                    aria-pressed={isSelected}
+                    className={cn("flex min-h-12 w-full items-center gap-3 rounded-tile px-3 py-1.5 text-left", isSelected ? "bg-track" : "hover:bg-track")}
                   >
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <div className={cn(
-                        "w-6 h-6 rounded-lg flex items-center justify-center shrink-0 transition-colors",
-                        isSelected ? "bg-[#1DB954]/20 text-[#1DB954]" : "bg-elevated text-muted-taupe group-hover/item:text-foreground"
-                      )}>
-                        {getDeviceIcon(dev.type)}
-                      </div>
-                      <div className="min-w-0">
-                        <div className="truncate font-medium leading-tight">{dev.name}</div>
-                        <div className="text-[10px] text-muted-taupe capitalize leading-tight mt-0.5">
-                          {dev.type}
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="shrink-0 ml-2">
-                      {isSwitching ? (
-                        <div className="w-3.5 h-3.5 border-2 border-[#1DB954]/30 border-t-[#1DB954] rounded-full animate-spin" />
-                      ) : isSelected ? (
-                        <div className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-[#1DB954]/20 text-[10px] text-[#1DB954] font-semibold">
-                          <span className="w-1.5 h-1.5 rounded-full bg-[#1DB954] animate-pulse" />
-                          <span>Active</span>
-                        </div>
-                      ) : null}
-                    </div>
+                    <Icon name={getDeviceIcon(dev.type)} className="text-ink-muted" />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-[15px] font-semibold">{dev.name}</span>
+                      <span className="block truncate text-[13px] capitalize text-ink-muted">{dev.type}</span>
+                    </span>
+                    {isSwitching ? (
+                      <Icon name="refresh" size={18} className="animate-spin text-tint" />
+                    ) : isSelected ? (
+                      <Icon name="check" size={18} className="text-tint" />
+                    ) : null}
                   </button>
                 );
               })
             )}
           </div>
-
-          {/* Footer note */}
-          <div className="flex items-center justify-between pt-1 border-t border-white/5 text-[10px] text-muted-taupe font-mono shrink-0">
-            <span>Spotify Connect & Echo Speakers</span>
-            <span className="text-[9px] opacity-60">Tap to transfer</span>
-          </div>
         </div>
       )}
-    </Link>
+    </Card>
   );
 }

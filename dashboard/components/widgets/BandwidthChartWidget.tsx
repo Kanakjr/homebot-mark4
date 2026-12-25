@@ -19,11 +19,11 @@ interface BandwidthChartWidgetProps {
 function MiniTooltip({ active, payload, label }: any) {
   if (!active || !payload?.length) return null;
   return (
-    <div className="rounded-xl border border-border bg-card px-2.5 py-1.5 text-xs shadow-md">
-      <p className="text-subtle-taupe font-medium">{label}</p>
+    <div className="tile px-2.5 py-1.5 text-[13px] shadow-md">
+      <p className="text-ink-muted font-medium">{label}</p>
       {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
       {payload.map((p: any) => (
-        <p key={p.dataKey} style={{ color: p.color }} className="font-semibold font-mono">
+        <p key={p.dataKey} style={{ color: p.color }} className="font-semibold tabular-nums">
           {p.name}: {p.value >= 1024 ? `${(p.value / 1024).toFixed(1)} MB/s` : `${p.value.toFixed(0)} kB/s`}
         </p>
       ))}
@@ -88,18 +88,18 @@ export default function BandwidthChartWidget({ config }: BandwidthChartWidgetPro
     <div>
       <div className="mb-2 flex items-baseline gap-4">
         <div className="flex items-baseline gap-1">
-          <span className="text-lg font-bold font-mono text-emerald-600 dark:text-emerald-400">
+          <span className="text-lg font-bold tabular-nums text-ok">
             {totalDown >= 1024 ? `${(totalDown / 1024).toFixed(1)}` : totalDown.toFixed(0)}
           </span>
-          <span className="text-[11px] text-subtle-taupe font-medium">
+          <span className="text-[13px] text-ink-muted font-medium">
             {totalDown >= 1024 ? "MB/s" : "kB/s"} down
           </span>
         </div>
         <div className="flex items-baseline gap-1">
-          <span className="text-lg font-bold font-mono text-blue-600 dark:text-blue-400">
+          <span className="text-lg font-bold tabular-nums text-tint">
             {totalUp >= 1024 ? `${(totalUp / 1024).toFixed(1)}` : totalUp.toFixed(0)}
           </span>
-          <span className="text-[11px] text-subtle-taupe font-medium">
+          <span className="text-[13px] text-ink-muted font-medium">
             {totalUp >= 1024 ? "MB/s" : "kB/s"} up
           </span>
         </div>
@@ -110,17 +110,17 @@ export default function BandwidthChartWidget({ config }: BandwidthChartWidgetPro
             <AreaChart data={chartData}>
               <defs>
                 <linearGradient id="downGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#10b981" stopOpacity={0.3} />
-                  <stop offset="95%" stopColor="#10b981" stopOpacity={0} />
+                  <stop offset="5%" stopColor="var(--hb-bars-bottom)" stopOpacity={0.3} />
+                  <stop offset="95%" stopColor="var(--hb-bars-bottom)" stopOpacity={0} />
                 </linearGradient>
                 <linearGradient id="upGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.2} />
-                  <stop offset="95%" stopColor="#3b82f6" stopOpacity={0} />
+                  <stop offset="5%" stopColor="var(--hb-accent)" stopOpacity={0.2} />
+                  <stop offset="95%" stopColor="var(--hb-accent)" stopOpacity={0} />
                 </linearGradient>
               </defs>
               <XAxis
                 dataKey="time"
-                tick={{ fontSize: 9, fill: "#888" }}
+                tick={{ fontSize: 13, fill: "var(--hb-muted)" }}
                 axisLine={false}
                 tickLine={false}
                 interval="preserveStartEnd"
@@ -131,7 +131,7 @@ export default function BandwidthChartWidget({ config }: BandwidthChartWidgetPro
                 type="monotone"
                 dataKey="down"
                 name="Download"
-                stroke="#10b981"
+                stroke="var(--hb-bars-bottom)"
                 strokeWidth={1.5}
                 fill="url(#downGrad)"
               />
@@ -139,7 +139,7 @@ export default function BandwidthChartWidget({ config }: BandwidthChartWidgetPro
                 type="monotone"
                 dataKey="up"
                 name="Upload"
-                stroke="#3b82f6"
+                stroke="var(--hb-accent)"
                 strokeWidth={1.5}
                 fill="url(#upGrad)"
               />
@@ -147,7 +147,7 @@ export default function BandwidthChartWidget({ config }: BandwidthChartWidgetPro
           </ResponsiveContainer>
         </div>
       ) : (
-        <p className="text-xs text-subtle-taupe py-4">Collecting bandwidth data...</p>
+        <p className="text-[13px] text-ink-muted py-4">Collecting bandwidth data...</p>
       )}
     </div>
   );

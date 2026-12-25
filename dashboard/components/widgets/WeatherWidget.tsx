@@ -27,7 +27,7 @@ export default function WeatherWidget({ config, entities }: WeatherWidgetProps) 
   return (
     <div className="flex flex-col justify-between h-full">
       <div className="mt-1">
-        <p className="text-2xl font-bold text-foreground font-mono capitalize">
+        <p className="text-2xl font-bold text-foreground tabular-nums capitalize">
           {label.replace(/-/g, " ")}
         </p>
       </div>

@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useState, useMemo, useCallback } from "react";
-import { BlurFade } from "@/components/magicui/blur-fade";
-import { getNetwork, setDeviceAlias } from "@/lib/api";
+import { Card, CardTitle, Empty, Icon, PageHeader, Segmented, Stat, type IconName } from "@/components/ui";
+import { getNetwork } from "@/lib/api";
 import { cn } from "@/lib/utils";
+import { readableName } from "@/lib/display";
 import type {
   NetworkResponse,
   MeshNode,
@@ -12,8 +13,8 @@ import type {
 } from "@/lib/types";
 import {
   ResponsiveContainer,
-  AreaChart,
-  Area,
+  LineChart,
+  Line,
   XAxis,
   YAxis,
   Tooltip,
@@ -63,7 +64,7 @@ function formatBandwidth(kbps: number): string {
   return `${kbps.toFixed(0)} kB/s`;
 }
 
-function getDeviceCategoryIcon(client: NetworkClient): string {
+function getDeviceCategoryIcon(client: NetworkClient): IconName {
   const name = (client.friendly_name || "").toLowerCase();
   const type = (client.connection_type || "").toLowerCase();
 
@@ -75,7 +76,7 @@ function getDeviceCategoryIcon(client: NetworkClient): string {
     name.includes("pc") ||
     name.includes("laptop")
   ) {
-    return "🖥️";
+    return "devices";
   }
   if (
     name.includes("phone") ||
@@ -85,7 +86,7 @@ function getDeviceCategoryIcon(client: NetworkClient): string {
     name.includes("galaxy") ||
     name.includes("oneplus")
   ) {
-    return "📱";
+    return "phone";
   }
   if (
     name.includes("wiz") ||
@@ -93,7 +94,7 @@ function getDeviceCategoryIcon(client: NetworkClient): string {
     name.includes("light") ||
     name.includes("lamp")
   ) {
-    return "💡";
+    return "light";
   }
   if (
     name.includes("camera") ||
@@ -101,10 +102,10 @@ function getDeviceCategoryIcon(client: NetworkClient): string {
     name.includes("cam") ||
     name.includes("tapo_c")
   ) {
-    return "📹";
+    return "camera";
   }
   if (name.includes("printer") || name.includes("bambu") || name.includes("3d")) {
-    return "🖨️";
+    return "printer";
   }
   if (
     name.includes("plug") ||
@@ -112,10 +113,10 @@ function getDeviceCategoryIcon(client: NetworkClient): string {
     name.includes("workstation") ||
     name.includes("desk")
   ) {
-    return "🔌";
+    return "power";
   }
   if (name.includes("purifier") || name.includes("air") || name.includes("xiaomi")) {
-    return "🌀";
+    return "air";
   }
   if (
     name.includes("echo") ||
@@ -123,192 +124,112 @@ function getDeviceCategoryIcon(client: NetworkClient): string {
     name.includes("speaker") ||
     name.includes("spotify")
   ) {
-    return "🔊";
+    return "speaker";
   }
   if (type === "wired") {
-    return "🖧";
+    return "server";
   }
-  return "🌐";
+  return "wifi";
 }
 
 function CustomTooltip({ active, payload, label }: any) {
   if (!active || !payload?.length) return null;
   return (
-    <div className="rounded-2xl border border-border bg-card/95 px-4 py-3 text-xs shadow-2xl backdrop-blur-xl">
-      <p className="mb-2 text-subtle-taupe font-medium border-b border-border/50 pb-1">{label}</p>
-      <div className="space-y-1.5">
-        {payload.map((p: any) => (
-          <div key={p.dataKey} className="flex items-center justify-between gap-4 font-mono">
-            <span className="flex items-center gap-1.5" style={{ color: p.color }}>
-              <span className="w-2 h-2 rounded-full" style={{ backgroundColor: p.color }} />
-              <span className="capitalize">{p.name}</span>:
-            </span>
-            <span className="font-semibold text-foreground">
-              {formatBandwidth(p.value || 0)}
-            </span>
-          </div>
-        ))}
-      </div>
+    <div className="card !rounded-tile !p-3 text-[13px] shadow-pop">
+      <p className="mb-1 text-ink-muted">{label}</p>
+      {payload.map((p: any) => (
+        <p key={p.dataKey} className="flex items-center justify-between gap-4 tabular-nums">
+          <span className="flex items-center gap-1.5">
+            <span className="h-2 w-2 rounded-full" style={{ backgroundColor: p.color }} />
+            {p.name}
+          </span>
+          <span className="font-semibold">{formatBandwidth(p.value || 0)}</span>
+        </p>
+      ))}
     </div>
   );
+}
+
+function Dot({ tone }: { tone: "ok" | "off" | "bad" }) {
+  return <span aria-hidden="true" className={cn("h-2.5 w-2.5 shrink-0 rounded-full", tone === "ok" ? "bg-ok" : tone === "bad" ? "bg-danger" : "bg-ink-muted")} />;
 }
 
 function MeshNodeCard({ node }: { node: MeshNode }) {
   const online = node.internet_online;
   return (
-    <div className="rounded-2xl border border-border bg-card p-4 shadow-sm hover:border-border/80 transition-all">
-      <div className="flex items-center justify-between mb-3">
-        <div className="flex items-center gap-2">
-          <div
-            className={cn(
-              "h-2.5 w-2.5 rounded-full",
-              online ? "bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.5)]" : "bg-red-500"
-            )}
-          />
-          <span className="text-sm font-semibold text-foreground">{node.friendly_name}</span>
-        </div>
-        {node.master && (
-          <span className="rounded-full bg-[#F27A24]/10 border border-[#F27A24]/20 px-2.5 py-0.5 text-[10px] font-mono font-bold text-[#F27A24]">
-            MASTER
-          </span>
-        )}
+    <Card>
+      <div className="mb-2 flex items-center justify-between gap-2">
+        <h3 className="card-title flex min-w-0 items-center gap-2">
+          <Dot tone={online ? "ok" : "bad"} />
+          <span className="truncate">{node.friendly_name}</span>
+        </h3>
+        {node.master && <span className="chip">Main</span>}
       </div>
-      <div className="space-y-1.5 text-xs">
-        <div className="flex justify-between text-subtle-taupe">
-          <span>IP</span>
-          <span className="font-mono text-foreground">{node.ip}</span>
-        </div>
-        <div className="flex justify-between text-subtle-taupe">
-          <span>Model</span>
-          <span className="font-mono text-foreground">
-            {node.model} v{node.hw_version}
-          </span>
-        </div>
-        <div className="flex justify-between text-subtle-taupe">
-          <span>Firmware</span>
-          <span className="font-mono text-foreground truncate ml-4">
-            {node.sw_version.split(" Build")[0]}
-          </span>
-        </div>
-        <div className="flex justify-between text-subtle-taupe">
-          <span>Status</span>
-          <span className={cn("font-mono font-medium", online ? "text-emerald-500" : "text-red-500")}>
-            {online ? "Online" : "Offline"}
-          </span>
-        </div>
-      </div>
-    </div>
+      <dl className="space-y-1 text-sm">
+        {[
+          ["Status", online ? "Online" : "Offline"],
+          ["Address", node.ip],
+          ["Model", node.model && `${node.model} v${node.hw_version}`],
+          ["Firmware", node.sw_version?.split(" Build")[0]],
+        ]
+          .filter(([, value]) => value)
+          .map(([term, value]) => (
+          <div key={term} className="flex justify-between gap-4">
+            <dt className="text-ink-muted">{term}</dt>
+            <dd className={cn("min-w-0 truncate", term === "Address" && "font-mono text-[13px]", term === "Status" && !online && "text-danger")}>{value}</dd>
+          </div>
+        ))}
+      </dl>
+    </Card>
   );
 }
 
-function ClientRow({
-  client,
-  onSelectAlias,
-}: {
-  client: NetworkClient;
-  onSelectAlias: (client: NetworkClient) => void;
-}) {
+function ClientRow({ client }: { client: NetworkClient }) {
   const isOnline = client.state === "home" || client.down_kbps > 0 || client.up_kbps > 0;
   const band = BAND_LABELS[client.connection_type] || client.connection_type;
   const hasTraffic = client.down_kbps > 0 || client.up_kbps > 0;
-  const icon = getDeviceCategoryIcon(client);
 
   return (
-    <div
-      onClick={() => onSelectAlias(client)}
-      className="group flex items-center gap-3 rounded-2xl border border-border bg-card/70 hover:bg-card px-4 py-3 hover:border-border/90 transition-all shadow-xs cursor-pointer"
-      title="Click to rename or set alias"
-    >
-      <div className="w-9 h-9 rounded-full bg-elevated border border-border/60 flex items-center justify-center text-base shrink-0 group-hover:scale-105 transition-transform shadow-xs">
-        {icon}
-      </div>
-
-      <div className="flex-1 min-w-0">
-        <div className="flex items-center gap-2">
-          <div
-            className={cn(
-              "h-2 w-2 rounded-full shrink-0",
-              isOnline ? "bg-emerald-500" : "bg-neutral-500"
-            )}
-          />
-          <p className="text-sm font-semibold text-foreground truncate group-hover:text-[#F27A24] transition-colors">
-            {client.friendly_name}
-          </p>
-          {hasTraffic && (
-            <span className="shrink-0 rounded-full bg-[#F27A24]/10 border border-[#F27A24]/20 px-1.5 py-0.2 text-[9px] font-mono font-bold text-[#F27A24]">
-              ACTIVE
-            </span>
-          )}
-        </div>
-        <div className="flex gap-2.5 mt-0.5 text-[11px] text-muted-taupe font-mono truncate">
-          <span>{client.ip}</span>
-          <span>•</span>
-          <span>{band}</span>
-          {client.deco_device && (
-            <>
-              <span>•</span>
-              <span className="truncate">via {client.deco_device}</span>
-            </>
-          )}
-        </div>
-      </div>
-
-      <div className="text-right shrink-0 flex flex-col items-end gap-0.5">
+    <div className="flex min-h-14 items-center gap-3 py-2">
+      <Icon name={getDeviceCategoryIcon(client)} className="text-ink-muted" />
+      <span className="min-w-0 flex-1">
+        <span className="flex items-center gap-2">
+          <Dot tone={isOnline ? "ok" : "off"} />
+          <span className="truncate text-[15px] font-semibold">{client.friendly_name}</span>
+          <span className="sr-only">{isOnline ? "online" : "offline"}</span>
+        </span>
+        <span className="block truncate text-[13px] text-ink-muted">
+          <span className="font-mono">{client.ip}</span> · {band}
+          {client.deco_device && ` · via ${client.deco_device}`}
+        </span>
+      </span>
+      <span className="shrink-0 text-right text-[13px] tabular-nums text-ink-muted">
         {hasTraffic ? (
           <>
-            <p className="text-[11px] font-mono font-semibold text-emerald-500">
-              ↓ {formatBandwidth(client.down_kbps)}
-            </p>
-            <p className="text-[10px] font-mono font-medium text-sky-500">
-              ↑ {formatBandwidth(client.up_kbps)}
-            </p>
+            <span className="block text-ink">Down {formatBandwidth(client.down_kbps)}</span>
+            <span className="block">Up {formatBandwidth(client.up_kbps)}</span>
           </>
         ) : (
-          <span className="text-[11px] font-mono text-muted-taupe">Idle</span>
+          "Idle"
         )}
-      </div>
+      </span>
     </div>
   );
 }
 
-function BandwidthGauge({ sensor }: { sensor: BandwidthSensor }) {
+function BandwidthRow({ sensor }: { sensor: BandwidthSensor }) {
   const maxKbps = 10000;
   const pct = Math.min((sensor.state / maxKbps) * 100, 100);
   const isDown = sensor.entity_id.includes("down");
 
   return (
-    <div className="rounded-2xl border border-border bg-card p-4 shadow-sm hover:border-border/80 transition-all">
-      <div className="flex items-center justify-between">
-        <p className="text-xs text-subtle-taupe font-medium truncate">{sensor.friendly_name}</p>
-        <span
-          className={cn(
-            "text-[10px] font-mono px-2 py-0.5 rounded-full font-semibold",
-            isDown
-              ? "bg-emerald-500/10 text-emerald-500 border border-emerald-500/20"
-              : "bg-sky-500/10 text-sky-500 border border-sky-500/20"
-          )}
-        >
-          {isDown ? "INCOMING" : "OUTGOING"}
-        </span>
+    <div>
+      <div className="flex items-baseline justify-between gap-3 text-[15px]">
+        <p className="min-w-0 truncate">{sensor.friendly_name}</p>
+        <p className="shrink-0 font-semibold tabular-nums">{formatBandwidth(sensor.state)}</p>
       </div>
-      <div className="mt-2 flex items-end gap-2">
-        <span
-          className={cn(
-            "text-2xl font-bold font-mono tracking-tight",
-            isDown ? "text-emerald-500" : "text-sky-500"
-          )}
-        >
-          {formatBandwidth(sensor.state)}
-        </span>
-      </div>
-      <div className="mt-3 h-1.5 w-full rounded-full bg-elevated border border-border/40 overflow-hidden">
-        <div
-          className={cn(
-            "h-full rounded-full transition-all duration-500",
-            isDown ? "bg-emerald-500" : "bg-sky-500"
-          )}
-          style={{ width: `${pct}%` }}
-        />
+      <div className="mt-1 h-2 overflow-hidden rounded-full bg-track" aria-hidden="true">
+        <div className={cn("h-full rounded-full", isDown ? "bg-ok" : "bg-grad-selection")} style={{ width: `${pct}%` }} />
       </div>
     </div>
   );
@@ -322,11 +243,6 @@ export default function NetworkPage() {
   const [filter, setFilter] = useState<"all" | "active" | "offline">("all");
   const [sortBy, setSortBy] = useState<"bandwidth" | "name" | "ip">("bandwidth");
 
-  // Quick Alias Modal state
-  const [aliasModalClient, setAliasModalClient] = useState<NetworkClient | null>(null);
-  const [aliasInput, setAliasInput] = useState("");
-  const [aliasTypeInput, setAliasTypeInput] = useState("");
-  const [savingAlias, setSavingAlias] = useState(false);
 
   const fetchData = useCallback(async (h: number) => {
     setLoading(true);
@@ -452,392 +368,161 @@ export default function NetworkPage() {
 
   const getSeriesColor = (name: string) => {
     const lower = name.toLowerCase();
-    if (lower.includes("down")) return "#10B981"; // Emerald Green for Download
-    if (lower.includes("up")) return "#0EA5E9"; // Sky Blue for Upload
-    return "#F27A24";
+    if (lower.includes("down")) return "var(--hb-ok)"; // download
+    if (lower.includes("up")) return "var(--hb-accent)"; // upload
+    return "rgb(var(--hb-violet-rgb))";
   };
 
-  const handleOpenAliasModal = (client: NetworkClient) => {
-    setAliasModalClient(client);
-    setAliasInput(client.friendly_name || "");
-    setAliasTypeInput("");
-  };
-
-  const handleSaveAlias = async () => {
-    if (!aliasModalClient) return;
-    setSavingAlias(true);
-    try {
-      await setDeviceAlias(
-        aliasModalClient.mac,
-        aliasInput.trim(),
-        aliasTypeInput.trim(),
-        "",
-        false
-      );
-      setAliasModalClient(null);
-      setTimeout(() => fetchData(hours), 500);
-    } catch (err) {
-      console.error("Failed to save alias:", err);
-    } finally {
-      setSavingAlias(false);
-    }
-  };
+  const oneNode = Object.keys(clientsByNode).length === 1; // then its list takes the whole width
+  const gatewayOnline = data?.mesh_nodes.some((n) => n.internet_online);
 
   return (
-    <div className="p-4 sm:p-6 lg:p-8 space-y-6 max-w-7xl mx-auto pb-28">
-      {/* 1. Header & Time Ranges */}
-      <BlurFade delay={0}>
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between pb-3 border-b border-border">
-          <div>
-            <h1 className="text-2xl sm:text-3xl font-bold text-foreground font-sans tracking-tight">Network</h1>
-            <p className="text-sm text-subtle-taupe mt-1">
-              TP-Link Deco mesh topology, active client bandwidth, and routing
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-1.5 bg-card p-1 rounded-full border border-border shadow-xs">
-            {TIME_RANGES.map((r) => (
-              <button
-                key={r.hours}
-                onClick={() => setHours(r.hours)}
-                className={cn(
-                  "rounded-full px-3 py-1 text-xs font-medium transition-all cursor-pointer",
-                  hours === r.hours
-                    ? "bg-[#F27A24] text-white shadow-xs font-semibold"
-                    : "text-subtle-taupe hover:text-foreground hover:bg-hover"
-                )}
-              >
-                {r.label}
-              </button>
-            ))}
-          </div>
-        </div>
-      </BlurFade>
+    <div className="mx-auto max-w-7xl space-y-4">
+      <PageHeader title="Network" />
 
       {error && (
-        <div className="p-4 rounded-xl bg-red-500/10 border border-red-500/20 text-red-500 text-sm font-medium">
-          Error loading network data: {error}
-        </div>
+        <p role="alert" className="rounded-tile bg-danger/10 p-4 text-[15px] text-danger">
+          Could not load network data: {error}
+        </p>
       )}
 
       {data?.stale && !error && (
-        <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-600 dark:text-amber-400 text-sm font-medium">
-          Router data unavailable: the Deco mesh has not been reached yet, so no nodes or clients are shown.
+        <p role="status" className="rounded-tile bg-warn/10 p-4 text-[15px] text-warn">
+          The router has not answered yet, so no nodes or devices are shown.
+        </p>
+      )}
+
+      {data && (
+        <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
+          <Card>
+            <Stat label="Internet" value={<span className={gatewayOnline ? "text-ok" : "text-danger"}>{gatewayOnline ? "Online" : "Offline"}</span>} />
+          </Card>
+          <Card>
+            <Stat label="Devices online" value={onlineCount} />
+            <p className="mt-1 text-[13px] text-ink-muted">
+              {wifiCount} Wi-Fi, {wiredCount} wired
+            </p>
+          </Card>
+          <Card>
+            <Stat label="Download" value={formatBandwidth(data.total_down_kbps)} className="[&_.big-number]:text-2xl sm:[&_.big-number]:text-[30px]" />
+          </Card>
+          <Card>
+            <Stat label="Upload" value={formatBandwidth(data.total_up_kbps)} className="[&_.big-number]:text-2xl sm:[&_.big-number]:text-[30px]" />
+          </Card>
+          <Card className="col-span-2 lg:col-span-1">
+            <Stat label="Mesh nodes" value={data.mesh_nodes.length} />
+          </Card>
         </div>
       )}
 
-      {/* 2. Summary KPI Cards (Glitch Free Breakdown) */}
-      <BlurFade delay={0.05}>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-          <div className="rounded-2xl border border-border bg-card p-4 shadow-sm hover:border-border/80 transition-all">
-            <p className="text-xs text-subtle-taupe font-medium">Mesh Nodes</p>
-            <p className="mt-1 text-2xl font-bold font-mono text-[#F27A24] tracking-tight">
-              {data?.mesh_nodes.length ?? 0}
-            </p>
-            <p className="mt-0.5 text-[11px] text-muted-taupe font-mono">Mesh nodes</p>
-          </div>
-
-          <div className="rounded-2xl border border-border bg-card p-4 shadow-sm hover:border-border/80 transition-all">
-            <p className="text-xs text-subtle-taupe font-medium">Connected Devices</p>
-            <p className="mt-1 text-2xl font-bold font-mono text-emerald-500 tracking-tight">
-              {onlineCount}
-              <span className="ml-1 text-xs text-muted-taupe font-sans font-medium">Active</span>
-            </p>
-            <p className="mt-0.5 text-[11px] text-muted-taupe font-mono">
-              {wifiCount} Wi-Fi • {wiredCount} Wired
-            </p>
-          </div>
-
-          <div className="rounded-2xl border border-border bg-card p-4 shadow-sm hover:border-border/80 transition-all">
-            <p className="text-xs text-subtle-taupe font-medium">Total Download</p>
-            <p className="mt-1 text-2xl font-bold font-mono text-emerald-500 tracking-tight">
-              {data ? formatBandwidth(data.total_down_kbps) : "0 kB/s"}
-            </p>
-            <p className="mt-0.5 text-[11px] text-muted-taupe font-mono">Live throughput</p>
-          </div>
-
-          <div className="rounded-2xl border border-border bg-card p-4 shadow-sm hover:border-border/80 transition-all">
-            <p className="text-xs text-subtle-taupe font-medium">Total Upload</p>
-            <p className="mt-1 text-2xl font-bold font-mono text-sky-500 tracking-tight">
-              {data ? formatBandwidth(data.total_up_kbps) : "0 kB/s"}
-            </p>
-            <p className="mt-0.5 text-[11px] text-muted-taupe font-mono">Live upstream</p>
-          </div>
-
-          <div className="rounded-2xl border border-border bg-card p-4 shadow-sm hover:border-border/80 transition-all">
-            <p className="text-xs text-subtle-taupe font-medium">Internet Gateway</p>
-            <p
-              className={cn(
-                "mt-1 text-2xl font-bold font-mono tracking-tight",
-                data?.mesh_nodes.some((n) => n.internet_online) ? "text-emerald-500" : "text-red-500"
-              )}
-            >
-              {data?.mesh_nodes.some((n) => n.internet_online) ? "Online" : "Offline"}
-            </p>
-            <p className="mt-0.5 text-[11px] text-muted-taupe font-mono">Primary WAN</p>
-          </div>
-        </div>
-      </BlurFade>
-
-      {/* 3. Mesh Nodes */}
       {data && data.mesh_nodes.length > 0 && (
-        <BlurFade delay={0.1}>
-          <div className="space-y-3">
-            <h2 className="text-sm font-semibold text-foreground tracking-tight">Mesh Nodes</h2>
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {data.mesh_nodes.map((node) => (
-                <MeshNodeCard key={node.entity_id} node={node} />
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {data.mesh_nodes.map((node) => (
+            <MeshNodeCard key={node.entity_id} node={node} />
+          ))}
+        </div>
+      )}
+
+      {data && (chartData.length > 0 || data.bandwidth_sensors.length > 0) && (
+        <Card>
+          <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+            <h2 className="card-title">Speed over time</h2>
+            <Segmented
+              label="Time range"
+              options={TIME_RANGES.map((r) => ({ value: String(r.hours), label: r.label }))}
+              value={String(hours)}
+              onChange={(v) => setHours(Number(v))}
+              className="flex-wrap sm:flex-nowrap lg:w-[30rem] [&>*]:basis-1/5 sm:[&>*]:basis-0"
+            />
+          </div>
+
+          {chartData.length > 0 ? (
+            <>
+              <div className="h-64 sm:h-80">
+                <ResponsiveContainer width="100%" height="100%">
+                  <LineChart data={chartData} margin={{ left: 0, right: 8, top: 8 }}>
+                    <CartesianGrid vertical={false} stroke="var(--hb-line)" />
+                    <XAxis dataKey="time" tick={{ fontSize: 13, fill: "var(--hb-muted)" }} axisLine={false} tickLine={false} interval="preserveStartEnd" minTickGap={24} />
+                    <YAxis tick={{ fontSize: 13, fill: "var(--hb-muted)" }} axisLine={false} tickLine={false} tickFormatter={(v) => formatBandwidth(v)} width={72} />
+                    <Tooltip content={<CustomTooltip />} cursor={{ stroke: "var(--hb-muted)" }} />
+                    {chartSeries.map((name) => (
+                      <Line key={name} type="monotone" dataKey={name} name={readableName(name)} stroke={getSeriesColor(name)} strokeWidth={1.8} dot={false} connectNulls isAnimationActive={false} />
+                    ))}
+                  </LineChart>
+                </ResponsiveContainer>
+              </div>
+              <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
+                {chartSeries.map((name) => (
+                  <li key={name} className="flex items-center gap-1.5 text-[13px] text-ink-muted">
+                    <span className="h-2 w-4 rounded-full" style={{ backgroundColor: getSeriesColor(name) }} />
+                    {readableName(name)}
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : (
+            <Empty message="No readings in this range." />
+          )}
+
+          {data.bandwidth_sensors.length > 0 && (
+            <div className="tile mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {data.bandwidth_sensors.map((sensor) => (
+                <BandwidthRow key={sensor.entity_id} sensor={sensor} />
               ))}
             </div>
-          </div>
-        </BlurFade>
+          )}
+        </Card>
       )}
 
-      {/* 4. Bandwidth Gauges */}
-      {data && data.bandwidth_sensors.length > 0 && (
-        <BlurFade delay={0.15}>
-          <div className="space-y-3">
-            <h2 className="text-sm font-semibold text-foreground tracking-tight">Live Bandwidth</h2>
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {data.bandwidth_sensors.map((s) => (
-                <BandwidthGauge key={s.entity_id} sensor={s} />
-              ))}
-            </div>
-          </div>
-        </BlurFade>
-      )}
-
-      {/* 5. Bandwidth Over Time Chart (With Legend & Unit Formatted Y-Axis) */}
-      {chartData.length > 0 && (
-        <BlurFade delay={0.2}>
-          <div className="rounded-2xl border border-border bg-card p-5 shadow-sm">
-            <div className="flex items-center justify-between mb-4">
-              <div>
-                <h2 className="text-sm font-semibold text-foreground tracking-tight">
-                  Bandwidth Over Time
-                </h2>
-                <p className="text-xs text-muted-taupe mt-0.5">Aggregated download and upload speeds</p>
-              </div>
-
-              {/* Chart Legend */}
-              <div className="flex items-center gap-3">
-                {chartSeries.map((name) => {
-                  const color = getSeriesColor(name);
-                  return (
-                    <div key={name} className="flex items-center gap-1.5 text-xs font-mono">
-                      <span
-                        className="w-2.5 h-2.5 rounded-full shadow-xs"
-                        style={{ backgroundColor: color }}
-                      />
-                      <span className="text-muted-taupe hover:text-foreground transition-colors capitalize">
-                        {name}
-                      </span>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div className="h-64 sm:h-80">
-              <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={chartData}>
-                  <defs>
-                    {chartSeries.map((name, i) => {
-                      const color = getSeriesColor(name);
-                      return (
-                        <linearGradient key={name} id={`netBwGrad-${i}`} x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="0%" stopColor={color} stopOpacity={0.35} />
-                          <stop offset="100%" stopColor={color} stopOpacity={0} />
-                        </linearGradient>
-                      );
-                    })}
-                  </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke="currentColor" className="text-border/40" />
-                  <XAxis
-                    dataKey="time"
-                    tick={{ fontSize: 11, fill: "currentColor" }}
-                    className="text-muted-taupe font-mono"
-                    axisLine={{ stroke: "currentColor", className: "text-border" }}
-                    tickLine={false}
-                    interval="preserveStartEnd"
-                  />
-                  <YAxis
-                    tick={{ fontSize: 11, fill: "currentColor" }}
-                    className="text-muted-taupe font-mono"
-                    axisLine={{ stroke: "currentColor", className: "text-border" }}
-                    tickLine={false}
-                    tickFormatter={(v) => formatBandwidth(v)}
-                    width={65}
-                  />
-                  <Tooltip content={<CustomTooltip />} />
-                  {chartSeries.map((name, i) => (
-                    <Area
-                      key={name}
-                      type="monotone"
-                      dataKey={name}
-                      name={name}
-                      stroke={getSeriesColor(name)}
-                      fill={`url(#netBwGrad-${i})`}
-                      strokeWidth={2}
-                      dot={false}
-                      connectNulls
-                      isAnimationActive={false}
-                    />
-                  ))}
-                </AreaChart>
-              </ResponsiveContainer>
-            </div>
-          </div>
-        </BlurFade>
-      )}
-
-      {/* 6. Connected Devices (Category Icons + Sorting + Quick-Alias) */}
       {data && data.clients.length > 0 && (
-        <BlurFade delay={0.25}>
-          <div className="space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div>
-                <h2 className="text-sm font-semibold text-foreground tracking-tight">Connected Devices</h2>
-                <p className="text-xs text-muted-taupe mt-0.5">
-                  Click any device card to assign a friendly name or presence alias
-                </p>
-              </div>
-
-              <div className="flex items-center gap-2">
-                {/* Sort selector */}
-                <select
-                  value={sortBy}
-                  onChange={(e) => setSortBy(e.target.value as any)}
-                  className="rounded-full bg-card border border-border px-3 py-1 text-xs text-foreground font-medium outline-none focus:border-[#F27A24] cursor-pointer"
-                >
-                  <option value="bandwidth">Sort: Bandwidth</option>
-                  <option value="name">Sort: Name</option>
-                  <option value="ip">Sort: IP Address</option>
-                </select>
-
-                {/* Filter pills */}
-                <div className="flex gap-1 bg-card p-1 rounded-full border border-border shadow-xs">
-                  {(["all", "active", "offline"] as const).map((f) => (
-                    <button
-                      key={f}
-                      onClick={() => setFilter(f)}
-                      className={cn(
-                        "rounded-full px-3 py-0.5 text-xs font-medium transition-all capitalize cursor-pointer",
-                        filter === f
-                          ? "bg-[#F27A24] text-white shadow-xs font-semibold"
-                          : "text-subtle-taupe hover:text-foreground hover:bg-hover"
-                      )}
-                    >
-                      {f}
-                    </button>
-                  ))}
-                </div>
-              </div>
+        <section className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="card-title">Connected devices</h2>
+            <div className="flex flex-wrap items-center gap-2">
+              <select
+                aria-label="Sort devices"
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value as any)}
+                className="h-12 cursor-pointer rounded-tile border border-border bg-card px-3 text-sm font-semibold text-ink"
+              >
+                <option value="bandwidth">Sort by speed</option>
+                <option value="name">Sort by name</option>
+                <option value="ip">Sort by address</option>
+              </select>
+              <Segmented
+                label="Show devices"
+                options={[
+                  { value: "all", label: "All" },
+                  { value: "active", label: "Active" },
+                  { value: "offline", label: "Offline" },
+                ]}
+                value={filter}
+                onChange={setFilter}
+              />
             </div>
+          </div>
 
+          <div className={cn("grid items-start gap-4", !oneNode && "lg:grid-cols-2")}>
             {Object.entries(clientsByNode).map(([node, nodeClients]) => (
-              <div key={node} className="space-y-2">
-                <p className="text-xs font-semibold text-subtle-taupe uppercase tracking-wider px-1">
-                  {node} ({nodeClients.length})
-                </p>
-                <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+              <Card key={node}>
+                <CardTitle right={nodeClients.length}>{node}</CardTitle>
+                <ul className={oneNode ? "grid gap-x-8 lg:grid-cols-2" : undefined}>
                   {nodeClients.map((c) => (
-                    <ClientRow
-                      key={c.entity_id}
-                      client={c}
-                      onSelectAlias={handleOpenAliasModal}
-                    />
+                    <li key={c.entity_id} className="min-w-0 border-t border-border">
+                      <ClientRow client={c} />
+                    </li>
                   ))}
-                </div>
-              </div>
+                </ul>
+              </Card>
             ))}
           </div>
-        </BlurFade>
+          {sortedAndFilteredClients.length === 0 && <Empty message="No devices match." />}
+        </section>
       )}
 
-      {/* Quick Alias Modal */}
-      {aliasModalClient && (
-        <div
-          className="fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in duration-150"
-          onClick={() => setAliasModalClient(null)}
-        >
-          <div
-            className="w-full max-w-md rounded-[28px] border border-border bg-card p-6 shadow-2xl space-y-4"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between pb-2 border-b border-border/50">
-              <div className="flex items-center gap-2">
-                <span className="text-xl">{getDeviceCategoryIcon(aliasModalClient)}</span>
-                <div>
-                  <h3 className="text-base font-semibold text-foreground">Edit Device Alias</h3>
-                  <p className="text-xs text-muted-taupe font-mono">{aliasModalClient.mac}</p>
-                </div>
-              </div>
-              <button
-                onClick={() => setAliasModalClient(null)}
-                className="w-8 h-8 rounded-full bg-elevated text-muted-taupe hover:text-foreground flex items-center justify-center cursor-pointer"
-              >
-                ✕
-              </button>
-            </div>
+      {!loading && data && data.mesh_nodes.length === 0 && data.clients.length === 0 && <Empty message="No network devices found." />}
 
-            <div className="space-y-3">
-              <div>
-                <label className="text-xs font-medium text-foreground block mb-1">Friendly Name</label>
-                <input
-                  type="text"
-                  value={aliasInput}
-                  onChange={(e) => setAliasInput(e.target.value)}
-                  placeholder="e.g. Living room tablet"
-                  className="w-full rounded-xl border border-border bg-elevated px-3.5 py-2 text-sm text-foreground placeholder:text-muted-taupe outline-none focus:border-[#F27A24] focus:ring-1 focus:ring-[#F27A24]/20 transition-all font-medium"
-                />
-              </div>
-
-              <div>
-                <label className="text-xs font-medium text-foreground block mb-1">Device Type (optional)</label>
-                <input
-                  type="text"
-                  value={aliasTypeInput}
-                  onChange={(e) => setAliasTypeInput(e.target.value)}
-                  placeholder="e.g. phone, laptop, smart_bulb"
-                  className="w-full rounded-xl border border-border bg-elevated px-3.5 py-2 text-sm text-foreground placeholder:text-muted-taupe outline-none focus:border-[#F27A24] focus:ring-1 focus:ring-[#F27A24]/20 transition-all"
-                />
-              </div>
-
-              <div className="text-xs text-muted-taupe font-mono bg-elevated/50 p-2.5 rounded-xl border border-border/50">
-                IP: {aliasModalClient.ip} • Interface: {BAND_LABELS[aliasModalClient.connection_type] || aliasModalClient.connection_type}
-              </div>
-            </div>
-
-            <div className="flex items-center justify-end gap-2 pt-2">
-              <button
-                onClick={() => setAliasModalClient(null)}
-                className="rounded-full px-4 py-2 text-xs font-medium text-muted-taupe hover:text-foreground border border-border bg-elevated cursor-pointer"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={handleSaveAlias}
-                disabled={savingAlias || !aliasInput.trim()}
-                className="rounded-full bg-[#F27A24] px-5 py-2 text-xs font-semibold text-white hover:brightness-110 shadow-sm transition-all cursor-pointer disabled:opacity-50"
-              >
-                {savingAlias ? "Saving..." : "Save Alias"}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {!loading && data && data.mesh_nodes.length === 0 && data.clients.length === 0 && (
-        <div className="flex items-center justify-center py-20 text-muted-taupe text-sm">
-          No network devices found.
-        </div>
-      )}
-
-      {loading && !data && (
-        <div className="flex items-center justify-center py-20 text-muted-taupe text-sm animate-pulse">
-          Loading network data...
-        </div>
-      )}
+      {loading && !data && <Empty message="Loading network data..." />}
     </div>
   );
 }

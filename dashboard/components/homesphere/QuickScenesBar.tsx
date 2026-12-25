@@ -6,15 +6,36 @@ import { useEntityStore } from "@/lib/entity-store-client";
 import { runMessage } from "@/lib/modes";
 import type { Mode, ModesResponse } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { Icon, type IconName } from "@/components/ui";
 
-// Only the colour of the card on hover. Which modes exist and what they do comes from the server.
-const ACCENTS: Record<string, string> = {
-  bright: "hover:border-[#F27A24] hover:bg-[#F27A24]/10",
-  study: "hover:border-emerald-500 hover:bg-emerald-500/10",
-  relax: "hover:border-amber-500 hover:bg-amber-500/10",
-  movie: "hover:border-purple-500 hover:bg-purple-500/10",
-  goodnight: "hover:border-rose-500 hover:bg-rose-500/10",
+// Line icons for the modes the dashboard knows, by id or by the app's symbol name. Which modes exist and what they
+// do comes from the server; any other mode keeps the icon the server sent.
+const BOOK = "M12 6.500C10 5 7 4.500 3.500 5v13c3.500-.500 6.500 0 8.500 1.500 2-1.500 5-2 8.500-1.500V5C17 4.500 14 5 12 6.500zM12 6.500v13";
+const FLAME = "M12 3c1 4 6 5.500 6 11a6 6 0 0 1-12 0c0-2.500 1.500-4 2.500-5 .200 2 1 3 2 3.500C10 9 10.500 6 12 3z";
+const PLAY_BOX = "M4 5h16v14H4zM10 9l5 3-5 3z";
+const LINES: Record<string, string | { name: IconName }> = {
+  bright: { name: "sun" },
+  "sun.max": { name: "sun" },
+  study: BOOK,
+  book: BOOK,
+  relax: FLAME,
+  flame: FLAME,
+  movie: PLAY_BOX,
+  "play.rectangle": PLAY_BOX,
+  goodnight: { name: "moon" },
+  moon: { name: "moon" },
 };
+
+function ModeIcon({ mode }: { mode: Mode }) {
+  const line = LINES[mode.id] ?? LINES[mode.symbol];
+  if (!line) return <span className="text-[22px] leading-6">{mode.icon}</span>;
+  if (typeof line !== "string") return <Icon name={line.name} size={24} />;
+  return (
+    <svg viewBox="0 0 24 24" width={24} height={24} fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+      <path d={line} />
+    </svg>
+  );
+}
 
 export default function QuickScenesBar({ onRefresh }: { onRefresh?: () => void }) {
   // undefined while the first answer is on its way, null when it could not be fetched
@@ -87,14 +108,12 @@ export default function QuickScenesBar({ onRefresh }: { onRefresh?: () => void }
 
   return (
     <div className="w-full">
-      <div className="mb-2 px-1">
-        <h2 className="text-[11px] font-mono tracking-wider text-muted-taupe font-semibold">Modes</h2>
-      </div>
+      <h2 className="sr-only">Modes</h2>
 
-      {list === undefined && <p className="px-1 text-[11px] font-mono text-muted-taupe">Loading modes…</p>}
+      {list === undefined && <p className="text-[13px] text-ink-muted">Loading modes…</p>}
 
       {list === null && (
-        <p className="px-1 text-[11px] font-mono text-muted-taupe">
+        <p className="text-[15px] text-ink-muted">
           Modes are not available right now{" "}
           <button
             type="button"
@@ -102,7 +121,7 @@ export default function QuickScenesBar({ onRefresh }: { onRefresh?: () => void }
               setList(undefined);
               load();
             }}
-            className="ml-1 py-1 underline font-medium text-subtle-taupe hover:text-foreground cursor-pointer"
+            className="btn ml-1"
           >
             Try again
           </button>
@@ -110,7 +129,7 @@ export default function QuickScenesBar({ onRefresh }: { onRefresh?: () => void }
       )}
 
       {list && (
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-2.5">
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(140px,1fr))] gap-3 max-[560px]:[&>*:last-child:nth-child(odd)]:col-span-2">
           {list.modes.map((mode) => {
             const isCurrent = active === mode.id;
             const isRunning = running === mode.id;
@@ -124,33 +143,31 @@ export default function QuickScenesBar({ onRefresh }: { onRefresh?: () => void }
                 aria-pressed={isCurrent}
                 aria-busy={isRunning}
                 className={cn(
-                  "group relative flex flex-col min-w-0 text-left p-3 rounded-2xl border bg-card/80 backdrop-blur-md transition-all duration-200 cursor-pointer shadow-xs active:scale-[0.98]",
-                  ACCENTS[mode.id],
-                  isCurrent
-                    ? "border-[#F27A24] bg-[#F27A24]/10 shadow-sm"
-                    : "border-border hover:border-border/90 hover:bg-card"
+                  "card flex min-w-0 flex-col gap-2 !rounded-[20px] !p-3.5 text-left",
+                  isCurrent && "!bg-grad-selection !text-white",
                 )}
               >
-                <div className="flex items-center justify-between mb-1.5">
-                  <span aria-hidden="true" className="text-xl group-hover:scale-110 transition-transform">
-                    {mode.icon}
+                <span className="flex min-h-6 items-center justify-between gap-2">
+                  <span aria-hidden="true">
+                    <ModeIcon mode={mode} />
                   </span>
                   {isRunning ? (
-                    <span className="w-2 h-2 rounded-full bg-[#F27A24] animate-ping" />
+                    <Icon name="refresh" size={16} className="animate-spin" />
                   ) : isCurrent ? (
-                    <span className="text-[10px] font-mono text-[#F27A24] font-bold">Active</span>
+                    <span className="text-[13px] font-semibold">On</span>
                   ) : null}
-                </div>
-
-                <p className="text-xs font-semibold text-foreground tracking-tight break-words">{mode.name}</p>
-                <p className="text-[10px] text-muted-taupe line-clamp-2 mt-0.5 font-medium">{mode.detail}</p>
+                </span>
+                <span>
+                  <span className="block break-words text-[15px] font-semibold">{mode.name}</span>
+                  <span className={cn("line-clamp-2 text-[13px] leading-snug", isCurrent ? "text-white" : "text-ink-muted")}>{mode.detail}</span>
+                </span>
               </button>
             );
           })}
         </div>
       )}
 
-      <p role="status" className={cn("px-1 text-[11px] font-mono text-muted-taupe", message && "mt-2")}>
+      <p role="status" className={cn("text-[13px] text-ink-muted", message && "mt-2")}>
         {message}
       </p>
     </div>

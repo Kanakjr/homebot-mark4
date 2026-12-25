@@ -43,16 +43,16 @@ function TempBar({
 
   return (
     <div className="space-y-1">
-      <div className="flex items-center justify-between text-[11px]">
-        <span className="text-subtle-taupe">{label}</span>
-        <span className="font-mono text-foreground font-medium">
+      <div className="flex items-center justify-between text-[13px]">
+        <span className="text-ink-muted">{label}</span>
+        <span className="font-medium tabular-nums text-ink">
           {current}&deg;C
           {target > 0 && (
-            <span className="text-muted-taupe"> / {target}&deg;C</span>
+            <span className="text-ink-muted"> / {target}&deg;C</span>
           )}
         </span>
       </div>
-      <div className="relative h-1.5 rounded-full bg-elevated border border-border/50 overflow-hidden">
+      <div className="relative h-1.5 rounded-full bg-track overflow-hidden">
         <motion.div
           className="absolute inset-y-0 left-0 rounded-full"
           style={{ backgroundColor: color }}
@@ -62,7 +62,7 @@ function TempBar({
         />
         {targetPct > 0 && (
           <div
-            className="absolute top-0 h-full w-0.5 bg-white/40"
+            className="absolute top-0 h-full w-0.5 bg-ink"
             style={{ left: `${targetPct}%` }}
           />
         )}
@@ -127,20 +127,20 @@ export default function PrinterWidget({ config, entities }: PrinterWidgetProps) 
         <div className="flex items-center gap-2">
           <span className={cn(
             "h-2 w-2 rounded-full",
-            !isOnline ? "bg-red-500" : isPrinting ? "bg-green-400 animate-pulse" : "bg-neutral-500",
+            !isOnline ? "bg-danger" : isPrinting ? "bg-ok" : "bg-ink-muted",
           )} />
-          <span className="text-xs font-mono uppercase tracking-wide text-neutral-400">
+          <span className="text-[13px] font-semibold capitalize">
             {status}
           </span>
         </div>
         {filament && (
-          <span className="text-[10px] text-neutral-500">{filament}</span>
+          <span className="text-[13px] text-ink-muted">{filament}</span>
         )}
       </div>
 
       {/* Camera feed */}
       <div
-        className="relative aspect-video rounded-lg overflow-hidden bg-black/50 cursor-pointer group"
+        className="group relative aspect-video cursor-pointer overflow-hidden rounded-tile bg-track"
         onClick={() => { if (!live) refreshSnapshot(); }}
       >
         {live ? (
@@ -157,13 +157,13 @@ export default function PrinterWidget({ config, entities }: PrinterWidgetProps) 
             onError={() => setImgError(true)}
           />
         ) : (
-          <div className="flex h-full items-center justify-center text-xs text-neutral-600">
+          <div className="flex h-full items-center justify-center text-[13px] text-ink-muted">
             {snapshotLoading ? "Loading..." : "No snapshot"}
           </div>
         )}
         {!live && (
           <div className="absolute inset-0 flex items-center justify-center bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity">
-            <svg viewBox="0 0 24 24" className="h-6 w-6 text-white/70" fill="none" stroke="currentColor" strokeWidth={2}>
+            <svg viewBox="0 0 24 24" className="h-6 w-6 text-ink" fill="none" stroke="currentColor" strokeWidth={2}>
               <path d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
               <path d="M16 12l-4-3v6l4-3z" fill="currentColor" />
             </svg>
@@ -172,26 +172,24 @@ export default function PrinterWidget({ config, entities }: PrinterWidgetProps) 
         <button
           onClick={(e) => { e.stopPropagation(); setLive((v) => !v); }}
           className={cn(
-            "absolute top-2 right-2 rounded px-2 py-0.5 text-[10px] font-mono transition-colors",
-            live
-              ? "bg-green-500/30 text-green-400"
-              : "bg-white/10 text-neutral-500 opacity-0 group-hover:opacity-100",
+            "chip absolute right-2 top-2 !min-h-11",
+            !live && "lg:opacity-0 lg:focus-visible:opacity-100 lg:group-hover:opacity-100",
           )}
         >
-          {live ? "LIVE" : "Live"}
+          {live ? "Live on" : "Live"}
         </button>
       </div>
 
       {/* Progress bar (only when printing) */}
       {isPrinting && (
         <div className="space-y-1">
-          <div className="flex items-center justify-between text-[11px]">
-            <span className="text-subtle-taupe">Progress</span>
-            <span className="font-mono text-[#F27A24] font-bold">{progress}%</span>
+          <div className="flex items-center justify-between text-[13px]">
+            <span className="text-ink-muted">Progress</span>
+            <span className="font-semibold tabular-nums">{progress}%</span>
           </div>
-          <div className="relative h-2 rounded-full bg-elevated border border-border/50 overflow-hidden">
+          <div className="relative h-2 rounded-full bg-track overflow-hidden">
             <motion.div
-              className="absolute inset-y-0 left-0 rounded-full bg-[#F27A24]"
+              className="absolute inset-y-0 left-0 rounded-full bg-grad-now"
               initial={{ width: 0 }}
               animate={{ width: `${progress}%` }}
               transition={{ duration: 0.8 }}
@@ -202,25 +200,25 @@ export default function PrinterWidget({ config, entities }: PrinterWidgetProps) 
 
       {/* Stats grid */}
       <div className="grid grid-cols-3 gap-2">
-        <div className="rounded-xl bg-elevated border border-border/60 p-2 text-center">
-          <p className="text-[10px] text-subtle-taupe font-medium">Time Left</p>
-          <p className="text-xs font-mono font-semibold text-foreground">{remainingStr}</p>
+        <div className="tile !p-2 text-center">
+          <p className="text-[13px] text-ink-muted font-medium">Time Left</p>
+          <p className="text-[13px] tabular-nums font-semibold text-foreground">{remainingStr}</p>
         </div>
-        <div className="rounded-xl bg-elevated border border-border/60 p-2 text-center">
-          <p className="text-[10px] text-subtle-taupe font-medium">Layer</p>
-          <p className="text-xs font-mono font-semibold text-foreground">
+        <div className="tile !p-2 text-center">
+          <p className="text-[13px] text-ink-muted font-medium">Layer</p>
+          <p className="text-[13px] tabular-nums font-semibold text-foreground">
             {currentLayer}{totalLayers > 0 ? `/${totalLayers}` : ""}
           </p>
         </div>
-        <div className="rounded-xl bg-elevated border border-border/60 p-2 text-center">
-          <p className="text-[10px] text-subtle-taupe font-medium">Weight</p>
-          <p className="text-xs font-mono font-semibold text-foreground">{weight}g</p>
+        <div className="tile !p-2 text-center">
+          <p className="text-[13px] text-ink-muted font-medium">Weight</p>
+          <p className="text-[13px] tabular-nums font-semibold text-foreground">{weight}g</p>
         </div>
       </div>
 
       {/* Temperature bars */}
-      <TempBar label="Nozzle" current={nozzleTemp} target={nozzleTarget} maxTemp={300} color="#f97316" />
-      <TempBar label="Bed" current={bedTemp} target={bedTarget} maxTemp={120} color="#3b82f6" />
+      <TempBar label="Nozzle" current={nozzleTemp} target={nozzleTarget} maxTemp={300} color="var(--hb-now-bottom)" />
+      <TempBar label="Bed" current={bedTemp} target={bedTarget} maxTemp={120} color="var(--hb-accent)" />
     </div>
   );
 }

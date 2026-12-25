@@ -121,7 +121,7 @@ export const catalog = defineCatalog(schema, {
         entity_id: z.string(),
         brightness: z.number().nullable(),
       }),
-      description: "Set light brightness (0-255).",
+      description: "Set light brightness, in percent (1-100).",
     },
     set_climate: {
       params: z.object({

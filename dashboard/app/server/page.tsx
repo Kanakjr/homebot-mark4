@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
-import { BlurFade } from "@/components/magicui/blur-fade";
+import { Card, CardTitle, Empty, Icon, PageHeader, Segmented } from "@/components/ui";
 import {
   getServerContainers,
   getServerTunnel,
@@ -10,6 +10,7 @@ import {
   removeTunnelRoute,
 } from "@/lib/api";
 import { cn } from "@/lib/utils";
+import { readableWhen } from "@/lib/display";
 import type { ServerContainer, TunnelRoute, BackupStatus, BackupArchive } from "@/lib/types";
 
 type TabId = "containers" | "tunnel" | "backups";
@@ -21,100 +22,68 @@ const TABS: { id: TabId; label: string }[] = [
 ];
 
 function StatusDot({ status, health }: { status: string; health: string | null }) {
-  let color = "bg-neutral-500";
+  let color = "bg-ink-muted";
   let title = status;
 
   if (status === "running") {
-    if (health === "healthy") {
-      color = "bg-emerald-400";
-      title = "healthy";
-    } else if (health === "unhealthy") {
-      color = "bg-red-400";
+    color = "bg-ok";
+    title = "running";
+    if (health === "healthy") title = "healthy";
+    else if (health === "unhealthy") {
+      color = "bg-danger";
       title = "unhealthy";
     } else if (health === "starting") {
-      color = "bg-amber-400 animate-pulse";
+      color = "bg-warn animate-pulse";
       title = "starting";
-    } else {
-      color = "bg-emerald-400/60";
-      title = "running";
     }
   } else if (status === "exited" || status === "dead") {
-    color = "bg-red-400";
+    color = "bg-danger";
   } else if (status === "paused") {
-    color = "bg-amber-400";
+    color = "bg-warn";
   }
 
-  return (
-    <span title={title} className={cn("inline-block h-2 w-2 rounded-full shrink-0", color)} />
-  );
+  return <span role="img" aria-label={title} title={title} className={cn("inline-block h-2.5 w-2.5 shrink-0 rounded-full", color)} />;
 }
 
-function ContainerCard({
-  container,
-  publicUrl,
-}: {
-  container: ServerContainer;
-  publicUrl: string | null;
-}) {
+const linkClass = "inline-flex min-h-11 items-center gap-1.5 text-tint hover:underline";
+
+function ContainerRow({ container, publicUrl }: { container: ServerContainer; publicUrl: string | null }) {
   const hostPorts = Object.values(container.ports).filter(Boolean);
   const imageName = container.image.split("/").pop()?.split(":")[0] || container.image;
 
   return (
-    <div className="rounded-2xl border border-border bg-card p-4 hover:border-border/80 transition-colors shadow-xs flex flex-col gap-2.5">
-      <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2 min-w-0">
+    <li className="py-2">
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-2.5">
           <StatusDot status={container.status} health={container.health} />
-          <span className="text-sm font-semibold text-foreground truncate">
-            {container.name}
-          </span>
+          <span className="truncate text-[15px] font-semibold">{container.name}</span>
         </div>
-        {container.uptime ? (
-          <span className="text-[10px] text-muted-taupe font-mono shrink-0">{container.uptime}</span>
-        ) : (
-          <span className="text-[10px] text-red-500 font-mono font-medium shrink-0">{container.status}</span>
-        )}
+        <span className={cn("shrink-0 text-[13px]", container.status === "running" && container.health !== "unhealthy" ? "text-ink-muted" : "text-danger")}>
+          {container.status !== "running"
+            ? container.status
+            : [(container.health === "unhealthy" || container.health === "starting") && container.health, container.uptime].filter(Boolean).join(", ") || container.status}
+        </span>
       </div>
 
-      <div className="flex items-center gap-2 flex-wrap">
-        <span className="text-[11px] text-muted-taupe font-mono truncate">{imageName}</span>
-        {hostPorts.length > 0 && (
-          <span className="text-[11px] text-muted-taupe font-mono">
-            {hostPorts.map((p, i) => (
-              <span key={p}>
-                {i > 0 && " "}
-                <a
-                  href={`http://localhost:${p}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-subtle-taupe hover:text-[#F27A24] font-medium transition-colors"
-                >
-                  :{p}
-                </a>
-              </span>
-            ))}
-          </span>
+      <div className="flex min-w-0 flex-wrap items-center gap-x-3 pl-5 text-[13px]">
+        <span className="min-w-0 truncate font-mono text-ink-muted">{imageName}</span>
+        {hostPorts.map((p) => (
+          <a key={p} href={`http://localhost:${p}`} target="_blank" rel="noopener noreferrer" className={cn(linkClass, "min-w-11 font-mono")}>
+            :{p}
+          </a>
+        ))}
+        {publicUrl && (
+          <a href={publicUrl} target="_blank" rel="noopener noreferrer" className={cn(linkClass, "min-w-0 break-all font-mono")}>
+            {publicUrl.replace("https://", "")}
+            <Icon name="external" size={14} />
+          </a>
         )}
       </div>
-
-      {publicUrl && (
-        <a
-          href={publicUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 self-start rounded-full border border-[#F27A24]/20 bg-[#F27A24]/10 px-2.5 py-0.5 text-[10px] text-[#F27A24] font-mono font-medium hover:bg-[#F27A24]/20 transition-colors"
-        >
-          {publicUrl.replace("https://", "")}
-          <svg viewBox="0 0 16 16" fill="currentColor" className="h-2.5 w-2.5">
-            <path d="M6.22 8.72a.75.75 0 0 0 1.06 1.06l5.22-5.22v1.69a.75.75 0 0 0 1.5 0v-3.5a.75.75 0 0 0-.75-.75h-3.5a.75.75 0 0 0 0 1.5h1.69L6.22 8.72Z" />
-            <path d="M3.5 6.75c0-.69.56-1.25 1.25-1.25H7A.75.75 0 0 0 7 4H4.75A2.75 2.75 0 0 0 2 6.75v4.5A2.75 2.75 0 0 0 4.75 14h4.5A2.75 2.75 0 0 0 12 11.25V9a.75.75 0 0 0-1.5 0v2.25c0 .69-.56 1.25-1.25 1.25h-4.5c-.69 0-1.25-.56-1.25-1.25v-4.5Z" />
-          </svg>
-        </a>
-      )}
-    </div>
+    </li>
   );
 }
 
-function TunnelRouteCard({
+function TunnelRouteRow({
   route,
   domain,
   onRemove,
@@ -127,37 +96,43 @@ function TunnelRouteCard({
 }) {
   const sub = route.hostname.replace(`.${domain}`, "");
   const isRemoving = removing === sub;
+  const [confirming, setConfirming] = useState(false);
 
   return (
-    <div className="flex items-center gap-3 rounded-2xl border border-border bg-card px-4 py-3 shadow-xs">
-      <div className="flex-1 min-w-0">
-        <a
-          href={`https://${route.hostname}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-xs text-[#F27A24] hover:underline font-mono font-semibold"
-        >
+    <li className="flex flex-wrap items-center gap-x-3 py-2">
+      <div className="min-w-0 flex-1 basis-48">
+        <a href={`https://${route.hostname}`} target="_blank" rel="noopener noreferrer" className={cn(linkClass, "max-w-full break-all font-mono text-sm font-semibold")}>
           {route.hostname}
         </a>
-        <p className="text-[11px] text-muted-taupe font-mono mt-0.5 truncate">
-          {route.service}
-        </p>
+        <p className="truncate font-mono text-[13px] text-ink-muted">{route.service}</p>
       </div>
-      <button
-        onClick={() => onRemove(sub)}
-        disabled={isRemoving}
-        className={cn(
-          "shrink-0 rounded-full px-3 py-1 text-xs font-mono font-medium transition-colors",
-          isRemoving
-            ? "text-muted-taupe cursor-not-allowed"
-            : "text-red-500 hover:bg-red-500/10",
-        )}
-      >
-        {isRemoving ? "..." : "Remove"}
-      </button>
-    </div>
+      {confirming && !isRemoving ? (
+        <div role="group" aria-label={`Remove ${route.hostname}?`} className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-1">
+          <span className="min-w-0 break-all text-[13px]">Remove {route.hostname}?</span>
+          <button
+            type="button"
+            onClick={() => {
+              setConfirming(false);
+              onRemove(sub);
+            }}
+            className="btn shrink-0 !bg-danger/10 !text-danger"
+          >
+            Remove
+          </button>
+          <button type="button" autoFocus onClick={() => setConfirming(false)} className="btn-quiet shrink-0">
+            Cancel
+          </button>
+        </div>
+      ) : (
+        <button type="button" onClick={() => setConfirming(true)} disabled={isRemoving} aria-label={`Remove ${route.hostname}`} className="btn-quiet ml-auto shrink-0 !text-danger">
+          {isRemoving ? "..." : "Remove"}
+        </button>
+      )}
+    </li>
   );
 }
+
+const fieldClass = "h-11 w-full min-w-0 rounded-tile border border-border bg-track px-3 font-mono text-sm text-ink placeholder:text-ink-muted";
 
 function AddRouteForm({
   domain,
@@ -187,48 +162,24 @@ function AddRouteForm({
   };
 
   return (
-    <div className="rounded-2xl border border-border bg-card p-5 space-y-3 shadow-xs">
-      <h3 className="text-xs font-semibold text-foreground uppercase tracking-wider font-mono">Add Route</h3>
-      <div className="flex flex-col gap-2.5 sm:flex-row">
-        <div className="flex items-center gap-0 flex-1">
-          <input
-            value={sub}
-            onChange={(e) => setSub(e.target.value)}
-            placeholder="subdomain"
-            className="w-full rounded-l-full border border-r-0 border-border bg-elevated px-3.5 py-2 text-xs text-foreground placeholder:text-muted-taupe outline-none focus:border-[#F27A24] font-mono shadow-xs"
-          />
-          <span className="border border-l-0 border-border bg-card/80 px-3 py-2 text-xs text-muted-taupe font-mono rounded-r-full whitespace-nowrap shadow-xs">
-            .{domain}
-          </span>
+    <Card>
+      <CardTitle>Add a route</CardTitle>
+      <div className="flex flex-col gap-2 lg:flex-row lg:items-center">
+        <div className="flex min-w-0 flex-1 items-center gap-2">
+          <input aria-label="Subdomain" value={sub} onChange={(e) => setSub(e.target.value)} placeholder="subdomain" className={fieldClass} />
+          <span className="shrink-0 font-mono text-[13px] text-ink-muted">.{domain}</span>
         </div>
-        <input
-          value={svc}
-          onChange={(e) => setSvc(e.target.value)}
-          placeholder="http://container:port"
-          className="flex-1 rounded-full border border-border bg-elevated px-3.5 py-2 text-xs text-foreground placeholder:text-muted-taupe outline-none focus:border-[#F27A24] font-mono shadow-xs"
-        />
-        <button
-          onClick={handleAdd}
-          disabled={adding || !sub.trim() || !svc.trim()}
-          className="shrink-0 rounded-full bg-[#F27A24] px-5 py-2 text-xs font-mono font-semibold text-white hover:bg-[#e06816] transition-all disabled:opacity-40 disabled:cursor-not-allowed shadow-xs"
-        >
+        <input aria-label="Service address" value={svc} onChange={(e) => setSvc(e.target.value)} placeholder="http://container:port" className={cn(fieldClass, "lg:flex-1")} />
+        <button type="button" onClick={handleAdd} disabled={adding || !sub.trim() || !svc.trim()} className="btn-main shrink-0">
           {adding ? "Adding..." : "Add"}
         </button>
       </div>
-      {error && <p className="text-xs text-red-500 font-mono">{error}</p>}
-    </div>
-  );
-}
-
-function ArchiveRow({ archive }: { archive: BackupArchive }) {
-  return (
-    <div className="flex items-center justify-between gap-2 rounded-xl border border-border bg-elevated/50 px-3 py-2 shadow-xs">
-      <span className="text-xs text-foreground font-mono font-medium truncate">{archive.name}</span>
-      <div className="flex items-center gap-3 shrink-0">
-        <span className="text-[11px] text-muted-taupe font-mono">{archive.date}</span>
-        <span className="text-[11px] text-subtle-taupe font-mono font-medium">{archive.size}</span>
-      </div>
-    </div>
+      {error && (
+        <p role="alert" className="mt-2 text-sm text-danger">
+          {error}
+        </p>
+      )}
+    </Card>
   );
 }
 
@@ -244,32 +195,25 @@ function BackupCard({
   archives?: BackupArchive[];
 }) {
   return (
-    <div className="rounded-2xl border border-border bg-card p-5 space-y-3.5 shadow-xs">
-      <div className="flex items-center justify-between">
-        <h3 className="text-sm font-semibold text-foreground">{title}</h3>
-        {size && (
-          <span className="text-xs text-muted-taupe font-mono font-medium">{size}</span>
-        )}
-      </div>
-      <div className="flex items-center gap-2">
-        <span
-          className={cn(
-            "inline-block h-2 w-2 rounded-full shrink-0",
-            lastRun ? "bg-emerald-500" : "bg-neutral-500",
-          )}
-        />
-        <span className="text-xs text-subtle-taupe font-mono">
-          {lastRun ?? "Never run"}
-        </span>
-      </div>
+    <Card>
+      <CardTitle right={size}>{title}</CardTitle>
+      <p className="flex items-center gap-2.5 text-[15px]">
+        <span aria-hidden="true" className={cn("inline-block h-2.5 w-2.5 shrink-0 rounded-full", lastRun ? "bg-ok" : "bg-ink-muted")} />
+        <span className="min-w-0 break-words">{lastRun ? readableWhen(lastRun) : "Never run"}</span>
+      </p>
       {archives && archives.length > 0 && (
-        <div className="space-y-1.5 pt-1">
+        <ul className="mt-3 divide-y divide-border">
           {archives.map((a) => (
-            <ArchiveRow key={a.name} archive={a} />
+            <li key={a.name} className="py-2">
+              <p className="truncate font-mono text-[13px]">{a.name}</p>
+              <p className="text-[13px] text-ink-muted">
+                {readableWhen(a.date)}, {a.size}
+              </p>
+            </li>
           ))}
-        </div>
+        </ul>
       )}
-    </div>
+    </Card>
   );
 }
 
@@ -349,162 +293,72 @@ export default function ServerPage() {
   const healthyCount = containers.filter((c) => c.health === "healthy").length;
 
   return (
-    <div className="p-4 sm:p-6 lg:p-8 space-y-6 max-w-7xl mx-auto pb-28">
-      <BlurFade delay={0}>
-        <div className="pb-3 border-b border-border">
-          <h1 className="text-xl sm:text-2xl font-bold text-foreground">
-            Server
-          </h1>
-          <p className="text-xs sm:text-sm text-subtle-taupe">
-            Docker containers, Cloudflare Tunnel routes, and backups
-          </p>
-        </div>
-      </BlurFade>
-
-      {/* Tab bar */}
-      <div className="flex gap-1.5 overflow-x-auto pb-1">
-        {TABS.map((tab) => (
-          <button
-            key={tab.id}
-            onClick={() => setActiveTab(tab.id)}
-            className={cn(
-              "rounded-full px-3.5 py-1.5 text-xs font-mono font-medium transition-all whitespace-nowrap shadow-xs",
-              activeTab === tab.id
-                ? "bg-[#F27A24] text-white font-semibold"
-                : "bg-card border border-border text-subtle-taupe hover:text-foreground hover:bg-hover",
-            )}
-          >
-            {tab.label}
-          </button>
-        ))}
-      </div>
+    <div className="mx-auto max-w-7xl space-y-4">
+      <PageHeader
+        title="Server"
+        right={
+          <Segmented
+            label="Section"
+            options={TABS.map((t) => ({ value: t.id, label: t.label }))}
+            value={activeTab}
+            onChange={setActiveTab}
+            className="w-full sm:w-80"
+          />
+        }
+      />
 
       {loading ? (
-        <div className="flex items-center justify-center py-20 text-muted-taupe font-mono text-sm animate-pulse">
-          Loading server status...
-        </div>
+        <Empty message="Loading server status..." />
       ) : (
         <>
-          {/* --- Containers Tab --- */}
           {activeTab === "containers" && (
-            <BlurFade delay={0.05}>
-              <div className="space-y-4">
-                <div className="flex items-center justify-between flex-wrap gap-2">
-                  <h2 className="text-sm font-semibold text-foreground uppercase tracking-wider font-mono">
-                    Containers
-                  </h2>
-                  <div className="flex items-center gap-3 text-xs font-mono text-muted-taupe">
-                    <span className="flex items-center gap-1.5">
-                      <span className="inline-block h-2 w-2 rounded-full bg-emerald-500" />
-                      {healthyCount} healthy
-                    </span>
-                    <span className="flex items-center gap-1.5">
-                      <span className="inline-block h-2 w-2 rounded-full bg-emerald-500/60" />
-                      {runningCount} running
-                    </span>
-                    <span>{containers.length} total</span>
-                  </div>
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
-                  {containers.map((c) => (
-                    <ContainerCard
-                      key={c.name}
-                      container={c}
-                      publicUrl={containerPublicUrls.get(c.name) || null}
-                    />
-                  ))}
-                </div>
-              </div>
-            </BlurFade>
+            <Card>
+              <CardTitle right={`${healthyCount} healthy, ${runningCount} running, ${containers.length} in all`}>Containers</CardTitle>
+              <ul className="divide-y divide-border">
+                {containers.map((c) => (
+                  <ContainerRow key={c.name} container={c} publicUrl={containerPublicUrls.get(c.name) || null} />
+                ))}
+              </ul>
+            </Card>
           )}
 
-          {/* --- Tunnel Tab --- */}
           {activeTab === "tunnel" && (
-            <BlurFade delay={0.05}>
-              <div className="space-y-4">
-                <div className="flex items-center justify-between">
-                  <h2 className="text-sm font-semibold text-foreground uppercase tracking-wider font-mono">
-                    Tunnel Routes
-                  </h2>
-                  <span className="text-xs font-mono text-muted-taupe">
-                    {routes.length} published
-                  </span>
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
+            <>
+              <Card>
+                <CardTitle right={`${routes.length} published`}>Tunnel routes</CardTitle>
+                <ul className="divide-y divide-border">
                   {routes.map((r) => (
-                    <TunnelRouteCard
-                      key={r.hostname}
-                      route={r}
-                      domain={domain}
-                      onRemove={handleRemoveRoute}
-                      removing={removing}
-                    />
+                    <TunnelRouteRow key={r.hostname} route={r} domain={domain} onRemove={handleRemoveRoute} removing={removing} />
                   ))}
-                </div>
-                <div className="pt-2">
-                  <AddRouteForm domain={domain} onAdd={handleAddRoute} />
-                </div>
-              </div>
-            </BlurFade>
+                </ul>
+              </Card>
+              <AddRouteForm domain={domain} onAdd={handleAddRoute} />
+            </>
           )}
 
-          {/* --- Backups Tab --- */}
           {activeTab === "backups" && (
-            <BlurFade delay={0.05}>
-              <div className="space-y-4">
-                <div className="flex items-center justify-between">
-                  <h2 className="text-sm font-semibold text-foreground uppercase tracking-wider font-mono">
-                    Backup Status
-                  </h2>
-                  {backups && (
-                    <span className="text-xs text-muted-taupe font-mono">
-                      Updated {backups.last_updated.replace("T", " ")}
-                    </span>
-                  )}
+            <>
+              {!backups ? (
+                <Card>
+                  <Empty message={<>No backup data yet. Run <code className="font-mono text-ink">homeserver backup</code> to make it.</>} />
+                </Card>
+              ) : (
+                <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-3">
+                  <BackupCard title="Local archives" lastRun={backups.local.last_run} archives={backups.local.archives} />
+                  <BackupCard title="Google Drive mirror" lastRun={backups.gdrive_mirror.last_sync} size={backups.gdrive_mirror.size} />
+                  <BackupCard
+                    title="Google Drive snapshots"
+                    lastRun={backups.gdrive_snapshots.snapshots.length > 0 ? backups.gdrive_snapshots.snapshots[0].date : null}
+                    archives={backups.gdrive_snapshots.snapshots}
+                  />
                 </div>
-
-                {!backups ? (
-                  <div className="rounded-2xl border border-dashed border-border bg-card/40 p-8 text-center">
-                    <p className="text-sm text-subtle-taupe">
-                      No backup data yet. Run{" "}
-                      <code className="text-xs bg-elevated px-2 py-0.5 rounded-md font-mono text-foreground border border-border">
-                        homeserver backup
-                      </code>{" "}
-                      to generate status.
-                    </p>
-                  </div>
-                ) : (
-                  <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-                    <BackupCard
-                      title="Local Archives"
-                      lastRun={backups.local.last_run}
-                      archives={backups.local.archives}
-                    />
-                    <BackupCard
-                      title="Google Drive Mirror"
-                      lastRun={backups.gdrive_mirror.last_sync}
-                      size={backups.gdrive_mirror.size}
-                    />
-                    <BackupCard
-                      title="Google Drive Snapshots"
-                      lastRun={
-                        backups.gdrive_snapshots.snapshots.length > 0
-                          ? backups.gdrive_snapshots.snapshots[0].date
-                          : null
-                      }
-                      archives={backups.gdrive_snapshots.snapshots}
-                    />
-                  </div>
-                )}
-
-                <div className="rounded-2xl border border-border bg-card/60 px-4 py-3 shadow-xs">
-                  <p className="text-xs text-subtle-taupe font-mono">
-                    Daily rsync at 3:00 AM &middot; Weekly snapshot Sun 2:00 AM &middot; Trigger manually via{" "}
-                    <code className="text-[#F27A24] font-semibold">homeserver backup</code>
-                  </p>
-                </div>
-              </div>
-            </BlurFade>
+              )}
+              <p className="text-[13px] text-ink-muted">
+                {backups && `Updated ${readableWhen(backups.last_updated)}. `}
+                Daily copy at 3:00 AM, weekly snapshot on Sunday at 2:00 AM. To run one by hand:{" "}
+                <code className="font-mono text-ink">homeserver backup</code>
+              </p>
+            </>
           )}
         </>
       )}

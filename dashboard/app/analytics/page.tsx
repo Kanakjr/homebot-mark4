@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useState, useMemo, useCallback } from "react";
-import { BlurFade } from "@/components/magicui/blur-fade";
+import { Card, CardTitle, Empty, PageHeader, Segmented, Stat } from "@/components/ui";
 import { getAnalytics } from "@/lib/api";
-import { cn } from "@/lib/utils";
+import { dayLabeler, readableName, shortNumber } from "@/lib/display";
 import type { AnalyticsDataPoint } from "@/lib/types";
 import {
   ResponsiveContainer,
@@ -26,17 +26,11 @@ const TIME_RANGES = [
 ];
 
 const CHART_COLORS = [
-  "#F27A24", "#22c55e", "#3b82f6", "#ec4899",
-  "#8b5cf6", "#f97316", "#14b8a6", "#ef4444",
-  "#6366f1", "#f59e0b", "#10b981", "#60a5fa",
+  "var(--hb-accent)", "var(--hb-ok)", "rgb(var(--hb-violet-rgb))", "var(--hb-now-bottom)",
+  "var(--hb-muted)", "var(--hb-bars-top)", "var(--hb-now-top)", "var(--hb-compare)",
 ];
 
-const SECTION_COLORS: Record<string, string> = {
-  activity: "#F27A24",
-  energy: "#3b82f6",
-  presence: "#22c55e",
-  network: "#8b5cf6",
-};
+const AXIS = { tick: { fontSize: 13, fill: "var(--hb-muted)" }, axisLine: false, tickLine: false } as const;
 
 interface AllMetrics {
   activity: AnalyticsDataPoint[];
@@ -45,17 +39,86 @@ interface AllMetrics {
   network: AnalyticsDataPoint[];
 }
 
-function CustomTooltip({ active, payload, label }: any) {
+function CustomTooltip({ active, payload, label, dayLabel }: any) {
   if (!active || !payload?.length) return null;
   return (
-    <div className="rounded-xl border border-border bg-card/95 px-3.5 py-2.5 text-xs shadow-xl backdrop-blur-md">
-      <p className="mb-1 text-subtle-taupe font-medium">{label}</p>
+    <div className="card !rounded-tile !p-3 text-[13px] shadow-pop">
+      <p className="mb-1 text-ink-muted">{dayLabel ? dayLabel(label) : label}</p>
       {payload.map((p: any) => (
-        <p key={p.dataKey} style={{ color: p.color }} className="font-mono text-[11px]">
-          {p.name}: {typeof p.value === "number" ? p.value.toLocaleString(undefined, { maximumFractionDigits: 1 }) : p.value}
+        <p key={p.dataKey} className="flex items-center justify-between gap-4 tabular-nums">
+          <span className="flex items-center gap-1.5">
+            <span className="h-2 w-2 rounded-full" style={{ backgroundColor: p.color }} />
+            {p.name}
+          </span>
+          <span className="font-semibold">
+            {typeof p.value === "number" ? p.value.toLocaleString(undefined, { maximumFractionDigits: 1 }) : p.value}
+          </span>
         </p>
       ))}
     </div>
+  );
+}
+
+function Legend({ series }: { series: string[] }) {
+  return (
+    <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
+      {series.map((name, i) => (
+        <li key={name} className="flex items-center gap-1.5 text-[13px] text-ink-muted">
+          <span className="h-2 w-4 rounded-full" style={{ backgroundColor: CHART_COLORS[i % CHART_COLORS.length] }} />
+          {readableName(name)}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function AreaPlot({ data, series, id, width }: { data: any[]; series: string[]; id: string; width: number }) {
+  const dayLabel = dayLabeler(data.map((d) => d.day));
+  return (
+    <ResponsiveContainer width="100%" height="100%">
+      <AreaChart data={data} margin={{ left: 0, right: 8, top: 8 }}>
+        <defs>
+          {series.map((name, i) => (
+            <linearGradient key={name} id={`${id}-grad-${i}`} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor={CHART_COLORS[i % CHART_COLORS.length]} stopOpacity={0.25} />
+              <stop offset="100%" stopColor={CHART_COLORS[i % CHART_COLORS.length]} stopOpacity={0.02} />
+            </linearGradient>
+          ))}
+        </defs>
+        <CartesianGrid vertical={false} stroke="var(--hb-line)" />
+        <XAxis dataKey="day" tickFormatter={dayLabel} {...AXIS} interval="preserveStartEnd" minTickGap={16} />
+        <YAxis {...AXIS} width={width} tickFormatter={shortNumber} />
+        <Tooltip content={<CustomTooltip dayLabel={dayLabel} />} cursor={{ stroke: "var(--hb-muted)" }} />
+        {series.map((s, i) => (
+          <Area key={s} type="monotone" dataKey={s} name={readableName(s)} stroke={CHART_COLORS[i % CHART_COLORS.length]} fill={`url(#${id}-grad-${i})`} strokeWidth={2} dot={false} connectNulls isAnimationActive={false} />
+        ))}
+      </AreaChart>
+    </ResponsiveContainer>
+  );
+}
+
+function BarPlot({ data, series, stacked }: { data: any[]; series: string[]; stacked?: boolean }) {
+  const dayLabel = dayLabeler(data.map((d) => d.day));
+  return (
+    <ResponsiveContainer width="100%" height="100%">
+      <BarChart data={data} margin={{ left: 0, right: 8, top: 8 }}>
+        <CartesianGrid vertical={false} stroke="var(--hb-line)" />
+        <XAxis dataKey="day" tickFormatter={dayLabel} {...AXIS} interval="preserveStartEnd" minTickGap={16} />
+        <YAxis {...AXIS} width={40} tickFormatter={shortNumber} />
+        <Tooltip content={<CustomTooltip dayLabel={dayLabel} />} cursor={{ fill: "var(--hb-track)" }} />
+        {series.map((s, i) => (
+          <Bar
+            key={s}
+            dataKey={s}
+            name={readableName(s)}
+            stackId={stacked ? "a" : undefined}
+            fill={CHART_COLORS[i % CHART_COLORS.length]}
+            radius={!stacked || i === series.length - 1 ? [6, 6, 0, 0] : undefined}
+            isAnimationActive={false}
+          />
+        ))}
+      </BarChart>
+    </ResponsiveContainer>
   );
 }
 
@@ -68,7 +131,7 @@ function useActivityChart(data: AnalyticsDataPoint[]) {
       byDay.get(d.day)![d.domain] = (byDay.get(d.day)![d.domain] || 0) + (d.events || 0);
     }
     const chartData = Array.from(byDay.entries())
-      .map(([day, domains]) => ({ day: day.slice(5), ...domains }))
+      .map(([day, domains]) => ({ day, ...domains }))
       .sort((a, b) => a.day.localeCompare(b.day));
 
     const keys = new Set<string>();
@@ -98,7 +161,7 @@ function useEntityChart(data: AnalyticsDataPoint[], valueKey: "avg" | "transitio
       byDay.get(d.day)![key] = (byDay.get(d.day)![key] || 0) + ((d as any)[valueKey] || 0);
     }
     const chartData = Array.from(byDay.entries())
-      .map(([day, values]) => ({ day: day.slice(5), ...values }))
+      .map(([day, values]) => ({ day, ...values }))
       .sort((a, b) => a.day.localeCompare(b.day));
 
     const keys = new Set<string>();
@@ -110,99 +173,17 @@ function useEntityChart(data: AnalyticsDataPoint[], valueKey: "avg" | "transitio
   }, [data, valueKey]);
 }
 
-function ActivityChartCard({ data }: { data: AnalyticsDataPoint[] }) {
-  const { chartData, series } = useActivityChart(data);
-  if (!chartData.length) return <EmptyChart />;
-  return (
-    <ResponsiveContainer width="100%" height="100%">
-      <BarChart data={chartData}>
-        <CartesianGrid strokeDasharray="3 3" stroke="currentColor" className="text-border/40" />
-        <XAxis dataKey="day" tick={{ fontSize: 10, fill: "#888" }} axisLine={false} tickLine={false} />
-        <YAxis tick={{ fontSize: 10, fill: "#888" }} axisLine={false} tickLine={false} width={35} />
-        <Tooltip content={<CustomTooltip />} />
-        {series.map((d, i) => (
-          <Bar key={d} dataKey={d} name={d} stackId="a" fill={CHART_COLORS[i % CHART_COLORS.length]} radius={i === series.length - 1 ? [4, 4, 0, 0] : undefined} />
-        ))}
-      </BarChart>
-    </ResponsiveContainer>
-  );
-}
-
-function GradientAreaChart({ data, series, id }: { data: any[]; series: string[]; id: string }) {
-  if (!data.length) return <EmptyChart />;
-  return (
-    <ResponsiveContainer width="100%" height="100%">
-      <AreaChart data={data}>
-        <defs>
-          {series.map((name, i) => (
-            <linearGradient key={name} id={`${id}-grad-${i}`} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor={CHART_COLORS[i % CHART_COLORS.length]} stopOpacity={0.35} />
-              <stop offset="100%" stopColor={CHART_COLORS[i % CHART_COLORS.length]} stopOpacity={0} />
-            </linearGradient>
-          ))}
-        </defs>
-        <CartesianGrid strokeDasharray="3 3" stroke="currentColor" className="text-border/40" />
-        <XAxis dataKey="day" tick={{ fontSize: 10, fill: "#888" }} axisLine={false} tickLine={false} />
-        <YAxis tick={{ fontSize: 10, fill: "#888" }} axisLine={false} tickLine={false} width={35} />
-        <Tooltip content={<CustomTooltip />} />
-        {series.map((s, i) => (
-          <Area key={s} type="monotone" dataKey={s} name={s} stroke={CHART_COLORS[i % CHART_COLORS.length]} fill={`url(#${id}-grad-${i})`} strokeWidth={2} dot={false} connectNulls />
-        ))}
-      </AreaChart>
-    </ResponsiveContainer>
-  );
-}
-
-function PresenceChartCard({ data }: { data: AnalyticsDataPoint[] }) {
-  const { chartData, series } = useEntityChart(data, "transitions");
-  if (!chartData.length) return <EmptyChart />;
-  return (
-    <ResponsiveContainer width="100%" height="100%">
-      <BarChart data={chartData}>
-        <CartesianGrid strokeDasharray="3 3" stroke="currentColor" className="text-border/40" />
-        <XAxis dataKey="day" tick={{ fontSize: 10, fill: "#888" }} axisLine={false} tickLine={false} />
-        <YAxis tick={{ fontSize: 10, fill: "#888" }} axisLine={false} tickLine={false} width={35} />
-        <Tooltip content={<CustomTooltip />} />
-        {series.map((s, i) => (
-          <Bar key={s} dataKey={s} name={s} fill={CHART_COLORS[i % CHART_COLORS.length]} radius={[4, 4, 0, 0]} />
-        ))}
-      </BarChart>
-    </ResponsiveContainer>
-  );
-}
-
 function EmptyChart() {
-  return (
-    <div className="flex h-full items-center justify-center text-xs text-muted-taupe font-mono">
-      No data recorded
-    </div>
-  );
+  return <Empty message="Nothing recorded." className="h-full" />;
 }
 
-function ChartCard({
-  title,
-  accent,
-  count,
-  children,
-}: {
-  title: string;
-  accent: string;
-  count: number;
-  children: React.ReactNode;
-}) {
+function ChartCard({ title, count, series, children }: { title: string; count: number; series: string[]; children: React.ReactNode }) {
   return (
-    <div className="rounded-2xl border border-border bg-card p-5 shadow-xs flex flex-col">
-      <div className="flex items-center justify-between mb-3">
-        <div className="flex items-center gap-2.5">
-          <span className="inline-block h-2.5 w-2.5 rounded-full" style={{ backgroundColor: accent }} />
-          <h3 className="text-sm font-semibold text-foreground">{title}</h3>
-        </div>
-        <span className="text-[11px] font-mono text-muted-taupe">
-          {count.toLocaleString()} pts
-        </span>
-      </div>
-      <div className="h-48 sm:h-56 flex-1">{children}</div>
-    </div>
+    <Card>
+      <CardTitle right={`${count.toLocaleString()} readings`}>{title}</CardTitle>
+      <div className="h-56">{series.length ? children : <EmptyChart />}</div>
+      <Legend series={series} />
+    </Card>
   );
 }
 
@@ -211,51 +192,32 @@ interface RankedItem {
   value: number;
 }
 
-function TopEntitiesPanel({
-  title,
-  accent,
-  items,
-  unit,
-}: {
-  title: string;
-  accent: string;
-  items: RankedItem[];
-  unit?: string;
-}) {
+function TopEntitiesPanel({ title, items, unit }: { title: string; items: RankedItem[]; unit?: string }) {
   const max = items[0]?.value || 1;
   return (
-    <div className="rounded-2xl border border-border bg-card p-4 shadow-xs">
-      <div className="flex items-center gap-2 mb-3">
-        <span className="inline-block h-2 w-2 rounded-full" style={{ backgroundColor: accent }} />
-        <h3 className="text-xs font-semibold text-foreground uppercase tracking-wider font-mono">{title}</h3>
-      </div>
+    <Card>
+      <CardTitle>{title}</CardTitle>
       {items.length === 0 ? (
-        <p className="text-xs text-muted-taupe font-mono">No data</p>
+        <p className="text-[15px] text-ink-muted">Nothing recorded.</p>
       ) : (
-        <div className="space-y-2.5">
+        <ul className="space-y-3">
           {items.map((item) => (
-            <div key={item.label}>
-              <div className="flex items-center justify-between mb-1">
-                <span className="text-xs text-foreground font-medium truncate mr-2">{item.label}</span>
-                <span className="text-[11px] font-mono text-muted-taupe shrink-0">
+            <li key={item.label}>
+              <div className="mb-1 flex items-baseline justify-between gap-2">
+                <span className="truncate text-[15px]">{readableName(item.label)}</span>
+                <span className="shrink-0 text-[13px] tabular-nums text-ink-muted">
                   {item.value.toLocaleString(undefined, { maximumFractionDigits: 1 })}
                   {unit ? ` ${unit}` : ""}
                 </span>
               </div>
-              <div className="h-1.5 w-full rounded-full bg-elevated overflow-hidden">
-                <div
-                  className="h-full rounded-full transition-all duration-500"
-                  style={{
-                    width: `${Math.max((item.value / max) * 100, 2)}%`,
-                    backgroundColor: accent,
-                  }}
-                />
+              <div className="h-2 overflow-hidden rounded-full bg-track" aria-hidden="true">
+                <div className="h-full rounded-full bg-grad-bars" style={{ width: `${Math.max((item.value / max) * 100, 2)}%` }} />
               </div>
-            </div>
+            </li>
           ))}
-        </div>
+        </ul>
       )}
-    </div>
+    </Card>
   );
 }
 
@@ -347,7 +309,7 @@ function useStats(data: AllMetrics) {
     return {
       totalEvents,
       uniqueEntities: entityIds.size,
-      busiestDay: busiestDay ? busiestDay.slice(5) : "--",
+      busiestDay: busiestDay ? dayLabeler([...allDays])(busiestDay) : "--",
       avgDaily,
     };
   }, [data]);
@@ -392,6 +354,8 @@ export default function AnalyticsPage() {
   const stats = useStats(metrics);
   const { topActivity, topEnergy, topPresence, topNetwork } = useTopEntities(metrics);
 
+  const activityChart = useActivityChart(metrics.activity);
+  const presenceChart = useEntityChart(metrics.presence, "transitions");
   const energyChart = useEntityChart(metrics.energy, "avg");
   const networkChart = useEntityChart(metrics.network, "avg");
 
@@ -402,105 +366,63 @@ export default function AnalyticsPage() {
     metrics.network.length > 0;
 
   return (
-    <div className="p-4 sm:p-6 lg:p-8 space-y-6 max-w-7xl mx-auto pb-28">
-      {/* Header */}
-      <BlurFade delay={0}>
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between pb-3 border-b border-border">
-          <div>
-            <h1 className="text-xl sm:text-2xl font-bold text-foreground">Analytics</h1>
-            <p className="text-xs sm:text-sm text-subtle-taupe">
-              Historical trends and patterns across your smart home
-            </p>
-          </div>
-          <div className="flex gap-1.5 overflow-x-auto pb-1">
-            {TIME_RANGES.map((r) => (
-              <button
-                key={r.hours}
-                onClick={() => setHours(r.hours)}
-                className={cn(
-                  "rounded-full px-3.5 py-1 text-xs font-mono font-medium transition-all shadow-xs",
-                  hours === r.hours
-                    ? "bg-[#F27A24] text-white font-semibold"
-                    : "bg-card border border-border text-subtle-taupe hover:text-foreground hover:bg-hover",
-                )}
-              >
-                {r.label}
-              </button>
-            ))}
-          </div>
-        </div>
-      </BlurFade>
+    <div className="mx-auto max-w-7xl space-y-4">
+      <PageHeader
+        title="Analytics"
+        right={
+          <Segmented
+            label="Time range"
+            options={TIME_RANGES.map((r) => ({ value: String(r.hours), label: r.label }))}
+            value={String(hours)}
+            onChange={(v) => setHours(Number(v))}
+            className="w-full sm:w-80"
+          />
+        }
+      />
 
       {loading && !hasAnyData ? (
-        <div className="flex items-center justify-center py-20 text-muted-taupe font-mono text-sm animate-pulse">
-          Loading analytics...
-        </div>
+        <Empty message="Loading analytics..." />
       ) : !hasAnyData ? (
-        <div className="flex items-center justify-center py-20 text-muted-taupe font-mono text-sm">
-          No data available for this time range. Data accumulates as the backend runs.
-        </div>
+        <Empty message="Nothing recorded in this range yet. It builds up while HomeBot runs." />
       ) : (
         <>
-          {/* Stat cards */}
-          <BlurFade delay={0.05}>
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-              <div className="rounded-2xl border border-border bg-card p-4 shadow-xs">
-                <p className="text-xs text-muted-taupe font-medium">Total Events</p>
-                <p className="mt-1 text-2xl font-bold font-mono text-[#F27A24]">
-                  {stats.totalEvents.toLocaleString()}
-                </p>
-              </div>
-              <div className="rounded-2xl border border-border bg-card p-4 shadow-xs">
-                <p className="text-xs text-muted-taupe font-medium">Unique Entities</p>
-                <p className="mt-1 text-2xl font-bold font-mono text-blue-500">
-                  {stats.uniqueEntities}
-                </p>
-              </div>
-              <div className="rounded-2xl border border-border bg-card p-4 shadow-xs">
-                <p className="text-xs text-muted-taupe font-medium">Most Active Day</p>
-                <p className="mt-1 text-2xl font-bold font-mono text-green-500">
-                  {stats.busiestDay}
-                </p>
-              </div>
-              <div className="rounded-2xl border border-border bg-card p-4 shadow-xs">
-                <p className="text-xs text-muted-taupe font-medium">Avg Daily Events</p>
-                <p className="mt-1 text-2xl font-bold font-mono text-amber-500">
-                  {stats.avgDaily.toLocaleString()}
-                </p>
-              </div>
-            </div>
-          </BlurFade>
+          <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+            <Card>
+              <Stat label="Events" value={stats.totalEvents.toLocaleString()} />
+            </Card>
+            <Card>
+              <Stat label="Things tracked" value={stats.uniqueEntities} />
+            </Card>
+            <Card>
+              <Stat label="Busiest day" value={stats.busiestDay} />
+            </Card>
+            <Card>
+              <Stat label="Events a day" value={stats.avgDaily.toLocaleString()} />
+            </Card>
+          </div>
 
-          {/* 2x2 chart grid */}
-          <BlurFade delay={0.1}>
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-              <ChartCard title="Activity" accent={SECTION_COLORS.activity} count={metrics.activity.length}>
-                <ActivityChartCard data={metrics.activity} />
-              </ChartCard>
-              <ChartCard title="Energy" accent={SECTION_COLORS.energy} count={metrics.energy.length}>
-                <GradientAreaChart data={energyChart.chartData} series={energyChart.series} id="energy" />
-              </ChartCard>
-              <ChartCard title="Presence" accent={SECTION_COLORS.presence} count={metrics.presence.length}>
-                <PresenceChartCard data={metrics.presence} />
-              </ChartCard>
-              <ChartCard title="Network" accent={SECTION_COLORS.network} count={metrics.network.length}>
-                <GradientAreaChart data={networkChart.chartData} series={networkChart.series} id="network" />
-              </ChartCard>
-            </div>
-          </BlurFade>
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+            <ChartCard title="Activity" count={metrics.activity.length} series={activityChart.series}>
+              <BarPlot data={activityChart.chartData} series={activityChart.series} stacked />
+            </ChartCard>
+            <ChartCard title="Energy" count={metrics.energy.length} series={energyChart.series}>
+              <AreaPlot data={energyChart.chartData} series={energyChart.series} id="energy" width={40} />
+            </ChartCard>
+            <ChartCard title="Presence" count={metrics.presence.length} series={presenceChart.series}>
+              <BarPlot data={presenceChart.chartData} series={presenceChart.series} />
+            </ChartCard>
+            <ChartCard title="Network" count={metrics.network.length} series={networkChart.series}>
+              <AreaPlot data={networkChart.chartData} series={networkChart.series} id="network" width={48} />
+            </ChartCard>
+          </div>
 
-          {/* Top entities breakdown */}
-          <BlurFade delay={0.15}>
-            <div>
-              <h2 className="text-sm font-semibold text-foreground uppercase tracking-wider font-mono mb-3">Top Entities</h2>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                <TopEntitiesPanel title="Activity" accent={SECTION_COLORS.activity} items={topActivity} unit="events" />
-                <TopEntitiesPanel title="Energy" accent={SECTION_COLORS.energy} items={topEnergy} unit="avg" />
-                <TopEntitiesPanel title="Presence" accent={SECTION_COLORS.presence} items={topPresence} unit="trans." />
-                <TopEntitiesPanel title="Network" accent={SECTION_COLORS.network} items={topNetwork} unit="kB/s" />
-              </div>
-            </div>
-          </BlurFade>
+          <h2 className="card-title pt-2">Top five</h2>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <TopEntitiesPanel title="Activity" items={topActivity} unit="events" />
+            <TopEntitiesPanel title="Energy" items={topEnergy} unit="average" />
+            <TopEntitiesPanel title="Presence" items={topPresence} unit="changes" />
+            <TopEntitiesPanel title="Network" items={topNetwork} unit="kB/s" />
+          </div>
         </>
       )}
     </div>

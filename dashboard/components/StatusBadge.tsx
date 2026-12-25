@@ -14,21 +14,13 @@ export default function StatusBadge({
   className,
 }: StatusBadgeProps) {
   return (
-    <span
-      className={cn(
-        "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium font-mono",
-        status === "ok" && "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20",
-        status === "error" && "bg-red-500/10 text-red-600 dark:text-red-400 border border-red-500/20",
-        status === "loading" && "bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20",
-        className
-      )}
-    >
+    <span className={cn("chip", className)}>
       <span
         className={cn(
-          "h-1.5 w-1.5 rounded-full",
-          status === "ok" && "bg-emerald-500",
-          status === "error" && "bg-red-500",
-          status === "loading" && "bg-amber-500 animate-pulse"
+          "h-2 w-2 rounded-full",
+          status === "ok" && "bg-ok",
+          status === "error" && "bg-danger",
+          status === "loading" && "bg-warn animate-pulse"
         )}
       />
       {label ?? status}

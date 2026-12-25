@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/ui/Icon";
 import { useState, useRef, useEffect, useCallback } from "react";
 import { editDashboard } from "@/lib/api";
 import type { DashboardConfig } from "@/lib/types";
@@ -87,50 +88,30 @@ export default function DashboardAssistant({ onConfigUpdate }: DashboardAssistan
       {!open && (
         <button
           onClick={() => setOpen(true)}
-          className="fixed bottom-4 right-4 z-50 flex h-12 w-12 items-center justify-center rounded-full bg-cyber-yellow/90 text-black shadow-lg shadow-cyber-yellow/20 hover:bg-cyber-yellow transition-colors sm:bottom-6 sm:right-6"
+          className="fixed bottom-4 right-4 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-grad-selection text-white shadow-pop sm:bottom-6 sm:right-6"
           aria-label="Open dashboard assistant"
         >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={2}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            className="h-5 w-5"
-          >
-            <path d="M12 3l1.912 5.813a2 2 0 001.272 1.278L21 12l-5.816 1.91a2 2 0 00-1.272 1.277L12 21l-1.912-5.813a2 2 0 00-1.272-1.278L3 12l5.816-1.91a2 2 0 001.272-1.277z" />
-          </svg>
+          <Icon name="edit" />
         </button>
       )}
 
       {/* Panel */}
       {open && (
-        <div className="fixed inset-x-0 bottom-0 z-50 flex flex-col border-t border-white/10 bg-neutral-950/95 shadow-2xl backdrop-blur-xl sm:inset-x-auto sm:bottom-6 sm:right-6 sm:w-[380px] sm:rounded-2xl sm:border">
+        <div className="fixed inset-x-0 bottom-0 z-50 flex flex-col border-t border-border bg-card shadow-pop sm:inset-x-auto sm:bottom-6 sm:right-6 sm:w-[380px] sm:rounded-2xl sm:border">
           {/* Header */}
-          <div className="flex items-center justify-between border-b border-white/10 px-4 py-3">
+          <div className="flex items-center justify-between border-b border-border px-4 py-3">
             <div className="flex items-center gap-2">
-              <div className="h-2 w-2 rounded-full bg-cyber-yellow" />
-              <h4 className="text-sm font-medium text-white">
-                Dashboard Editor
+              <div className="h-2 w-2 rounded-full bg-tint" />
+              <h4 className="card-title">
+                Dashboard editor
               </h4>
             </div>
             <button
               onClick={() => setOpen(false)}
-              className="rounded-md p-1 text-neutral-400 hover:text-white transition-colors"
+              className="btn-quiet !p-0"
               aria-label="Close"
             >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth={2}
-                className="h-4 w-4"
-              >
-                <path d="M18 6L6 18M6 6l12 12" />
-              </svg>
+            <Icon name="close" />
             </button>
           </div>
 
@@ -142,12 +123,12 @@ export default function DashboardAssistant({ onConfigUpdate }: DashboardAssistan
                 className={cn(
                   "text-sm leading-relaxed",
                   msg.role === "user"
-                    ? "text-neutral-300 ml-6 text-right"
-                    : "text-neutral-400 mr-6",
+                    ? "text-ink ml-6 text-right"
+                    : "text-ink-muted mr-6",
                 )}
               >
                 {msg.role === "assistant" && (
-                  <span className="text-cyber-yellow text-xs font-medium mr-1">
+                  <span className="mr-1 text-[13px] font-semibold text-tint">
                     AI
                   </span>
                 )}
@@ -155,15 +136,15 @@ export default function DashboardAssistant({ onConfigUpdate }: DashboardAssistan
               </div>
             ))}
             {loading && (
-              <div className="text-xs text-neutral-500 animate-pulse">
-                Thinking...
+              <div className="text-[13px] text-ink-muted">
+                Thinking…
               </div>
             )}
             <div ref={messagesEndRef} />
           </div>
 
           {/* Input */}
-          <div className="border-t border-white/10 px-3 py-3">
+          <div className="border-t border-border px-3 py-3">
             <div className="flex items-center gap-2">
               <input
                 ref={inputRef}
@@ -173,15 +154,12 @@ export default function DashboardAssistant({ onConfigUpdate }: DashboardAssistan
                 onKeyDown={handleKeyDown}
                 disabled={loading}
                 placeholder="Describe dashboard changes..."
-                className="flex-1 rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white placeholder-neutral-500 outline-none focus:border-cyber-yellow/40 transition-colors"
+                className="min-h-11 min-w-0 flex-1 rounded-tile bg-track px-3.5 text-[15px] text-ink placeholder:text-ink-muted"
               />
               <button
                 onClick={handleSend}
                 disabled={loading || !input.trim()}
-                className={cn(
-                  "rounded-lg bg-cyber-yellow/90 px-3 py-2 text-sm font-medium text-black hover:bg-cyber-yellow transition-colors",
-                  (loading || !input.trim()) && "opacity-40 cursor-not-allowed",
-                )}
+                className="btn-main shrink-0"
               >
                 Send
               </button>

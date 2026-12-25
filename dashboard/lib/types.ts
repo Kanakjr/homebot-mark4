@@ -21,6 +21,15 @@ export interface HealthResponse {
   tools_registered: number;
   entities_loaded: number;
   model: string;
+  plugins?: { id: string; name: string; status: string; entity_count: number }[];
+}
+
+export interface CostReport {
+  currency: string;
+  estimate: boolean;
+  total: number;
+  today: number;
+  features: { id: string; usd: number }[];
 }
 
 export interface SpotifyDevice {
@@ -411,35 +420,6 @@ export interface ReportSummary {
     previous_avg_w: number;
     change_pct: number;
   };
-}
-
-// --- Device alias types ---
-
-export interface DeviceAlias {
-  mac: string;
-  alias: string;
-  device_type: string;
-  icon: string;
-  is_presence: boolean;
-}
-
-export interface DeviceAliasesResponse {
-  aliases: DeviceAlias[];
-}
-
-// --- Notification rule types ---
-
-export interface NotificationRule {
-  id: string;
-  name: string;
-  enabled: boolean;
-  rule_type: string;
-  config: Record<string, unknown>;
-  cooldown_seconds: number;
-}
-
-export interface NotificationRulesResponse {
-  rules: NotificationRule[];
 }
 
 // --- Scene types ---

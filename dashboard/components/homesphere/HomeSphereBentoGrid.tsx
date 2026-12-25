@@ -52,7 +52,7 @@ export default function HomeSphereBentoGrid() {
 
   if (!home) {
     return (
-      <p className="px-1 py-16 text-center text-sm text-muted-taupe" role="status">
+      <p className="px-1 py-16 text-center text-[15px] text-ink-muted" role="status">
         {failed ? "HomeBot did not say which devices this home has. Trying again…" : "Loading your home…"}
       </p>
     );
@@ -64,35 +64,41 @@ export default function HomeSphereBentoGrid() {
   const music = home.parts.includes("music") || allEntities.some((e) => e.entity_id.startsWith("media_player."));
   const status = [wifi, climate].filter(Boolean).length;
 
-  // The cards that are there share the row.
+  // The cards that are there share the row. The breakpoints follow the grid's own width, not the window's,
+  // because the sidebar takes part of it.
   const cards = [home.lamps.length > 0, hasPrinter(home), Boolean(home.purifier)].filter(Boolean).length;
-  const span = cards === 1 ? "md:col-span-12 xl:col-span-12" : cards === 2 ? "md:col-span-6 xl:col-span-6" : undefined;
+  const span =
+    cards === 1 ? "@2xl:col-span-12 @4xl:col-span-12" : cards === 2 ? "@2xl:col-span-6 @4xl:col-span-6" : undefined;
+  const side = status > 0 || music;
+  // A single small card has too little to stand beside the camera: it goes underneath instead.
+  const beside = camera && (music || status === 2);
 
   if (!camera && !status && !music && !cards) {
     return (
-      <p className="px-1 py-16 text-center text-sm text-muted-taupe">
+      <p className="px-1 py-16 text-center text-[15px] text-ink-muted">
         No devices are set up yet. Add them to config/plugins.yaml and config/home_devices.yaml.
       </p>
     );
   }
 
   return (
-    <div className="w-full max-w-[1600px] 2xl:max-w-[1800px] mx-auto space-y-5 pb-8 animate-in fade-in duration-300">
-      {/* 12-Column Responsive Bento Grid */}
-      <div className="grid grid-cols-12 gap-5">
+    <div className="@container w-full">
+      <div className="grid grid-cols-12 gap-4">
         {camera && (
-          <LiveCameraHeroCard
-            cameras={home.cameras}
-            room={home.room}
-            className={!status && !music ? "xl:col-span-12" : undefined}
-          />
+          <LiveCameraHeroCard cameras={home.cameras} room={home.room} className={!beside ? cn("@4xl:col-span-12", !side && "@4xl:min-h-[440px]") : undefined} />
         )}
 
-        {/* Beside the camera (h-[360px] split into 2 rows), or across the page without one */}
-        {(status > 0 || music) && (
-          <div className={cn("col-span-12 flex flex-col justify-between gap-5 h-auto", camera && "xl:col-span-5 xl:h-[360px]")}>
+        {/* Beside the camera, or across the page without one */}
+        {side && (
+          <div className={cn("col-span-12 flex min-w-0 flex-col gap-4", beside ? "@4xl:col-span-5" : status > 0 && music && "@4xl:grid @4xl:grid-cols-2")}>
             {status > 0 && (
-              <div className={cn("grid grid-cols-1 gap-5 h-auto", status === 2 && "sm:grid-cols-2", music ? "xl:h-[170px]" : "xl:h-full")}>
+              <div
+                className={cn(
+                  "grid gap-4",
+                  // without music the stat cards share the height beside the camera
+                  beside && !music ? "grid-cols-1 @md:grid-cols-2 @4xl:flex-1 @4xl:grid-cols-1" : status === 2 ? "grid-cols-1 @xs:grid-cols-2" : "grid-cols-1",
+                )}
+              >
                 {wifi && (
                   <WifiStatusCard
                     downSpeedKbps={networkData?.stale ? undefined : networkData?.total_down_kbps}
@@ -102,11 +108,7 @@ export default function HomeSphereBentoGrid() {
                 {climate && <TemperatureCard entities={allEntities} home={home} />}
               </div>
             )}
-            {music && (
-              <div className={cn("w-full h-auto", status > 0 ? "xl:h-[170px]" : "xl:h-full")}>
-                <NowPlayingMediaCard entities={allEntities} />
-              </div>
-            )}
+            {music && <NowPlayingMediaCard entities={allEntities} />}
           </div>
         )}
 

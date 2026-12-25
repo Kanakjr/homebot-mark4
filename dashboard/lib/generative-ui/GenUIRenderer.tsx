@@ -54,9 +54,6 @@ export default function GenUIRenderer({
   if (entityLookup) setEntityLookup(entityLookup);
   setOnRefresh(onRefresh);
 
-  const filtered = filterValidSpec(spec);
-  if (!filtered) return null;
-
   const stateRef = useRef<Record<string, unknown>>({});
   const setStateRef = useRef<
     React.Dispatch<React.SetStateAction<Record<string, unknown>>>
@@ -71,15 +68,20 @@ export default function GenUIRenderer({
     [],
   );
 
+  const filtered = filterValidSpec(spec);
+  if (!filtered) return null;
+
   return (
     <StateProvider initialState={{}}>
       <VisibilityProvider>
         <ActionProvider handlers={actionHandlers}>
-          <Renderer
-            spec={filtered}
-            registry={registry}
-            loading={loading}
-          />
+          <div className="genui">
+            <Renderer
+              spec={filtered}
+              registry={registry}
+              loading={loading}
+            />
+          </div>
         </ActionProvider>
       </VisibilityProvider>
     </StateProvider>

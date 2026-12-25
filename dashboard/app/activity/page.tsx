@@ -1,24 +1,29 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import { BlurFade } from "@/components/magicui/blur-fade";
+import { Card, CardTitle, Empty, Icon, PageHeader, Segmented } from "@/components/ui";
 import { getEvents } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import type { EventLogEntry } from "@/lib/types";
 
-const EVENT_COLORS: Record<string, string> = {
-  state_change: "border-blue-500/20 bg-blue-500/5",
-  skill_trigger: "border-purple-500/20 bg-purple-500/5",
-  automation: "border-[#F27A24]/20 bg-[#F27A24]/5",
-  error: "border-red-500/20 bg-red-500/5",
+const EVENT_DOT: Record<string, string> = {
+  state_change: "bg-tint",
+  skill_trigger: "bg-grad-selection",
+  automation: "bg-warn",
+  error: "bg-danger",
 };
 
-const EVENT_DOT: Record<string, string> = {
-  state_change: "bg-blue-500",
-  skill_trigger: "bg-purple-500",
-  automation: "bg-[#F27A24]",
-  error: "bg-red-500",
+const EVENT_NAMES: Record<string, string> = {
+  state_change: "Changed",
+  skill_trigger: "Skill",
+  automation: "Automation",
+  error: "Error",
 };
+
+const FILTER = "chip !min-h-11 !px-4";
+const PICKED = "bg-grad-selection !text-white";
+
+const plain = (word: string) => word.charAt(0).toUpperCase() + word.slice(1).replace(/_/g, " ");
 
 function formatTs(ts: string): string {
   const d = new Date(ts.endsWith("Z") ? ts : ts + "Z");
@@ -102,158 +107,86 @@ export default function ActivityPage() {
   const dateGroups = groupByDate(filtered);
 
   return (
-    <div className="p-4 sm:p-6 lg:p-8 space-y-6 max-w-5xl mx-auto pb-28">
-      <BlurFade delay={0}>
-        <div className="flex items-center justify-between pb-3 border-b border-border">
-          <div>
-            <h1 className="text-xl sm:text-2xl font-bold text-foreground">
-              Activity
-            </h1>
-            <p className="text-xs sm:text-sm text-subtle-taupe">
-              {filtered.length} events in the last {hours}h
-            </p>
-          </div>
-          <button
-            onClick={refresh}
-            className="rounded-full border border-border bg-card px-3.5 py-1.5 text-xs font-mono font-medium text-subtle-taupe hover:text-foreground hover:bg-hover transition-colors shadow-xs"
-          >
+    <div className="mx-auto max-w-5xl space-y-4">
+      <PageHeader
+        title="Activity"
+        sub={`${filtered.length} events in the last ${hours} hours`}
+        right={
+          <button type="button" onClick={refresh} className="btn">
+            <Icon name="refresh" size={18} />
             Refresh
           </button>
-        </div>
-      </BlurFade>
+        }
+      />
 
-      <BlurFade delay={0.05}>
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="flex items-center gap-1 rounded-full border border-border bg-card p-1 shadow-xs">
-            {HOUR_OPTIONS.map((h) => (
-              <button
-                key={h}
-                onClick={() => setHours(h)}
-                className={cn(
-                  "rounded-full px-3 py-1 text-xs font-mono font-medium transition-all",
-                  hours === h
-                    ? "bg-[#F27A24] text-white font-semibold shadow-xs"
-                    : "text-subtle-taupe hover:text-foreground hover:bg-hover",
-                )}
-              >
-                {h}h
-              </button>
-            ))}
-          </div>
+      <div className="flex flex-wrap items-center gap-3">
+        <Segmented
+          label="How far back"
+          options={HOUR_OPTIONS.map((h) => ({ value: String(h), label: `${h} h` }))}
+          value={String(hours)}
+          onChange={(h) => setHours(Number(h))}
+          className="w-full sm:w-auto sm:min-w-80"
+        />
+        <input
+          type="search"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="Search events"
+          aria-label="Search events"
+          className="card block min-h-11 w-full !rounded-full !px-4 !py-2 text-[15px] placeholder:text-ink-muted sm:w-64"
+        />
+      </div>
 
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Filter events..."
-            className="rounded-full border border-border bg-card px-4 py-1.5 text-xs text-foreground placeholder:text-muted-taupe outline-none focus:border-[#F27A24] focus:ring-1 focus:ring-[#F27A24]/20 shadow-xs transition-all w-48 sm:w-60"
-          />
-        </div>
-      </BlurFade>
-
-      <BlurFade delay={0.1}>
-        <div className="flex flex-wrap gap-1.5">
+      <div className="flex flex-wrap gap-2" role="group" aria-label="Show group">
+        <button type="button" onClick={() => setDomainFilter(null)} aria-pressed={!domainFilter} className={cn(FILTER, !domainFilter && PICKED)}>
+          All
+        </button>
+        {activeDomains.map((d) => (
           <button
-            onClick={() => setDomainFilter(null)}
-            className={cn(
-              "rounded-full px-3 py-1 text-xs font-mono font-medium transition-all shadow-xs",
-              !domainFilter
-                ? "bg-[#F27A24] text-white font-semibold"
-                : "bg-card border border-border text-subtle-taupe hover:text-foreground hover:bg-hover",
-            )}
+            key={d}
+            type="button"
+            onClick={() => setDomainFilter(domainFilter === d ? null : d)}
+            aria-pressed={domainFilter === d}
+            className={cn(FILTER, domainFilter === d && PICKED)}
           >
-            All
+            {plain(d)}
           </button>
-          {activeDomains.map((d) => (
-            <button
-              key={d}
-              onClick={() => setDomainFilter(domainFilter === d ? null : d)}
-              className={cn(
-                "rounded-full px-3 py-1 text-xs font-mono font-medium transition-all shadow-xs",
-                domainFilter === d
-                  ? "bg-[#F27A24] text-white font-semibold"
-                  : "bg-card border border-border text-subtle-taupe hover:text-foreground hover:bg-hover",
-              )}
-            >
-              {d}
-            </button>
-          ))}
-        </div>
-      </BlurFade>
+        ))}
+      </div>
 
-      {loading && (
-        <div className="flex items-center justify-center py-20 text-muted-taupe font-mono text-sm animate-pulse">
-          Loading events...
-        </div>
-      )}
+      {loading && <Empty message="Loading events…" />}
       {error && (
-        <p className="text-sm text-red-500 bg-red-500/10 border border-red-500/20 px-4 py-2 rounded-xl">
+        <p role="alert" className="card text-danger">
           Error: {error}
         </p>
       )}
 
-      {!loading && filtered.length === 0 && (
-        <BlurFade delay={0.15}>
-          <div className="rounded-2xl border border-dashed border-border p-10 text-center bg-card/40">
-            <p className="text-foreground font-semibold text-sm">No events found</p>
-            <p className="mt-1 text-xs text-subtle-taupe">
-              Events will appear as devices and entities update.
-            </p>
-          </div>
-        </BlurFade>
-      )}
+      {!loading && filtered.length === 0 && <Empty message="No events found. They show up as devices change." />}
 
-      {[...dateGroups.entries()].map(([date, evts], gi) => (
-        <BlurFade key={date} delay={0.15 + gi * 0.03}>
-          <div>
-            <h2 className="text-xs font-mono text-subtle-taupe font-semibold mb-3 sticky top-0 bg-background/80 backdrop-blur py-1.5 uppercase tracking-wider">
-              {date}
-            </h2>
-            <div className="relative ml-3 border-l border-border pl-5 space-y-2.5">
-              {evts.map((ev, i) => (
-                <div
-                  key={`${ev.ts}-${ev.entity_id}-${i}`}
-                  className={cn(
-                    "relative rounded-2xl border px-4 py-3 shadow-xs transition-colors",
-                    EVENT_COLORS[ev.event_type] || "border-border bg-card",
-                  )}
-                >
-                  <div
-                    className={cn(
-                      "absolute -left-[27px] top-4 h-2.5 w-2.5 rounded-full ring-4 ring-background",
-                      EVENT_DOT[ev.event_type] || "bg-neutral-500",
-                    )}
-                  />
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2 min-w-0">
-                      <span className="text-xs font-mono text-muted-taupe shrink-0">
-                        {formatTs(ev.ts)}
-                      </span>
-                      <span className="text-sm font-semibold text-foreground truncate">
-                        {ev.entity_id}
-                      </span>
-                    </div>
-                    <span className="text-[11px] font-mono text-muted-taupe uppercase tracking-wider shrink-0 font-medium">
-                      {ev.event_type}
-                    </span>
-                  </div>
-                  <div className="mt-1 flex items-center gap-2 text-xs">
-                    <span className="text-muted-taupe font-mono">{ev.old_state}</span>
-                    <svg viewBox="0 0 20 20" fill="currentColor" className="h-3.5 w-3.5 text-subtle-taupe shrink-0">
-                      <path fillRule="evenodd" d="M3 10a.75.75 0 0 1 .75-.75h10.638L10.23 5.29a.75.75 0 1 1 1.04-1.08l5.5 5.25a.75.75 0 0 1 0 1.08l-5.5 5.25a.75.75 0 1 1-1.04-1.08l4.158-3.96H3.75A.75.75 0 0 1 3 10Z" clipRule="evenodd" />
-                    </svg>
-                    <span className="text-foreground font-semibold font-mono">{ev.new_state}</span>
-                  </div>
-                  {ev.details && (
-                    <p className="mt-1 text-xs text-subtle-taupe truncate font-mono">
-                      {ev.details}
-                    </p>
-                  )}
+      {[...dateGroups.entries()].map(([date, evts]) => (
+        <Card key={date} className="!pb-1">
+          <CardTitle className="!mb-0">{date}</CardTitle>
+          <ul className="divide-y divide-border">
+            {evts.map((ev, i) => (
+              <li key={`${ev.ts}-${ev.entity_id}-${i}`} className="flex gap-3 py-2.5">
+                <span aria-hidden="true" className={cn("mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full", EVENT_DOT[ev.event_type] ?? "bg-[var(--hb-compare)]")} />
+                <div className="min-w-0 flex-1">
+                  <p className="truncate font-semibold">{ev.entity_id}</p>
+                  <p className="break-words text-sm">
+                    <span className="text-ink-muted">{ev.old_state}</span>
+                    <span aria-label="to" role="img" className="mx-1.5 text-ink-muted">→</span>
+                    <span className="font-semibold">{ev.new_state}</span>
+                  </p>
+                  {ev.details && <p className="truncate text-[13px] text-ink-muted">{ev.details}</p>}
                 </div>
-              ))}
-            </div>
-          </div>
-        </BlurFade>
+                <div className="shrink-0 text-right text-[13px] text-ink-muted">
+                  <p className="tabular-nums">{formatTs(ev.ts)}</p>
+                  <p>{EVENT_NAMES[ev.event_type] ?? plain(ev.event_type)}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </Card>
       ))}
     </div>
   );

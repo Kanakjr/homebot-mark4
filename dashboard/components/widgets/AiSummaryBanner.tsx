@@ -28,16 +28,10 @@ export default function AiSummaryBanner() {
   }, [fetchSummary]);
 
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-border bg-card p-5 shadow-xs">
-      <div className="absolute inset-0 bg-gradient-to-r from-[#F27A24]/5 via-transparent to-transparent pointer-events-none" />
+    <div className="card relative overflow-hidden">
       <div className="relative flex items-start justify-between gap-4">
         <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2 mb-2">
-            <div className="h-2 w-2 rounded-full bg-[#F27A24] animate-pulse" />
-            <span className="text-xs font-semibold text-[#F27A24] uppercase tracking-wider">
-              AI Summary
-            </span>
-          </div>
+          <h2 className="card-title mb-2">Summary</h2>
 
           <AnimatePresence mode="wait">
             {loading ? (
@@ -48,8 +42,8 @@ export default function AiSummaryBanner() {
                 exit={{ opacity: 0 }}
                 className="space-y-2"
               >
-                <div className="h-4 w-3/4 rounded-lg bg-elevated animate-pulse" />
-                <div className="h-4 w-1/2 rounded-lg bg-elevated animate-pulse" />
+                <div className="h-4 w-3/4 rounded-lg bg-track" />
+                <div className="h-4 w-1/2 rounded-lg bg-track" />
               </motion.div>
             ) : summary ? (
               <motion.p
@@ -67,9 +61,9 @@ export default function AiSummaryBanner() {
                 key="fallback"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
-                className="text-sm text-subtle-taupe"
+                className="text-sm text-ink-muted"
               >
-                Welcome home. Everything is running smoothly.
+                No summary right now.
               </motion.p>
             )}
           </AnimatePresence>
@@ -78,7 +72,7 @@ export default function AiSummaryBanner() {
         <button
           onClick={() => fetchSummary(true)}
           disabled={regenerating}
-          className="shrink-0 rounded-xl p-2 text-subtle-taupe hover:text-[#F27A24] hover:bg-hover transition-colors disabled:opacity-40"
+          className="btn-quiet shrink-0 !p-0"
           aria-label="Regenerate summary"
         >
           <svg

@@ -7,8 +7,8 @@
   "scope": "/",
   "display": "standalone",
   "orientation": "any",
-  "theme_color": "#0A0A0A",
-  "background_color": "#0A0A0A",
+  "theme_color": "#EEF2FB",
+  "background_color": "#EEF2FB",
   "lang": "en",
   "dir": "ltr",
   "prefer_related_applications": false,
@@ -50,7 +50,7 @@
       "name": "Smart Lighting",
       "short_name": "Lighting",
       "description": "Control smart lights & scenes",
-      "url": "/lighting",
+      "url": "/lights",
       "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
     },
     {
