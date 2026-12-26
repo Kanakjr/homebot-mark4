@@ -128,29 +128,36 @@ enum FilmDates {
 
     // MARK: Reading
 
-    func loadShelf(_ home: HomeStore) async {
-        guard !home.demo, !home.frozen, let client = home.client else { return }
+    /// What was last seen, before HomeBot has answered. No screens: what plays there is only shown once it is heard.
+    func restore(shelf s: Shelf?, films: [Film]?) {
+        if shelf == nil { shelf = s }
+        // No time is noted for the row, so it is asked for again.
+        if rows[Self.key("all", nil)] == nil, let films { rows[Self.key("all", nil)] = films }
+    }
+
+    @discardableResult func loadShelf(_ home: HomeStore) async -> Bool {
+        guard !home.demo, !home.frozen, home.client != nil else { return false }
         do {
-            let got = try JSONDecoder().decode(Shelf.self, from: try await client.get("/api/cinema/home", timeout: 25))
+            let got = try await home.get(Asks.cinema)
             if shelf != got { shelf = got }
             problem = nil
+            return true
         } catch {
-            guard !Task.isCancelled, shelf == nil else { return }
+            guard !Task.isCancelled, shelf == nil else { return false }
             problem = error as? HomeError == .server(404) ? "HomeBot needs its update before it can show Cinema." : HomeError.words(error) ?? "Cinema didn’t load. I’ll keep trying."
+            return false
         }
     }
 
     func loadRow(_ home: HomeStore, mood: String, type: String? = nil, query: String = "") async {
         let k = Self.key(mood, type, query)
         if home.demo { rows[k] = Demo.films.filter { (type == nil || $0.type == type) && (query.isEmpty || $0.title.localizedCaseInsensitiveContains(query)) }; return }
-        guard !home.demo, !home.frozen, let client = home.client, rows[k] == nil || Date().timeIntervalSince(rowTimes[k] ?? .distantPast) > 900 else { return }
-        struct Reply: Decodable { let titles: [Film] }
-        var q = [URLQueryItem(name: "mood", value: mood)]
-        if let type { q.append(URLQueryItem(name: "type", value: type)) }
-        if !query.isEmpty { q.append(URLQueryItem(name: "q", value: query)) }
+        guard !home.demo, !home.frozen, home.client != nil, rows[k] == nil || Date().timeIntervalSince(rowTimes[k] ?? .distantPast) > 900 else { return }
         failed.remove(k)
         do {
-            rows[k] = try JSONDecoder().decode(Reply.self, from: try await client.get("/api/cinema/titles", q, timeout: 25)).titles
+            // Only the row the page opens on is kept for next time.
+            let got = try await home.get(Asks.titles(mood, type, query), keep: k == Self.key("all", nil)).titles
+            if rows[k] != got { rows[k] = got }
             rowTimes[k] = Date()
         } catch { if !Task.isCancelled, rows[k] == nil { failed.insert(k) } }
     }
@@ -276,6 +283,8 @@ enum FilmDates {
         do {
             _ = try await home.client?.post("/api/cinema/dismiss", ["id": .string(f.id), "type": .string(f.type), "undo": .bool(undo)])
             if undo { rowTimes = [:] } else { for k in rows.keys where !k.hasPrefix("?") && !k.hasPrefix("saved") { rows[k]?.removeAll { $0.id == f.id } } }
+            home.drop(Asks.titles("all"))
+
             return true
         } catch { home.say(HomeError.words(error) ?? "That didn’t reach Cinema"); return false }
     }

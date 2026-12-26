@@ -80,6 +80,32 @@ Run it on the iPad. It asks once for the address, such as `my-mac.local:8321`, a
 docker compose exec core python scripts/device_keys.py add ipad app
 ```
 
+## 5. The Android app
+
+You need JDK 21 and the Android SDK, and a phone with Android 13 or later. Turn on USB debugging and connect it.
+
+```bash
+cd android
+echo "sdk.dir=/path/to/your/android-sdk" > local.properties
+./gradlew assembleRelease
+adb install -r app/build/outputs/apk/release/app-release.apk
+```
+
+The app asks once for the address and a key, as on the iPad. Give the phone its own:
+
+```bash
+docker compose exec core python scripts/device_keys.py add phone app
+```
+
+An address without `https` works only inside your home network.
+
+> [!IMPORTANT]
+> `private.properties` can put the address and key into the app, so that it connects by itself. Never share an APK built that way: anyone who has it can read the key.
+
+## 6. The Kitchen
+
+It works without any setup. The recipes, fish and cooker settings are in `config/kitchen.json`, 28 dishes in all: 18 for a combi cooker that steams and crisps (4 of them also with a pan version), and 10 for a pan. Change them to what you cook, then restart the core.
+
 ## Optional
 
 After a change in `.env`, run `docker compose up -d`: a restart does not read it again. For files in `config/`, `docker compose restart core` is enough.

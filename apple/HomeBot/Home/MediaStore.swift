@@ -138,7 +138,10 @@ extension HomeStore {
         }
     }
 
-    func loadSpeakers() async { if !demo, !frozen, let s = try? await client?.speakers() { speakers = s } }
+    func loadSpeakers() async {
+        guard !demo, !frozen, let c = client, let s = try? await c.speakers(), client?.server == c.server, speakers != s else { return }
+        speakers = s
+    }
     func play(on s: Speaker) {
         guard !frozen, let id = s.id else { return }
         for i in speakers.indices { speakers[i].is_active = speakers[i].id == id }

@@ -5,6 +5,8 @@ from fastapi import FastAPI, Query, Request, WebSocket
 from fastapi.responses import JSONResponse, Response
 app, socks, log = FastAPI(), set(), []
 down = [0.0]
+slow, mute, silent = [0.0], [False], [False]  # seconds every reply takes; no events; a socket that says nothing
+asked = []  # every path asked for
 old, obey, broken = [False], [False], []  # an older HomeBot without modes; whether the corner lamp works; lamps a mode cannot reach
 L = lambda e, on, p=None, k=None: {"entity_id": e, "on": on, **({"percent": p, "kelvin": k} if p else {})}
 T, B, C = "light.table_lamp", "light.bedside", "switch.corner_lamp"
@@ -59,6 +61,8 @@ async def gate(r: Request, nxt):
     if r.url.path.startswith("/test"): return await nxt(r)
     if time.time() < down[0]: return JSONResponse({}, 503)
     if r.headers.get("x-api-key") != "test-key": return JSONResponse({}, 401)
+    if not r.url.path.startswith("/test"): asked.append(r.url.path + ("?" + r.url.query if r.url.query else ""))
+    await asyncio.sleep(slow[0])
     return await nxt(r)
 
 @app.get("/api/entities")
@@ -238,7 +242,7 @@ async def run_mode(i: str, r: Request):
 
 async def tell(k):
     await asyncio.sleep(0.3)
-    for w in list(socks):
+    for w in [] if mute[0] else list(socks):
         try: await w.send_json({"type": "state_changed", "entity": ent(k)})
         except Exception: socks.discard(w)
 
@@ -287,8 +291,11 @@ async def act(k: str, kind: str, r: Request):
 @app.websocket("/ws/events")
 async def ws(w: WebSocket):
     if w.headers.get("x-api-key") != "test-key": return await w.close(1008)
+    if time.time() < down[0]: return await w.close(1011)
     await w.accept(); socks.add(w)
-    await w.send_json({"type": "init", "states": {}, "entities": [ent(k) for k in here()]})
+    if not silent[0]:
+        await asyncio.sleep(slow[0])
+        await w.send_json({"type": "init", "states": {}, "entities": [ent(k) for k in here()]})
     try:
         while True:
             await w.receive_json(); await w.send_json({"type": "pong"})
@@ -333,6 +340,16 @@ async def test_set(k: str, state: str = "on", brightness: int = 0, kelvin: int =
     if kelvin: set_white(k, kelvin)
     if rgb: set_rgb(k, [int(v) for v in rgb.split("-")])
     await tell(k); return {}
+@app.get("/test/paths")
+async def paths(): return asked
+@app.get("/test/delay/{s}")
+async def delay(s: float): slow[0] = s; return {}
+@app.get("/test/mute/{n}")
+async def be_mute(n: int): mute[0] = bool(n); return {}
+@app.get("/test/socket/{n}")
+async def silent_socket(n: int): silent[0] = bool(n); return {}
+@app.get("/api/costs")
+def costs(range: str = "month"): return {"total": 1.5, "today": 0.1, "previous": None, "since": None, "unpriced": 0, "days": [], "features": [], "models": [], "local": [], "kinds": {}}
 @app.get("/test/log")
 async def get_log(): return log
 @app.get("/test/down/{s}")
@@ -340,4 +357,12 @@ async def go_down(s: float):
     down[0] = time.time() + s
     for w in list(socks): await w.close()
     return {}
+# The kitchen is HomeBot's own code with its own empty files. KITCHEN names a checkout that has it.
+import os, pathlib, tempfile
+os.environ["DATA_DIR"] = tempfile.mkdtemp()
+sys.path.insert(0, os.environ.get("KITCHEN") or str(pathlib.Path(__file__).resolve().parent.parent))
+try:
+    from core.routes_kitchen import router as kitchen
+    app.include_router(kitchen)
+except ImportError as e: print("no kitchen:", e)
 uvicorn.run(app, host="127.0.0.1", port=int(sys.argv[1]), log_level="warning")

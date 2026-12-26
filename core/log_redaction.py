@@ -33,8 +33,26 @@ class RedactSecretsFilter(logging.Filter):
         return True
 
 
+_FRAME = re.compile(r"/api/cameras/[^/?]+/frame\.jpeg(\?|$)")
+
+
+class QuietFramesFilter(logging.Filter):
+    """An open camera asks for several frames a second: one access line each buries everything else
+    (54,000 lines in 8 hours). Only the ones that worked are left out."""
+
+    def filter(self, record: logging.LogRecord) -> bool:
+        try:
+            _client, method, path, _http, status = record.args      # as uvicorn.access logs a request
+        except (TypeError, ValueError):
+            return True
+        return not (method == "GET" and status == 200 and _FRAME.match(str(path)))
+
+
 def install_log_redaction() -> None:
-    """Quiet chatty HTTP loggers and redact secrets on every root handler."""
+    """Quiet chatty HTTP loggers and the camera frames, and redact secrets on every root handler."""
+    access = logging.getLogger("uvicorn.access")
+    if not any(isinstance(f, QuietFramesFilter) for f in access.filters):
+        access.addFilter(QuietFramesFilter())
     for noisy in ("httpx", "httpcore"):
         logging.getLogger(noisy).setLevel(logging.WARNING)
     for handler in logging.getLogger().handlers:

@@ -37,6 +37,7 @@ final class HomeStore {
     var musicStarting: String?
     var moodBusy = false
     private(set) var cinema = CinemaStore()
+    private(set) var kitchen = KitchenStore()
     var printerBusy: String?
     var prints: [PastPrint] = [] // newest first, see Prints.swift
     var printNow: PastPrint.ID?
@@ -78,7 +79,34 @@ final class HomeStore {
     @ObservationIgnored private var colouring: Set<Lamp> = [] // a colour is on its way to these
     @ObservationIgnored private var lastSave = Date.distantPast
 
+    // What makes it open at once, see Cache.swift. A plain HomeStore() has neither.
+    @ObservationIgnored let disk: DiskCache?
+    @ObservationIgnored let prefetches: Bool
+    @ObservationIgnored var memo: [String: (value: Any, at: Date)] = [:] // reports as last seen
+    @ObservationIgnored var forgetServer: () -> Void = Server.forget // tests leave the Keychain alone
+    @ObservationIgnored var fetching: Set<String> = [] // questions on their way
+    var routinesUnconfirmed = false // routines from last time, not yet heard again
+    @ObservationIgnored private var heardLive = false // only what HomeBot has said is ever saved
+    @ObservationIgnored private var greeted = false
+    @ObservationIgnored private var socketGreeted = false
+    @ObservationIgnored private var heardAt = Date()
+    @ObservationIgnored private var extras: Task<Void, Never>?
+    @ObservationIgnored private var warming: Task<Void, Never>?
+
+    init(disk: DiskCache? = nil, prefetches: Bool = false) { self.disk = disk; self.prefetches = prefetches }
+
+    /// The store the app runs on, filled before the first frame: a configured iPad never sees the setup screen.
+    static func launch(_ d: UserDefaults = .standard) -> HomeStore {
+        Speed.start(.launch)
+        let testing = NSClassFromString("XCTestCase") != nil || ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
+        let h = testing ? HomeStore() : HomeStore(disk: .standard, prefetches: true) // tests never touch the real cache
+        if d.bool(forKey: "offline") { h.startDemo(offline: true) } else if d.bool(forKey: "busy") { h.startDemo(busy: true) } else { h.start(demo: d.bool(forKey: "demo")) }
+        return h
+    }
+
     var frozen: Bool { link == .offline || link == .badKey }
+    /// Whether pages may ask HomeBot. Not while connecting, or they would ask twice.
+    var canLoad: Bool { demo || link == .live }
 
     // MARK: Connection
 
@@ -91,17 +119,27 @@ final class HomeStore {
     func connect(_ s: Server) {
         stop()
         demo = false
+        if let old = client?.server.origin, old != s.origin { clear() } // never show one server's home as another's
         client = HomeClient(server: s)
-        if entities.isEmpty { restore() }
+        restore()
         if link != .offline { link = .connecting }
         loop = Task { [weak self] in await self?.run() }
     }
 
-    /// Called when the app goes to the background.
-    func stop() { loop?.cancel(); loop = nil; graceTask?.cancel(); graceTask = nil }
+    func stop() { loop?.cancel(); loop = nil; graceTask?.cancel(); graceTask = nil; extras?.cancel(); warming?.cancel() }
+
+    /// The app is about to sleep, and may not wake: keep what is known.
+    func background() { save(); disk?.flush(); stop() }
 
     func resume() {
         guard !demo, loop == nil, let c = client else { return }
+        Speed.start(.resume)
+        // After a while away, nothing that was running then may be shown as running now.
+        if let at = lastSeen, Date().timeIntervalSince(at) > 60 {
+            if entities.values.contains(where: { Self.passed($0, since: at) }) { entities = entities.filter { !Self.passed($0.value, since: at) } }
+            cinema.screens = nil
+            expireTimers()
+        }
         connect(c.server)
     }
 
@@ -113,32 +151,33 @@ final class HomeStore {
     }
 
     func forget() {
-        stop(); Server.forget(); client = nil; demo = false
-        adopt(nil); entities = [:]; wishes = [:]; power = []; lastSeen = nil; mode = nil; before = nil; modes = RoomMode.builtIn; colours = ColourChoice.builtIn; modeRun += 1; accepted = [:]; heardNeeds = nil; homeCheck = nil; routines = nil; routinesTurn += 1
-        if let u = Self.cacheURL { try? FileManager.default.removeItem(at: u) }
+        stop(); forgetServer(); client = nil; demo = false
+        clear()
+        disk?.wipe()
         link = .setup
+    }
+
+    /// Everything known about a home.
+    private func clear() {
+        adopt(nil); entities = [:]; wishes = [:]; coloured = [:]; accepted = [:]; power = []; lastSeen = nil; mode = nil; wantedMode = nil; before = nil; modes = RoomMode.builtIn; colours = ColourChoice.builtIn; modeRun += 1
+        speakers = []; hold = nil; shelves = nil; shelvesProblem = nil; comingUp = []; cinema = CinemaStore(); kitchen = KitchenStore(); printerBusy = nil; heardNeeds = nil; homeCheck = nil
+        prints = []; printNow = nil; printArt = [:]; printShape = nil; routines = nil; routinesTurn += 1; routinesMissing = false; routinesUnconfirmed = false
+        playerSeen = [:]; memo = [:]; heardLive = false
     }
 
     private func run() async {
         var wait = 1.0
         while !Task.isCancelled {
             guard let c = client else { return }
+            greeted = false; socketGreeted = false
             do {
-                let all = try await c.entities()
-                try await loadLayout(c)
-                if Task.isCancelled { return }
-                take(all)
-                if link == .offline { say("HomeBot is back") }
-                came()
-                wait = 1
-                Task { [weak self] in await self?.loadModes() }
-                Task { [weak self] in await self?.loadColours() }
                 try await listen(c)
             } catch HomeError.badKey {
                 link = .badKey
                 return
             } catch {}
             if Task.isCancelled { return }
+            if greeted { wait = 1 }
             dropped()
             try? await Task.sleep(for: .seconds(wait))
             wait = min(wait * 2, 10)
@@ -173,38 +212,125 @@ final class HomeStore {
         return true
     }
 
+    /// The socket's first message is the whole home, so nothing is asked for before opening it.
     private func listen(_ c: HomeClient) async throws {
         let ws = c.live()
         ws.resume()
+        heardAt = Date()
+        // A slow socket must not hold the screen back: after two seconds, ask plainly as well.
+        let plain = Task { @MainActor [weak self] in
+            try? await Task.sleep(for: .seconds(2))
+            guard !Task.isCancelled, self?.greeted == false, let all = try? await c.entities(), !Task.isCancelled else { return }
+            if self?.known == nil { guard (try? await self?.loadLayout(c)) != nil else { return } }
+            guard !Task.isCancelled, self?.greeted == false, self?.client?.server == c.server else { return }
+            self?.greet(all)
+        }
+        let deadline = Task { @MainActor [weak self] in
+            try? await Task.sleep(for: .seconds(8))
+            if !Task.isCancelled, self?.socketGreeted == false { ws.cancel() }
+        }
         // A dead Wi-Fi link never reports itself, so ask every 8 seconds and give up after 25 of silence.
         let watch = Task { @MainActor [weak self] in
             var n = 0
             while !Task.isCancelled {
                 try? await ws.send(.string(#"{"type":"ping"}"#))
-                if n % 38 == 0 { await self?.loadPower(); await self?.loadNeeds(); await self?.loadCheck() } // about every five minutes
-                if n > 0, n % 38 == 0, let s = self { _ = try? await s.loadLayout(c); await s.loadModes(); await s.loadColours() }
-                n += 1
                 try? await Task.sleep(for: .seconds(8))
-                if let s = self?.lastSeen, Date().timeIntervalSince(s) > 25 { ws.cancel(); return }
+                guard !Task.isCancelled, let s = self else { return }
+                s.settle() // a wish runs out even when the lamps say nothing
+                n += 1
+                if n % 38 == 0 { s.readHome(); s.readExtras() } // about every five minutes
+                if Date().timeIntervalSince(s.heardAt) > 25 { ws.cancel(); return }
             }
         }
-        defer { watch.cancel(); ws.cancel(with: .goingAway, reason: nil) }
-        try await withTaskCancellationHandler {
-            while !Task.isCancelled {
-                let m = try await ws.receive()
-                let d: Data
-                switch m {
-                case .string(let s): d = Data(s.utf8)
-                case .data(let x): d = x
-                @unknown default: continue
+        defer { plain.cancel(); deadline.cancel(); watch.cancel(); ws.cancel(with: .goingAway, reason: nil) }
+        do {
+            try await withTaskCancellationHandler {
+                while !Task.isCancelled {
+                    let m = try await ws.receive()
+                    let d: Data
+                    switch m {
+                    case .string(let s): d = Data(s.utf8)
+                    case .data(let x): d = x
+                    @unknown default: continue
+                    }
+                    heardAt = Date()
+                    // Read away from the screen, one at a time, so the order holds.
+                    let msg = await Self.message(d)
+                    if Task.isCancelled { return } // stopped or forgotten while it was being read
+                    if let all = msg?.entities {
+                        socketGreeted = true
+                        if known == nil { try await loadLayout(c); if Task.isCancelled { return } } // nothing can be drawn before that
+                        greet(all); continue
+                    }
+                    if let one = msg?.entity { hear(one) }
+                    if greeted { came() }
+                    settle()
                 }
-                came()
-                guard let msg = try? JSONDecoder().decode(LiveMessage.self, from: d) else { continue }
-                if let all = msg.entities { take(all) }
-                if let one = msg.entity { noticeDoor(one); learnColour(one); entities[one.id] = one; if one.id.hasPrefix("media_player.") { playerSeen[one.id] = Date() }; settle() }
+            } onCancel: { ws.cancel(with: .goingAway, reason: nil) }
+        } catch {
+            if Task.isCancelled { return }
+            // Only a plain request can say the key is wrong: a refused socket looks the same whatever the reason.
+            if !greeted {
+                let all = try await c.entities()
+                if known == nil { try await loadLayout(c) }
+                if Task.isCancelled || client?.server != c.server { return } // left or forgotten while asking
+                greet(all)
             }
-        } onCancel: { ws.cancel(with: .goingAway, reason: nil) }
+            throw error
+        }
     }
+
+    private nonisolated static func message(_ d: Data) async -> LiveMessage? { try? JSONDecoder().decode(LiveMessage.self, from: d) }
+
+    /// The whole home, however it came. The first of a connection also sends for everything else.
+    private func greet(_ all: [Entity]) {
+        take(all)
+        heardLive = true
+        if link == .offline { say("HomeBot is back") }
+        came()
+        guard !greeted else { return }
+        greeted = true
+        Speed.done(.resume); showing()
+        readHome()
+        readExtras()
+        guard prefetches else { return }
+        warming?.cancel()
+        warming = Task(priority: .utility) { [weak self] in
+            try? await Task.sleep(for: .seconds(1.5)) // the first screen goes first
+            if !Task.isCancelled { await self?.prefetch() }
+        }
+    }
+
+    private func hear(_ one: Entity) {
+        if one.id.hasPrefix("media_player.") { playerSeen[one.id] = Date() }
+        noticeDoor(one); learnColour(one)
+        if entities[one.id] != one { entities[one.id] = one } // most messages change nothing, and need not redraw anything
+    }
+
+    /// What this home has, then what goes with it: the modes and colours are for its lamps.
+    private func readHome() {
+        Task { [weak self] in
+            guard let self, let c = client else { return }
+            _ = try? await loadLayout(c)
+            async let modes: Void = loadModes()
+            async let colours: Void = loadColours()
+            _ = await (modes, colours)
+        }
+    }
+
+    /// The slower readings, side by side and apart from the ping.
+    private func readExtras() {
+        extras?.cancel()
+        extras = Task { [weak self] in
+            async let power: Void? = self?.loadPower()
+            async let needs: Void? = self?.loadNeeds()
+            async let check: Void? = self?.loadCheck()
+            _ = await (power, needs, check)
+        }
+    }
+
+    /// The first content is on the screen.
+    func showing() { if !entities.isEmpty { Speed.done(.launch) } }
 
     private func came() {
         graceTask?.cancel(); graceTask = nil
@@ -256,7 +382,8 @@ final class HomeStore {
     private func take(_ all: [Entity]) {
         all.forEach(learnColour)
         for e in all where e.id.hasPrefix("media_player.") && entities[e.id] != e { playerSeen[e.id] = Date() }
-        entities = Dictionary(all.map { ($0.id, $0) }, uniquingKeysWith: { $1 })
+        let new = Dictionary(all.map { ($0.id, $0) }, uniquingKeysWith: { $1 })
+        if new != entities { entities = new }
         settle()
     }
 
@@ -266,11 +393,11 @@ final class HomeStore {
             let real = reported(lamp)
             if w.until < Date() || (queued[lamp] == nil && senders[lamp] == nil && matches(real, w.state, lamp)) { wishes[lamp] = nil }
         }
-        if let id = mode, !(modes.first { $0.id == id }.map(showing) ?? false) { mode = nil }
+        if let id = mode, !(modes.first { $0.id == id }.map(stillShows) ?? false) { mode = nil }
     }
 
     /// Whether every lamp still looks the way the mode left it.
-    private func showing(_ m: RoomMode) -> Bool {
+    private func stillShows(_ m: RoomMode) -> Bool {
         m.lamps.allSatisfy { want in
             guard let lamp = lamp(want.entity), let now = state(lamp) else { return true }
             let then = want.state(of: lamp, from: now, range: range(lamp), colours: colours)
@@ -327,22 +454,18 @@ final class HomeStore {
     // MARK: Modes
 
     private func loadModes() async {
-        guard let c = client else { return }
         do {
-            let list = try JSONDecoder().decode(ModesReply.self, from: try await c.get("/api/modes")).modes
-            guard client?.server == c.server else { return }
-            modes = list // empty in a home without lamps
-        } catch HomeError.server(404) { modes = RoomMode.builtIn } catch { return }
+            let list = try await get(Asks.modes).modes
+            if modes != list { modes = list } // empty in a home without lamps
+        } catch HomeError.server(404) { drop(Asks.modes); modes = RoomMode.builtIn } catch { return }
         settle()
     }
 
     private func loadColours() async {
-        guard let c = client else { return }
         do {
-            let list = try JSONDecoder().decode(ColoursReply.self, from: try await c.get("/api/colours")).colours
-            guard client?.server == c.server else { return }
-            colours = list
-        } catch HomeError.server(404) { colours = ColourChoice.builtIn } catch { return }
+            let list = try await get(Asks.colours).colours
+            if colours != list { colours = list }
+        } catch HomeError.server(404) { drop(Asks.colours); colours = ColourChoice.builtIn } catch { return }
         settle()
     }
 
@@ -482,7 +605,7 @@ final class HomeStore {
                 }
                 try? await Task.sleep(for: .milliseconds(150))
             }
-            if self?.era[lamp, default: 0] == mine { self?.senders[lamp] = nil }
+            if self?.era[lamp, default: 0] == mine { self?.senders[lamp] = nil; self?.settle() } // the lamp may have reported while this was sending
         }
     }
 
@@ -586,7 +709,9 @@ final class HomeStore {
     }
 
     private func loadPower() async {
-        if let p = try? await client?.energy() { power = PowerHistory.hours(from: p) }
+        guard let r = try? await get(Asks.energy) else { return }
+        let hours = PowerHistory.hours(from: r.history)
+        if power != hours { power = hours }
     }
 
     // MARK: Ask and messages
@@ -614,32 +739,68 @@ final class HomeStore {
 
     // MARK: Last known readings, so the app opens with something to show
 
-    private static var cacheURL: URL? { FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first?.appendingPathComponent("home.json") }
-    private struct Saved: Codable { var at: Date; var entities: [Entity]; var layout: HomeLayout? }
+    struct Saved: Codable { var at: Date; var origin: URL?; var entities: [Entity]; var layout: HomeLayout? }
     private func save() {
-        guard !demo, let u = Self.cacheURL else { return }
+        guard !demo, heardLive, let disk, let c = client, let at = lastSeen else { return }
         lastSave = Date()
-        try? JSONEncoder().encode(Saved(at: Date(), entities: Array(entities.values), layout: known)).write(to: u, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+        // Dated when HomeBot last spoke, not now: going to sleep while offline must not make old readings look new.
+        if let d = try? JSONEncoder().encode(Saved(at: at, origin: c.server.origin, entities: Array(entities.values), layout: known)) { disk.writeHome(d) }
     }
+
+    /// What must not be shown from memory: a song that was playing then, a print that has ended since.
+    static func passed(_ e: Entity, since at: Date, now: Date = Date()) -> Bool {
+        if e.id.hasPrefix("media_player.") { return e.state == "playing" }
+        guard e.id == "sensor.printer_status" else { return false }
+        let p = Printer(e)
+        return p.isPrinting && !p.isPaused && now.timeIntervalSince(at) > Double(max(10, p.minutesLeft)) * 60
+    }
+
+    private func expireTimers() {
+        guard var r = routines else { return }
+        r.timers.removeAll { $0.ended }
+        if r != routines { routines = r }
+    }
+
+    /// Fills the screens with what was last seen, for whatever is still empty. Quick enough to do before the first frame.
     private func restore() {
-        guard let u = Self.cacheURL, let d = try? Data(contentsOf: u), let s = try? JSONDecoder().decode(Saved.self, from: d) else { return }
-        adopt(s.layout ?? .sample) // an app that did not save it knew only that home
-        take(s.entities); lastSeen = s.at
+        guard !demo, disk != nil, let c = client else { return }
+        if entities.isEmpty, let d = disk?.readHome(), let s = try? JSONDecoder().decode(Saved.self, from: d), s.origin == nil || s.origin == c.server.origin {
+            adopt(s.layout ?? .sample) // an app that did not save it knew only that home
+            take(s.entities.filter { !Self.passed($0, since: s.at) }); lastSeen = s.at
+        }
+        if let m = saved(Asks.modes)?.value.modes { modes = m }
+        if let list = saved(Asks.colours)?.value.colours { colours = list }
+        if power.isEmpty, let r = saved(Asks.energy, within: 86400)?.value { power = PowerHistory.hours(from: r.history) }
+        if heardNeeds == nil { heardNeeds = saved(Asks.needs, within: 1800)?.value.items }
+        if homeCheck == nil { homeCheck = saved(Asks.check, within: 86400)?.value }
+        if shelves == nil { shelves = saved(Asks.shelves)?.value }
+        cinema.restore(shelf: saved(Asks.cinema, within: 7 * 86400)?.value, films: saved(Asks.titles("all"), within: 7 * 86400)?.value.titles)
+        kitchen.restore(book: saved(Asks.book)?.value, state: saved(Asks.kitchen)?.value)
+        if routines == nil, let kept = saved(Asks.routines, within: 7 * 86400) {
+            var r = kept.value
+            // A timer's words ("23:10 tomorrow") only hold on the day they were said.
+            if !Calendar.current.isDateInToday(kept.at) { r.timers = [] }
+            r.timers.removeAll { $0.ended || $0.due == nil }
+            routines = r; routinesUnconfirmed = true
+        }
+        if prints.isEmpty, let list = saved(Asks.prints)?.value.prints {
+            prints = list // which one is printing waits for HomeBot
+            for p in list where p.picture { printArt[p.id] = saved(Asks.picture(p.id))?.value }
+        }
     }
 
     // MARK: Sample home
 
     func startDemo(offline: Bool = false, busy: Bool = false) {
-        stop(); client = nil; demo = true; adopt(.sample); modes = RoomMode.builtIn; colours = ColourChoice.builtIn; mode = nil; modeRun += 1; accepted = [:]
-        homeCheck = Demo.check; take(Demo.entities + (busy ? Demo.busy : [])); speakers = Demo.speakers; hold = nil; shelves = Demo.shelves; comingUp = Demo.shelves.crates[1].songs; cinema = CinemaStore(); cinema.sample(Demo.cinema, Demo.films, Demo.screens(playing: busy)); power = Demo.power(); heardNeeds = Demo.needs
+        stop(); client = nil; demo = true; adopt(.sample); modes = RoomMode.builtIn; colours = ColourChoice.builtIn; mode = nil; modeRun += 1; accepted = [:]; memo = [:]; routinesUnconfirmed = false
+        homeCheck = Demo.check; take(Demo.entities + (busy ? Demo.busy : [])); speakers = Demo.speakers; hold = nil; shelves = Demo.shelves; comingUp = Demo.shelves.crates[1].songs; cinema = CinemaStore(); cinema.sample(Demo.cinema, Demo.films, Demo.screens(playing: busy)); kitchen = KitchenStore(); kitchen.sample(); power = Demo.power(); heardNeeds = Demo.needs
         routines = Demo.routines; prints = Demo.prints(); printNow = busy ? prints.first?.id : nil; printArt = Demo.printArt(); printShape = nil
         lastSeen = Date().addingTimeInterval(offline ? -480 : 0)
         link = offline ? .offline : .live
     }
     /// Back to the real home, if this iPad knows one.
     func leaveDemo() {
-        demo = false; adopt(nil); entities = [:]; wishes = [:]; coloured = [:]; accepted = [:]; power = []; lastSeen = nil; mode = nil; before = nil; modeRun += 1
-        speakers = []; hold = nil; shelves = nil; shelvesProblem = nil; comingUp = []; cinema = CinemaStore(); printerBusy = nil; heardNeeds = nil; homeCheck = nil; prints = []; printNow = nil; printArt = [:]; printShape = nil; routines = nil; routinesTurn += 1
+        demo = false; clear()
         link = .setup
         start()
     }

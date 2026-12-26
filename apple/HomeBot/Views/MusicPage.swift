@@ -485,10 +485,14 @@ struct MusicPage: View {
         }
         .frozen(home.frozen)
         .ignoresSafeArea(.keyboard)
-        .task(id: home.link) { while !Task.isCancelled { await home.loadSpeakers(); try? await Task.sleep(for: .seconds(20)) } }
-        .task(id: home.link) { while !Task.isCancelled { await home.loadShelves(); try? await Task.sleep(for: home.shelves == nil ? .seconds(15) : .seconds(1800)) } }
+        .task(id: home.canLoad) { while home.canLoad && !Task.isCancelled { await home.loadSpeakers(); try? await Task.sleep(for: .seconds(20)) } }
+        .task(id: home.canLoad) {
+            // By whether this try worked: records from last time are on screen either way.
+            while home.canLoad && !Task.isCancelled { let ok = await home.loadShelves(); try? await Task.sleep(for: ok ? .seconds(1800) : .seconds(15)) }
+        }
         // Spotify needs a moment before its queue follows a new song.
-        .task(id: "\(home.link)\(home.player?.title ?? "")\(home.player?.shuffle == true)") { try? await Task.sleep(for: .seconds(1)); if !Task.isCancelled { await home.loadNext() } }
+        .task(id: "\(home.canLoad)\(home.player?.title ?? "")\(home.player?.shuffle == true)") { try? await Task.sleep(for: .seconds(1)); if home.canLoad && !Task.isCancelled { await home.loadNext() } }
+
     }
 
     @ViewBuilder private var shelves: some View {

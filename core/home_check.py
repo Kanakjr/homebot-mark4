@@ -1,6 +1,7 @@
 """A check script of your own (HOME_CHECK_SCRIPT) for the API and the local "home check" command.
 
-It answers `--json` with checked, status and findings (see _parse). It runs only when somebody asks. The script calls HomeBot's own /api/health and /api/entities, so it is
+It answers `--json` with checked, status and findings (see _parse). It runs when somebody asks, and every 20 minutes so that
+the page is ready (core/rewarm.py). The script may call HomeBot's own /api/health and /api/entities, so it is
 run as a subprocess that leaves the event loop free to answer them.
 """
 from __future__ import annotations
@@ -17,15 +18,17 @@ from pathlib import Path
 from typing import Any, Dict, Optional, Tuple
 
 from core.busy_backup import scrub
+from core.kept import Kept
 
 logger = logging.getLogger("homebot.home_check")
 
 TIMEOUT_S = 30.0        # the script gives up on a probe after 18 s and then tidies up after itself
 CACHE_S = 300.0
+OLDEST_S = 30 * 60.0    # the pages may show a check this old while a new one runs behind it
 RETRY_S = 60.0          # a failed check is not repeated at every reload
 
-_cached: Optional[Tuple[float, Dict[str, Any]]] = None          # (use until, answer)
-_running: Optional["asyncio.Task[Dict[str, Any]]"] = None
+_kept = Kept()                                                  # the last good answer
+_failed: Optional[Tuple[float, Dict[str, Any]]] = None          # (use until, answer)
 _last_good: Optional[str] = None                                # "checked" of the last good run
 
 _CHILD_ENV = ("HOME", "PATH", "TMPDIR", "LANG", "HOMESERVER_DIR", "HOMECHECK_STATE", "HEAVY_STATE_DIR")
@@ -73,35 +76,36 @@ async def _run(script: Path) -> Dict[str, Any]:
     return _parse(out)
 
 
-async def _refresh(script: Path) -> Dict[str, Any]:
-    global _cached, _last_good
-    try:
-        answer, keep = await _run(script), CACHE_S
-        _last_good = answer["checked"]
-    except Exception as e:
-        logger.warning("home check failed: %s", type(e).__name__)
-        since = f"Last good check: {_last_good}." if _last_good else "No good check since HomeBot started."
-        answer, keep = {"state": "failed", "message": f"Could not check. {since}",
-                        "last_good": _last_good, "findings": []}, RETRY_S
-    _cached = (time.monotonic() + keep, answer)
-    return answer
-
-
-async def report() -> Dict[str, Any]:
+async def report(oldest: float = 0.0) -> Dict[str, Any]:
     """state "ok" (checked, status, findings), "failed" (message, last_good) or "not_set_up" (message, and wanted: False
     when no script is named, so the apps say nothing).
-    Never raises, and never runs the script twice at once."""
-    global _running
+    Never raises, and never runs the script twice at once. With oldest, a good answer up to that many seconds
+    old is returned at once and renewed behind it; without it, one older than CACHE_S is waited for."""
+    global _failed
     script = script_path()
     if script is None or not script.is_file():
         why = "HOME_CHECK_SCRIPT is empty" if script is None else "the check script was not found"
         return {"state": "not_set_up", "wanted": script is not None, "message": f"Home check is not set up: {why}.",
                 "findings": []}
-    if _cached and time.monotonic() < _cached[0]:
-        return _cached[1]
-    if _running is None or _running.done():
-        _running = asyncio.create_task(_refresh(script))
-    return await asyncio.shield(_running)     # one caller leaving must not stop it for the others
+
+    async def make() -> Dict[str, Any]:
+        global _failed, _last_good
+        answer = await _run(script)
+        _last_good, _failed = answer["checked"], None
+        return answer
+
+    oldest = max(CACHE_S, oldest)
+    had = _kept.values.get("check")
+    if _failed and time.monotonic() < _failed[0] and not (had and time.monotonic() - had[0] < oldest):
+        return _failed[1]
+    try:
+        return await _kept.get("check", make, CACHE_S, oldest)
+    except Exception as e:
+        logger.warning("home check failed: %s", type(e).__name__)
+        since = f"Last good check: {_last_good}." if _last_good else "No good check since HomeBot started."
+        answer = {"state": "failed", "message": f"Could not check. {since}", "last_good": _last_good, "findings": []}
+        _failed = (time.monotonic() + RETRY_S, answer)
+        return answer
 
 
 def reply(answer: Dict[str, Any], limit: int = 6) -> str:

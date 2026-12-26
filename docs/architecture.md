@@ -8,6 +8,7 @@
 | Plugins | `plugins/` | The only code that knows a brand |
 | Dashboard | `dashboard/` | Next.js. Adds the key on the server, so browsers never see it |
 | iPad app | `apple/` | SwiftUI |
+| Android app | `android/` | Kotlin and Jetpack Compose |
 | Database | `db/schema.sql` | Readings, chats and memories |
 
 ## Five ideas
@@ -17,6 +18,12 @@
 3. **One tool list.** Talking, chat and Telegram share the tools in `core/toolbox/`, so a new one works everywhere.
 4. **Simple things need no model.** "Turn off the table lamp" is understood and done locally.
 5. **Some plugs never go off.** Every way of switching passes `core/protected.py`.
+
+## Fast on every screen
+
+- Readings that are slow to work out are kept by the core (`core/kept.py`) and made again in the background (`core/rewarm.py`), so a page seldom waits for them.
+- The apps show what they last saw at once, then what is new. A reading that is too old is not shown as current.
+- `core/watchdog.py` ends a core that is stuck, so that Docker starts it again.
 
 ## API
 
@@ -41,4 +48,5 @@ A device can have its own key with fewer rights: `scripts/device_keys.py`.
 pip install pytest && python -m pytest tests/core # core and plugins
 cd dashboard && npm test                          # dashboard
 sh apple/shots.sh /tmp/shots                      # iPad app, on a Mac; also draws every screen
+cd android && ./gradlew testDebugUnitTest          # Android app
 ```

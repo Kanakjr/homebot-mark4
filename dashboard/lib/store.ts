@@ -7,6 +7,7 @@ import type { HomeCheckReport } from "./home-check";
 import { listed, type HomeLamp, type HomeLayout } from "./home";
 import { exactLight, isAvailable, lampBody, lampState, lampWords, lookOf, looksLike, modeState, quietsAccent, swatch, type Colour, type LampState } from "./lamps";
 import { MONITOR, readMonitor, type MonitorHold } from "./monitor";
+import { pollWhileShown } from "./poll";
 import { readPlayer, SPOTIFY, type MusicHold, type Song } from "./player";
 import { powerHours, type PowerHour } from "./power";
 import { readPrinter } from "./printer";
@@ -57,7 +58,11 @@ class HomeStore {
   /** What this home has; null until HomeBot has told us. Not knowing is not the same as having nothing. */
   known: HomeLayout | null = null;
   link: "connecting" | "live" | "offline" = "connecting";
-  lastSeen: Date | null = null;
+  /** When HomeBot was last heard from. A reading that only repeats itself counts, though nothing redraws for it. */
+  heard: () => Date | null = () => null;
+  get lastSeen() {
+    return this.heard();
+  }
   modes: Mode[] = [];
   mode: string | null = null;
   colours: ColourChoice[] = [];
@@ -115,7 +120,6 @@ class HomeStore {
     if (good) {
       if (this.grace) clearTimeout(this.grace);
       this.grace = null;
-      this.lastSeen = new Date();
       if (this.link === "offline") {
         this.say("HomeBot is back");
         this.load();
@@ -189,6 +193,15 @@ class HomeStore {
     }
     const m = this.modes.find((x) => x.id === this.mode);
     if (this.mode && !(m && this.showing(m))) this.mode = null;
+    this.expire();
+  }
+  private expiry: ReturnType<typeof setTimeout> | null = null;
+  /** A wish the device never confirms runs out by the clock: no reading may come to say so. */
+  private expire() {
+    if (this.expiry) clearTimeout(this.expiry);
+    this.expiry = null;
+    const first = Math.min(...[...this.wishes.values()].map((w) => w.until));
+    if (Number.isFinite(first)) this.expiry = setTimeout(() => { this.settle(); this.emit(); }, Math.max(0, first - Date.now()) + 50);
   }
   /** Whether every lamp still looks the way the mode left it. */
   private showing(m: Mode) {
@@ -708,18 +721,16 @@ export function useStore(): HomeStore {
 /** Feeds the live readings into the store. Called once, by the shell. */
 export function followReadings(): () => void {
   const live = getEntityStore();
+  store.heard = live.heardAt;
   const take = () => {
     const now = live.getSnapshot();
     store.setReadings(now.entitiesMap, now.isConnected, !now.isConnected && now.error !== null);
   };
   const stop = live.subscribe(take);
   take();
-  const timer = setInterval(store.load, 5 * 60_000);
-  const seen = () => { if (document.visibilityState === "visible") store.load(); };
-  document.addEventListener("visibilitychange", seen);
+  const rest = pollWhileShown(store.load, 5 * 60_000, { now: false });
   return () => {
     stop();
-    clearInterval(timer);
-    document.removeEventListener("visibilitychange", seen);
+    rest();
   };
 }

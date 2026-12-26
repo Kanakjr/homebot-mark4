@@ -10,8 +10,12 @@
  *  - A dropped connection reconnects with exponential backoff + jitter, and
  *    while it is down the store polls REST so the UI never goes stale.
  *  - A watchdog drops connections that stop delivering messages (silent
- *    network loss never fires `onclose`), which then triggers reconnect.
+ *    network loss never fires `onclose`), which then triggers reconnect. A
+ *    handshake that hangs is dropped too, and after sleep the socket is asked
+ *    to answer at once.
  *  - Bursts of `state_changed` events are batched into one update.
+ *  - Most events repeat what is already known; those change nothing and tell
+ *    nobody.
  *
  * Everything environment-specific (fetching, sockets, timers, clock) is
  * injected, so this module is pure and unit-testable without a browser.
@@ -43,6 +47,8 @@ export interface EntityStoreDeps {
   random?: () => number;
   /** Subscribe to tab-visible / network-online events; returns an unsubscribe. */
   onWake?: (cb: () => void) => () => void;
+  /** Whether nobody can see the page: the REST poll rests then. */
+  isHidden?: () => boolean;
   log?: (msg: string, err?: unknown) => void;
 }
 
@@ -54,6 +60,9 @@ export interface EntityStoreOptions {
   staleAfterMs?: number;
   batchMs?: number;
   releaseGraceMs?: number;
+  openTimeoutMs?: number;
+  probeMs?: number;
+  quietAfterSleepMs?: number;
 }
 
 export interface EntityStoreSnapshot {
@@ -93,6 +102,20 @@ export function groupByDomain(entities: EntityInfo[]): EntitiesResponse {
   return { total: entities.length, domains };
 }
 
+/** Whether two readings say the same. When it was read does not count: that changes with every event. */
+export function sameEntity(a: EntityInfo, b: EntityInfo): boolean {
+  return a === b || same(a, b, "last_updated");
+}
+
+function same(a: unknown, b: unknown, skip?: string): boolean {
+  if (a === b) return true;
+  if (!a || !b || typeof a !== "object" || typeof b !== "object" || Array.isArray(a) !== Array.isArray(b)) return false;
+  const x = a as Record<string, unknown>, y = b as Record<string, unknown>;
+  const keys = Object.keys(x);
+  if (keys.length !== Object.keys(y).length) return false;
+  return keys.every((k) => k === skip || (k in y && same(x[k], y[k])));
+}
+
 export function backoffDelay(attempt: number, base: number, max: number, random: () => number): number {
   const exp = Math.min(max, base * 2 ** attempt);
   return Math.round(exp * (0.75 + random() * 0.5)); // +/-25% jitter so tabs don't reconnect in lockstep
@@ -107,6 +130,9 @@ export function createEntityStore(deps: EntityStoreDeps, opts: EntityStoreOption
     staleAfterMs: 45_000,
     batchMs: 100,
     releaseGraceMs: 5_000,
+    openTimeoutMs: 10_000,
+    probeMs: 4_000,
+    quietAfterSleepMs: 30_000,
     ...opts,
   };
   const now = deps.now ?? Date.now;
@@ -135,13 +161,25 @@ export function createEntityStore(deps: EntityStoreDeps, opts: EntityStoreOption
   const buffered = new Map<string, EntityInfo>();
   let bufferedEvent: unknown | null = null;
   let lastPingAt = 0;
+  let heardAt: number | null = null; // the last time HomeBot was heard from, changed or not
+  let newsAt = 0; // the last snapshot or event; a pong is not news
+  let opening: unknown = null;
+  let probe: unknown = null;
 
   function emit(next: Partial<EntityStoreSnapshot>) {
     snap = { ...snap, ...next };
     for (const l of [...listeners]) l();
   }
 
-  function setEntities(list: EntityInfo[]) {
+  function setEntities(incoming: EntityInfo[]) {
+    heardAt = now();
+    // An unchanged reading stays the same object, so nothing downstream takes it for news.
+    const list = incoming.map((e) => {
+      const old = snap.entitiesMap[e.entity_id];
+      return old && sameEntity(old, e) ? old : e;
+    });
+    const nothingNew = !snap.loading && snap.error === null && list.length === snap.entities.length && list.every((e, i) => e === snap.entities[i]);
+    if (nothingNew) return;
     const map: Record<string, EntityInfo> = {};
     for (const e of list) map[e.entity_id] = e;
     emit({ entities: list, entitiesMap: map, data: groupByDomain(list), loading: false, error: null });
@@ -152,11 +190,17 @@ export function createEntityStore(deps: EntityStoreDeps, opts: EntityStoreOption
     if (buffered.size === 0) return;
     const map = { ...snap.entitiesMap };
     const order = snap.entities.map((e) => e.entity_id);
+    let changed = false;
     for (const [id, ent] of buffered) {
       if (!(id in map)) order.push(id);
+      else if (sameEntity(map[id], ent)) continue;
       map[id] = ent;
+      changed = true;
     }
     buffered.clear();
+    const event = bufferedEvent;
+    bufferedEvent = null;
+    if (!changed && !snap.loading && snap.error === null) return;
     const list = order.map((id) => map[id]);
     emit({
       entities: list,
@@ -164,9 +208,8 @@ export function createEntityStore(deps: EntityStoreDeps, opts: EntityStoreOption
       data: groupByDomain(list),
       loading: false,
       error: null,
-      lastEvent: bufferedEvent ?? snap.lastEvent,
+      lastEvent: event ?? snap.lastEvent,
     });
-    bufferedEvent = null;
   }
 
   function queueUpdate(ent: EntityInfo, event: unknown) {
@@ -191,7 +234,9 @@ export function createEntityStore(deps: EntityStoreDeps, opts: EntityStoreOption
 
   function startRestPollWhileDown() {
     if (restPoll !== null) return;
-    restPoll = setI(() => void refresh(), o.restPollWhileDownMs);
+    restPoll = setI(() => {
+      if (!deps.isHidden?.()) void refresh();
+    }, o.restPollWhileDownMs);
   }
   function stopRestPoll() {
     if (restPoll !== null) clearI(restPoll);
@@ -208,9 +253,10 @@ export function createEntityStore(deps: EntityStoreDeps, opts: EntityStoreOption
     watchdog = setI(() => {
       if (!ws || ws.readyState !== SOCKET_OPEN) return;
       const t = now();
-      if (t - lastMessageAt > o.staleAfterMs) {
+      // Only a ping that went unanswered counts: a hidden page's timers can be a minute late.
+      if (t - lastMessageAt > o.staleAfterMs && lastPingAt > lastMessageAt) {
         log("[entity-store] no messages for a while; dropping connection");
-        ws.close(); // onclose handles the reconnect
+        drop();
         return;
       }
       if (t - lastPingAt >= o.pingEveryMs) {
@@ -234,8 +280,39 @@ export function createEntityStore(deps: EntityStoreDeps, opts: EntityStoreOption
     }, delay);
   }
 
+  function stopOpening() {
+    if (opening !== null) clearT(opening);
+    opening = null;
+  }
+  function stopProbe() {
+    if (probe !== null) clearT(probe);
+    probe = null;
+  }
+
+  /** Lets go of a socket without waiting for it to agree: a dead one can take minutes to say it closed. */
+  function detach() {
+    const sock = ws;
+    ws = null;
+    if (!sock) return;
+    sock.onclose = null;
+    sock.onmessage = null;
+    sock.onopen = null;
+    sock.onerror = null;
+    try {
+      sock.close();
+    } catch {
+      /* already closed */
+    }
+  }
+  function drop() {
+    detach();
+    handleDown();
+  }
+
   function handleDown() {
     ws = null;
+    stopOpening();
+    stopProbe();
     stopWatchdog();
     emit({ isConnected: false, isConnecting: false });
     if (consumers > 0) {
@@ -279,12 +356,18 @@ export function createEntityStore(deps: EntityStoreDeps, opts: EntityStoreOption
       return;
     }
     ws = sock;
+    newsAt = now();
     lastMessageAt = now();
     lastPingAt = now();
 
+    opening = setT(() => {
+      opening = null;
+      if (ws === sock && sock.readyState !== SOCKET_OPEN) drop();
+    }, o.openTimeoutMs);
+
     sock.onopen = () => {
       if (ws !== sock) return;
-      attempt = 0;
+      stopOpening();
       lastMessageAt = now();
       stopRestPoll();
       emit({ isConnected: true, isConnecting: false });
@@ -293,12 +376,16 @@ export function createEntityStore(deps: EntityStoreDeps, opts: EntityStoreOption
     sock.onmessage = (ev) => {
       if (ws !== sock) return;
       lastMessageAt = now();
+      heardAt = lastMessageAt;
+      attempt = 0; // the backoff starts over once something arrives, not merely on connecting
+      stopProbe();
       let msg: { type?: string; entities?: EntityInfo[]; entity?: EntityInfo; event?: unknown };
       try {
         msg = JSON.parse(ev.data);
       } catch {
         return;
       }
+      if (msg.type === "init" || msg.type === "state_changed") newsAt = lastMessageAt;
       if (msg.type === "init" && Array.isArray(msg.entities)) {
         buffered.clear();
         bufferedEvent = null;
@@ -319,7 +406,29 @@ export function createEntityStore(deps: EntityStoreDeps, opts: EntityStoreOption
   function wake() {
     // Tab became visible or the network came back: don't wait out a long backoff.
     if (consumers === 0) return;
-    if (snap.isConnected) return;
+    if (ws && ws.readyState === SOCKET_OPEN) {
+      // HomeBot stops sending events to a page that fell too far behind, yet still answers its pings.
+      // After a quiet spell only a new connection, with its snapshot, is sure to be current.
+      if (now() - newsAt > o.quietAfterSleepMs) {
+        drop();
+        wake();
+        return;
+      }
+      // It may have died while the machine slept: it has a few seconds to answer.
+      if (probe !== null) return;
+      lastPingAt = now();
+      try {
+        ws.send(JSON.stringify({ type: "ping" }));
+      } catch {
+        /* closed under us; the probe below drops it */
+      }
+      probe = setT(() => {
+        probe = null;
+        drop();
+        wake();
+      }, o.probeMs);
+      return;
+    }
     attempt = 0;
     if (reconnectTimer !== null) {
       clearT(reconnectTimer);
@@ -351,23 +460,13 @@ export function createEntityStore(deps: EntityStoreDeps, opts: EntityStoreOption
     buffered.clear();
     stopRestPoll();
     stopWatchdog();
+    stopOpening();
+    stopProbe();
     if (unwake) unwake();
     unwake = null;
-    const sock = ws;
-    ws = null;
     connecting = false;
     attempt = 0;
-    if (sock) {
-      sock.onclose = null;
-      sock.onmessage = null;
-      sock.onopen = null;
-      sock.onerror = null;
-      try {
-        sock.close();
-      } catch {
-        /* already closed */
-      }
-    }
+    detach();
     emit({ isConnected: false, isConnecting: false });
   }
 
@@ -392,6 +491,7 @@ export function createEntityStore(deps: EntityStoreDeps, opts: EntityStoreOption
       };
     },
     getSnapshot: (): EntityStoreSnapshot => snap,
+    heardAt: (): Date | null => (heardAt === null ? null : new Date(heardAt)),
     refresh,
     async callService(entityId: string, service = "toggle", data: Record<string, unknown> = {}): Promise<boolean> {
       if (ws && ws.readyState === SOCKET_OPEN) {

@@ -16,7 +16,8 @@
 - `confirm=` for what costs money or cannot be undone, `chat_only=` for what a voice must never do, `voice=False` for what should not reach a cloud model.
 
 ## Apps
-- The dashboard and the iPad app ask `GET /api/home-layout` what this home has. What is not listed is left out; what is listed but silent is shown as not answering.
+- The dashboard, the iPad app and the Android app ask `GET /api/home-layout` what this home has. What is not listed is left out; what is listed but silent is shown as not answering.
+- A new page goes into all three. The Android app follows the iPad app; what differs on purpose is in [android/README.md](android/README.md).
 - Charts use `isAnimationActive={false}`, or they stay blank in snapshots.
 
 ## Before you finish

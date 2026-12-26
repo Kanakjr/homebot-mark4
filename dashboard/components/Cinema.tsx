@@ -7,6 +7,7 @@ import { Icon, Segmented, type IconName } from "@/components/ui";
 import { cinema, rowKey, useCinema } from "@/lib/cinema";
 import { clockText } from "@/lib/clock";
 import { doing, filmArt, filmClock, filmDay, filmFacts, filmNote, nextPart, outText, partAfter, partOf, seriesName, skippable, type Coming, type Film, type Going, type Part, type Playing } from "@/lib/films";
+import { pollWhileShown } from "@/lib/poll";
 import { store, useStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
@@ -16,10 +17,7 @@ const later = (minutes: number) => clockText(new Date(Date.now() + minutes * 60_
 /** Counts along with the film, once a second. */
 function useTick(ms = 1000) {
   const [, set] = useState(0);
-  useEffect(() => {
-    const t = setInterval(() => set((n) => n + 1), ms);
-    return () => clearInterval(t);
-  }, [ms]);
+  useEffect(() => pollWhileShown(() => set((n) => n + 1), ms, { now: false }), [ms]);
 }
 
 export function FilmPicture({ src, className }: { src: string | null; className?: string }) {

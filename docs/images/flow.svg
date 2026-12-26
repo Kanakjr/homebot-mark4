@@ -13,7 +13,7 @@
   <rect x="712" y="55" width="208" height="70" rx="20" fill="url(#warm)"/>
   <rect x="372" y="130" width="216" height="140" rx="28" fill="url(#core)"/>
   <g font-size="18" font-weight="650" fill="#14213F">
-    <text x="62" y="87">iPad app</text><text x="62" y="197">Web dashboard</text><text x="62" y="307">Telegram</text>
+    <text x="62" y="87">iPad and Android</text><text x="62" y="197">Web dashboard</text><text x="62" y="307">Telegram</text>
     <text x="734" y="87" fill="#371700">Plugins</text><text x="734" y="197">Database</text><text x="734" y="307">One tool list</text>
   </g>
   <g font-size="14" fill="#566483">

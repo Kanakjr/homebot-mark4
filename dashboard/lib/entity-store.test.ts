@@ -6,6 +6,7 @@ import {
   createEntityStore,
   groupByDomain,
   SOCKET_OPEN,
+  sameEntity,
   type EntityStoreDeps,
   type SocketLike,
 } from "./entity-store.ts";
@@ -199,7 +200,8 @@ test("reconnects with growing backoff and resets after a successful open", async
   await clock.advance(1);
   assert.equal(sockets.length, 3);
   sockets[2].open();
-  assert.equal(store._debug().attempt, 0, "a successful open resets the backoff");
+  sockets[2].push({ type: "init", entities: [] });
+  assert.equal(store._debug().attempt, 0, "the first word after connecting resets the backoff");
   sockets[2].drop();
   await clock.advance(1000);
   assert.equal(sockets.length, 4, "back to a 1s first retry");
@@ -344,4 +346,128 @@ test("malformed messages are ignored", async () => {
   sockets[0].push({ type: "init", entities: "nope" });
   assert.equal(store.getSnapshot().entities.length, 0);
   assert.equal(store.getSnapshot().isConnected, true);
+});
+
+const read = (id: string, state: string, at: string, attributes: Record<string, unknown> = {}): EntityInfo => ({ ...ent(id, state), attributes, last_updated: at });
+
+test("a reading is the same when only the time it was read differs", () => {
+  assert.equal(sameEntity(read("a.b", "1", "t1", { c: [1, { d: 2 }] }), read("a.b", "1", "t2", { c: [1, { d: 2 }] })), true);
+  assert.equal(sameEntity(read("a.b", "1", "t1", { c: [1, { d: 2 }] }), read("a.b", "1", "t2", { c: [1, { d: 3 }] })), false);
+  assert.equal(sameEntity(read("a.b", "1", "t1"), read("a.b", "0", "t1")), false);
+  assert.equal(sameEntity(read("a.b", "1", "t1", { x: 1 }), read("a.b", "1", "t1")), false);
+});
+
+test("events and snapshots that change nothing tell nobody, but still count as heard", async () => {
+  const { store, sockets, clock } = rig({ fetchEntities: () => new Promise<EntitiesResponse>(() => {}) });
+  let told = 0;
+  store.subscribe(() => void told++);
+  await flush();
+  sockets[0].open();
+  sockets[0].push({ type: "init", entities: [read("light.a", "on", "t0"), read("sensor.t", "21", "t0")] });
+  const before = told, snap = store.getSnapshot();
+  await clock.advance(5000);
+  for (let i = 1; i <= 20; i++) sockets[0].push({ type: "state_changed", entity: read("light.a", "on", `t${i}`), event: {} });
+  sockets[0].push({ type: "init", entities: [read("light.a", "on", "t9"), read("sensor.t", "21", "t9")] });
+  await clock.advance(200);
+  assert.equal(told, before);
+  assert.equal(store.getSnapshot(), snap);
+  assert.equal(store.heardAt()?.getTime(), 5000);
+  sockets[0].push({ type: "state_changed", entity: read("sensor.t", "22", "t30"), event: {} });
+  await clock.advance(100);
+  assert.equal(told, before + 1);
+  assert.equal(store.getSnapshot().entitiesMap["light.a"], snap.entitiesMap["light.a"], "the unchanged one is the same object");
+});
+
+test("there and back within one batch ends where it began", async () => {
+  const { store, sockets, clock } = rig({ fetchEntities: () => new Promise<EntitiesResponse>(() => {}) });
+  let told = 0;
+  store.subscribe(() => void told++);
+  await flush();
+  sockets[0].open();
+  sockets[0].push({ type: "init", entities: [ent("light.a", "off")] });
+  const before = told;
+  sockets[0].push({ type: "state_changed", entity: ent("light.a", "on") });
+  sockets[0].push({ type: "state_changed", entity: ent("light.a", "off") });
+  await clock.advance(100);
+  assert.equal(told, before);
+  assert.equal(store.getSnapshot().entitiesMap["light.a"].state, "off");
+});
+
+test("a handshake that hangs is dropped and tried again", async () => {
+  const { store, sockets, clock } = rig();
+  store.subscribe(() => {});
+  await flush();
+  await clock.advance(10_000);
+  assert.equal(sockets[0].closed, true);
+  await clock.advance(1000);
+  assert.equal(sockets.length, 2);
+});
+
+test("after sleep a socket that does not answer is replaced at once", async () => {
+  const { store, sockets, clock, fireWake } = rig();
+  store.subscribe(() => {});
+  await flush();
+  sockets[0].open();
+  sockets[0].push({ type: "init", entities: [] });
+  fireWake();
+  assert.match(sockets[0].sent.at(-1)!, /ping/);
+  await clock.advance(4000);
+  assert.equal(sockets[0].closed, true);
+  assert.equal(sockets.length, 2);
+});
+
+test("after sleep a socket that answers is kept", async () => {
+  const { store, sockets, clock, fireWake } = rig();
+  store.subscribe(() => {});
+  await flush();
+  sockets[0].open();
+  fireWake();
+  sockets[0].push({ type: "pong" });
+  await clock.advance(5000);
+  assert.equal(sockets[0].closed, false);
+  assert.equal(sockets.length, 1);
+});
+
+test("a server that accepts and hangs up again is asked less and less often", async () => {
+  const { store, sockets, clock } = rig();
+  store.subscribe(() => {});
+  await flush();
+  sockets[0].open();
+  sockets[0].drop();
+  await clock.advance(1000);
+  sockets[1].open();
+  sockets[1].drop();
+  await clock.advance(1999);
+  assert.equal(sockets.length, 2);
+  await clock.advance(1);
+  assert.equal(sockets.length, 3);
+});
+
+test("the REST poll rests while the page is hidden", async () => {
+  let hidden = true;
+  const { store, sockets, clock, calls } = rig({ isHidden: () => hidden });
+  store.subscribe(() => {});
+  await flush();
+  sockets[0].open();
+  sockets[0].drop();
+  const before = calls.fetchEntities;
+  for (let i = 1; i < 6; i++) { sockets[i]?.drop(); await clock.advance(15_000); }
+  assert.equal(calls.fetchEntities, before);
+  hidden = false;
+  await clock.advance(15_000);
+  assert.ok(calls.fetchEntities > before);
+});
+
+test("back after a spell of nothing but pongs, a new snapshot is fetched", async () => {
+  const { store, sockets, clock, fireWake } = rig();
+  store.subscribe(() => {});
+  await flush();
+  sockets[0].open();
+  sockets[0].push({ type: "init", entities: [] });
+  for (let i = 0; i < 4; i++) { await clock.advance(10_000); sockets[0].push({ type: "pong" }); }
+  assert.equal(sockets.length, 1, "quiet alone drops nothing while the page is in use");
+  fireWake();
+  await flush();
+  assert.equal(sockets[0].closed, true);
+  assert.equal(sockets.length, 2);
 });

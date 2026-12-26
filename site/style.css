@@ -87,6 +87,7 @@ section section { padding-top: 84px; } .view > h1 { padding-top: 8px; } .gap { m
 
 /* The app's own screens. Their sidebar is cut off: this page has the same one. */
 .shot { overflow: hidden; border-radius: 26px; box-shadow: var(--shadow); margin-top: 28px; aspect-ratio: 987 / 834; } .shot img { width: 120.97%; max-width: none; height: auto; aspect-ratio: 1194 / 834; margin-left: -20.97%; } .shot.whole { aspect-ratio: 1194 / 834; } .shot.whole img { width: 100%; margin: 0; } .shot.ipad { border: 10px solid #0d1226; border-radius: 32px; } .shot.ipad img { border-radius: 22px; }
+.phones { margin-top: 28px; border-radius: 26px; overflow-x: auto; box-shadow: var(--shadow); } .phones img { display: block; width: 100%; min-width: 860px; height: auto; }
 .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 18px; margin-top: 30px; } .tile { padding: 12px 12px 18px; color: var(--ink); transition: transform .15s; } .tile:hover { text-decoration: none; transform: translateY(-3px); } .tile .shot { margin: 0 0 14px; border-radius: 16px; box-shadow: none; } .tile b { display: block; padding: 0 8px; font-size: 1.1rem; } .tile span { display: block; padding: 0 8px; color: var(--muted); font-size: 15px; }
 
 /* the rest */

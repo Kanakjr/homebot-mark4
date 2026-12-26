@@ -6,8 +6,10 @@ import { Spinner, Title } from "@/components/kit";
 import { Icon, Segmented } from "@/components/ui";
 import { getCameraFrameUrl } from "@/lib/api";
 import { openAssistant } from "@/lib/assistant";
+import { startStills } from "@/lib/camera";
 import { hourText } from "@/lib/clock";
 import type { HomeCamera } from "@/lib/home";
+import { useLooking } from "@/lib/hooks/useLooking";
 import { lengthOf } from "@/lib/printer";
 import { useStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
@@ -206,26 +208,33 @@ export function PowerCard({ className }: { className?: string }) {
 export function CameraStills({ camera, every }: { camera: string; every: number }) {
   const [shown, setShown] = useState<string | null>(null);
   const [misses, setMisses] = useState(0);
-  const missed = useRef(0);
+  const box = useRef<HTMLDivElement>(null);
+  const looking = useLooking(box);
   const { frozen } = useStore();
   useEffect(() => {
-    if (frozen) return;
-    let over = false;
-    let timer: ReturnType<typeof setTimeout>;
-    const again = () => { timer = setTimeout(next, missed.current > 2 ? Math.max(every, 5000) : every); };
-    const next = () => {
-      if (over) return;
-      if (document.visibilityState !== "visible") return again();
-      const img = new Image();
-      img.onload = () => { if (!over) { missed.current = 0; setMisses(0); setShown(img.src); again(); } };
-      img.onerror = () => { if (!over) { missed.current += 1; setMisses(missed.current); again(); } };
-      img.src = `${getCameraFrameUrl(camera)}?t=${Date.now()}`;
+    if (frozen || !looking) return;
+    let url = "";
+    const stills = startStills({
+      every,
+      load: (done) => {
+        const img = new Image();
+        img.onload = () => { url = img.src; done(true); };
+        img.onerror = () => done(false);
+        img.src = `${getCameraFrameUrl(camera)}?t=${Date.now()}`;
+        return { cancel: () => { img.onload = img.onerror = null; img.src = ""; } };
+      },
+      told: (ok, missed) => { setMisses(missed); if (ok) setShown(url); },
+    });
+    const used = () => stills.touch();
+    const signs = ["pointerdown", "pointermove", "keydown", "wheel"] as const;
+    signs.forEach((n) => window.addEventListener(n, used, { passive: true }));
+    return () => {
+      signs.forEach((n) => window.removeEventListener(n, used));
+      stills.stop();
     };
-    next();
-    return () => { over = true; clearTimeout(timer); };
-  }, [camera, every, frozen]);
+  }, [camera, every, frozen, looking]);
   return (
-    <div className="absolute inset-0 flex items-center justify-center bg-[#1a2340] text-white">
+    <div ref={box} className="absolute inset-0 flex items-center justify-center bg-[#1a2340] text-white">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       {shown && <img src={shown} alt="" className={cn("absolute inset-0 h-full w-full object-cover", misses > 2 && "opacity-35")} />}
       {!shown && misses === 0 && <Spinner />}

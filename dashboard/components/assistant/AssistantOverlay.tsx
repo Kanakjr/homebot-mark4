@@ -2,10 +2,15 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import ChatWidget from "@/components/ChatWidget";
+import dynamic from "next/dynamic";
+import { Spinner } from "@/components/kit";
 import { ASSISTANT_CHAT_ID, OPEN_ASSISTANT_EVENT } from "@/lib/assistant";
 import { cn } from "@/lib/utils";
 import { Icon } from "@/components/ui/Icon";
+
+// The chat brings markdown and the answer cards with it, so no page waits for them.
+const loadChat = () => import("@/components/ChatWidget");
+const ChatWidget = dynamic(loadChat, { ssr: false, loading: () => <Spinner /> });
 
 /**
  * Global assistant: a slide-over panel available on every page.
@@ -28,6 +33,12 @@ export default function AssistantOverlay() {
   const hide = useCallback(() => {
     setOpen(false);
     returnFocusRef.current?.focus?.();
+  }, []);
+
+  // Fetched once the page has settled, so Talk still opens at once.
+  useEffect(() => {
+    const t = setTimeout(() => void loadChat().catch(() => {}), 1500);
+    return () => clearTimeout(t);
   }, []);
 
   useEffect(() => {
@@ -56,8 +67,11 @@ export default function AssistantOverlay() {
   // Move focus into the panel when it opens.
   useEffect(() => {
     if (!open) return;
-    const t = setTimeout(() => {
-      panelRef.current?.querySelector<HTMLInputElement>('input[aria-label="Message HomeBot"]')?.focus();
+    let tries = 0;
+    let t = setTimeout(function focus() {
+      const box = panelRef.current?.querySelector<HTMLInputElement>('input[aria-label="Message HomeBot"]');
+      if (box) box.focus();
+      else if (tries++ < 50) t = setTimeout(focus, 80); // the chat may still be on its way
     }, 80);
     return () => clearTimeout(t);
   }, [open]);

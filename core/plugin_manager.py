@@ -189,7 +189,11 @@ class PluginManager:
         await modes.before_action(entity_id)
         action, params = fades.switching_on(entity_id, action, params)
         # keep_corner is for the corner lamp rule in core/modes.py, not for the lamp
-        result = await plugin.handle_action(entity_id, action, {k: v for k, v in (params or {}).items() if k != "keep_corner"})
+        state_bus.mark_action(entity_id)
+        try:
+            result = await plugin.handle_action(entity_id, action, {k: v for k, v in (params or {}).items() if k != "keep_corner"})
+        finally:
+            state_bus.mark_action(entity_id)    # the refresh below must reach the apps even if nothing changed
         if not (isinstance(result, dict) and result.get("success") is False):
             modes.after_action(entity_id, action, params)
             fades.changed(entity_id, params)

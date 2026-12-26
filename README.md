@@ -16,6 +16,7 @@ Lamps, air, power, music, the 3D printer: see it, tap it, or just say it.
 - **Talk to it.** A live voice conversation that can switch lamps, set timers, read the sensors and put charts or a recipe on the screen.
 - **Rooms, not switches.** Five modes, from Bright to Goodnight, and colours that suit every lamp.
 - **Looks after itself.** Turns off forgotten lamps, clears dusty air, and leaves alone what you changed by hand.
+- **Cooks with you.** Dinner for tonight and the week, a shopping list, and one step at a time on every screen, with the timer.
 - **Remembers the day.** Power, air, doors and lamps as charts, by day, week or month.
 - **Watches the server too.** Containers, backups, the network and anything that needs attention, on one System page.
 - **Only what you have.** Nine plugins, all optional. What your home lacks never appears.
@@ -30,6 +31,14 @@ Lamps, air, power, music, the 3D printer: see it, tap it, or just say it.
 | ![Containers, backups and tunnel addresses of a sample home](docs/images/server.webp) | ![A week of a sample home in bars](docs/images/insights.webp) |
 | **Server** (sample home): containers, tunnel and backups | **Insights** (sample home): what the week was like, and what the AI cost |
 
+**The Kitchen** (sample home) picks tonight's dinner and shows how to load and set the cooker. Of its 28 dishes, 18 are made for a combi cooker and 10 need only a pan.
+
+<img src="docs/images/kitchen.webp" alt="Tonight's dinner on the iPad: the cooker loaded and set, other dishes, the next days and what is missing" width="100%">
+
+**On Android** it is the same home, laid out for one hand.
+
+<img src="docs/images/android.webp" alt="The Android app: Home, Kitchen, Talk and Cinema" width="100%">
+
 ## Start
 
 You need Docker. A free [Gemini key](https://aistudio.google.com/apikey) adds talking and chat.
@@ -42,11 +51,12 @@ docker compose up -d
 
 Open <http://localhost:3001>. The home is empty until you [add your devices](docs/setup.md#2-add-your-devices).
 
-## Three ways in
+## Four ways in
 
 | | |
 |---|---|
 | **iPad app** | The full experience: rooms, talk, charts, a rest screen. SwiftUI, built with Xcode. |
+| **Android app** | The same pages and talk, on a phone. Kotlin and Jetpack Compose, for Android 13 and later. |
 | **Web dashboard** | The same pages in any browser, from phone to desktop. |
 | **Telegram** | Chat, voice notes and quick buttons, for the people you allow. |
 

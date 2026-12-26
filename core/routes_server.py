@@ -45,7 +45,7 @@ class TunnelRouteRequest(BaseModel):
 
 
 @router.get("/containers")
-async def server_containers():
+def server_containers():          # not async: the Docker SDK blocks, so this runs in a worker thread
     """List Docker containers with status, health, image, ports, and uptime."""
     import docker as docker_sdk
 

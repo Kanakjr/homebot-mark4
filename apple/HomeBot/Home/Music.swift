@@ -49,22 +49,26 @@ struct Listening: Equatable {
 }
 
 extension HomeStore {
-    func loadShelves() async {
-        guard !demo, !frozen, let client else { return }
+    /// Whether HomeBot answered. What was shown before stays when it does not.
+    @discardableResult func loadShelves() async -> Bool {
+        guard !demo, !frozen, client != nil else { return false }
         do {
-            let got = try JSONDecoder().decode(Shelves.self, from: try await client.get("/api/music", timeout: 30))
+            let got = try await get(Asks.shelves)
             if shelves != got { shelves = got }
             shelvesProblem = nil
+            return true
         } catch {
-            guard !Task.isCancelled, shelves == nil else { return }
+            guard !Task.isCancelled, shelves == nil else { return false }
             shelvesProblem = error as? HomeError == .server(404) ? "HomeBot needs its update before it can show your records." : HomeError.words(error) ?? "Your records didn’t load. I’ll keep trying."
+            return false
         }
     }
 
     func loadNext() async {
         guard !demo, !frozen, let client, player?.isSpotify == true else { return }
         struct Reply: Decodable { let songs: [Song] }
-        if let r = try? JSONDecoder().decode(Reply.self, from: try await client.get("/api/music/next")), !Task.isCancelled { comingUp = r.songs }
+        if let r = try? JSONDecoder().decode(Reply.self, from: try await client.get("/api/music/next")), !Task.isCancelled, self.client?.server == client.server, comingUp != r.songs { comingUp = r.songs }
+
     }
 
     /// Plays from one record to the end of its crate, then from the front.

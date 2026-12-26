@@ -41,7 +41,7 @@ test("a plug is locked unless the reply clearly says otherwise", () => {
 
 test("pages about devices the home does not have are left out, once that is known", () => {
   const paths = (home: ReturnType<typeof parseHome> | null) => pagesFor(home).map((p) => p.path);
-  assert.deepEqual(paths(parseHome(empty)), ["/", "/today", "/routines", "/system"]);
+  assert.deepEqual(paths(parseHome(empty)), ["/", "/today", "/kitchen", "/routines", "/system"]);
   assert.ok(paths(parseHome(full)).includes("/camera") && !paths(parseHome(full)).includes("/music"));
   assert.ok(paths(null).includes("/music"));
   assert.equal(pageAt("/system/server")?.name, "System");

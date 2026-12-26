@@ -8,6 +8,7 @@ import { Icon, ThemeControl, type IconName } from "@/components/ui";
 import { openAssistant } from "@/lib/assistant";
 import { clockText, dateText, useNow } from "@/lib/clock";
 import { pageAt, pagesFor } from "@/lib/pages";
+import { useKitchen, useSeconds } from "@/lib/kitchen-store";
 import { useStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
@@ -15,11 +16,13 @@ const round = (v: number | null, unit: string) => (v === null ? null : `${Math.r
 
 /** What a row says at its right end. */
 function useValues(): Record<string, string | null> {
-  const home = useStore();
+  const home = useStore(), kitchen = useKitchen();
+  useSeconds(kitchen.state?.cook?.left != null);
   if (home.frozen || !home.known) return {};
   const findings = home.homeCheck?.state === "ok" ? home.homeCheck.findings.length : null;
   return {
     "/today": home.needs.length ? `${home.needs.length} to do` : null,
+    "/kitchen": kitchen.word,
     "/lights": `${home.lampsOn} on`,
     "/routines": home.routines?.paused ? "Paused" : null,
     "/air": round(home.air("temperature"), "°"),

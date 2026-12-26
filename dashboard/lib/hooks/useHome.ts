@@ -3,6 +3,7 @@
 import { useEffect, useSyncExternalStore } from "react";
 import { getHome } from "@/lib/api";
 import type { HomeLayout } from "@/lib/home";
+import { thisPage } from "@/lib/poll";
 
 const RETRY = 5_000;
 const AGAIN = 5 * 60_000;
@@ -38,16 +39,28 @@ async function load() {
     state = next;
     listeners.forEach((tell) => tell());
   }
-  if (listeners.size > 0) timer = setTimeout(load, state.failed ? RETRY : AGAIN);
+  if (listeners.size > 0 && !thisPage.hidden()) timer = setTimeout(load, state.failed ? RETRY : AGAIN);
 }
+
+/** Nothing is asked while the page is hidden; it asks again the moment it is shown. */
+function seen() {
+  if (!thisPage.hidden()) return void load();
+  if (timer) clearTimeout(timer);
+  timer = null;
+}
+let unwatch: (() => void) | null = null;
 
 function subscribe(listener: () => void) {
   listeners.add(listener);
-  if (listeners.size === 1) window.addEventListener("focus", load);
+  if (listeners.size === 1) {
+    window.addEventListener("focus", load);
+    unwatch = thisPage.onChange(seen);
+  }
   return () => {
     listeners.delete(listener);
     if (listeners.size > 0) return;
     window.removeEventListener("focus", load);
+    unwatch?.();
     if (timer) clearTimeout(timer);
     timer = null;
   };

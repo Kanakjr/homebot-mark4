@@ -1,5 +1,7 @@
 import SwiftUI
 
+struct PrintsReply: Decodable { let current: String?; let prints: [PastPrint] }
+
 /// A job the printer has done, or is doing.
 struct PastPrint: Decodable, Identifiable, Equatable {
     let id, title: String
@@ -27,15 +29,17 @@ extension HomeStore {
     var shownPrint: PastPrint? { printer.isPrinting ? prints.first { $0.id == printNow } : prints.first }
 
     /// Reads the list, then any picture this iPad does not have yet.
-    func loadPrints() async {
-        struct Reply: Decodable { let current: String?; let prints: [PastPrint] }
-        guard !demo, !frozen, let client, let d = try? await client.prints(), let r = try? JSONDecoder().decode(Reply.self, from: d) else { return }
+    func loadPrints(shape: Bool = true) async {
+        guard !demo, !frozen, let client, let r = try? await get(Asks.prints) else { return }
         if prints != r.prints { prints = r.prints }
-        printNow = r.current
-        await loadShape(client)
+        if printNow != r.current { printNow = r.current }
+        if shape { await loadShape(client) }
         for p in r.prints where p.picture && printArt[p.id] == nil {
             guard !Task.isCancelled, !demo else { return }
-            if let d = try? await client.printPicture(p.id), let i = await UIImage(data: d)?.byPreparingForDisplay() { printArt[p.id] = i }
+            if let i = try? await get(Asks.picture(p.id)) {
+                let ready = await i.byPreparingForDisplay() ?? i
+                if self.client?.server == client.server { printArt[p.id] = ready }
+            }
         }
     }
 }

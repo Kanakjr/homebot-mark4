@@ -30,7 +30,8 @@ struct CostsPage: View {
                         Button(action: back) { Image(systemName: "chevron.left").font(.system(size: 19, weight: .bold)).frame(width: 44, height: 44) }.buttonStyle(Press()).accessibilityLabel("Back to Insights")
                         PageTitle(text: "AI costs")
                     }
-                    Loading(id: "costs" + range, load: { [range] in try await home.costReport(range) }) { r in
+                    Loading(id: "costs" + range, source: home.costSource(range)) { r in
+
                         VStack(spacing: 14) {
                             CostChart(r: r, range: $range).frame(height: 326)
                             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 14, alignment: .top), count: wide ? 3 : 1), spacing: 14) { WhatFor(r: r); WhatKind(r: r); OnTheMac(r: r) }
@@ -154,15 +155,9 @@ private struct OnTheMac: View {
     }
 }
 
-extension HomeClient {
-    func costs(_ range: String) async throws -> CostReport { try JSONDecoder().decode(CostReport.self, from: try await get("/api/costs", [URLQueryItem(name: "range", value: range)], timeout: 25)) }
-}
 extension HomeStore {
-    func costReport(_ range: String) async throws -> CostReport {
-        if demo { return Demo.costs(range) }
-        guard let client else { throw HomeError.unreachable }
-        return try await client.costs(range)
-    }
+    func costSource(_ range: String) -> Source<CostReport> { Source(Ask("/api/costs", ["range": range], timeout: 25)) { Demo.costs(range) } }
+    func costReport(_ range: String) async throws -> CostReport { try await fetch(costSource(range)) }
 }
 extension Demo {
     static func costs(_ range: String) -> CostReport {

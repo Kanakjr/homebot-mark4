@@ -7,7 +7,7 @@ import { soften } from "@/lib/lamps";
 import { cn } from "@/lib/utils";
 
 /** True on the server and in the first browser render, then what the screen says. */
-function useMedia(query: string, first: boolean): boolean {
+export function useMedia(query: string, first: boolean): boolean {
   return useSyncExternalStore(
     (tell) => {
       const m = window.matchMedia(query);

@@ -31,7 +31,7 @@ from fastapi import APIRouter, WebSocket, WebSocketDisconnect
 from google import genai
 from google.genai import types
 
-from core import roles, spend, toolbox
+from core import roles, spend, timers, toolbox
 from core.auth import api_key_matches
 from core.state_bus import state_bus
 
@@ -563,7 +563,7 @@ def used_today() -> float:
 def note_use(seconds: float) -> None:
     try:
         USAGE.parent.mkdir(exist_ok=True)
-        USAGE.write_text(json.dumps({"day": date.today().isoformat(), "seconds": round(used_today() + seconds, 1)}))
+        timers.write_json(str(USAGE), {"day": date.today().isoformat(), "seconds": round(used_today() + seconds, 1)})
     except OSError as e:
         logger.warning("talk time not saved: %s", type(e).__name__)
 

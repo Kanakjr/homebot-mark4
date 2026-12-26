@@ -15,6 +15,7 @@ const part = (name: string) => (h: HomeLayout) => h.parts.includes(name);
 export const PAGES: Page[] = [
   { path: "/", name: "Home", icon: "home" },
   { path: "/today", name: "Today", icon: "timeline" },
+  { path: "/kitchen", name: "Kitchen", icon: "pan" },
   { path: "/lights", name: "Lights", icon: "light", there: (h) => h.lamps.length > 0 },
   { path: "/routines", name: "Routines", icon: "timer" },
   { path: "/air", name: "Air", icon: "air", there: (h) => h.purifier !== null },

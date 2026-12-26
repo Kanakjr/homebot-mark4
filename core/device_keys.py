@@ -99,6 +99,8 @@ ROUTES: Dict[Tuple[str, str], str] = {
              "GET /api/history/energy", "GET /api/history/air", "GET /api/history/day", "GET /api/history/attention", "GET /api/costs",
              "GET /api/printer/prints", "GET /api/printer/prints/{print_id}/picture.png", "GET /api/printer/prints/{print_id}/model",
              "GET /api/music", "GET /api/music/next", "POST /api/music/mood",
+             "GET /api/kitchen", "GET /api/kitchen/book", "POST /api/kitchen/day", "POST /api/kitchen/have", "POST /api/kitchen/cook",
+             "POST /api/kitchen/minutes",
              "GET /api/cinema/home", "GET /api/cinema/titles", "GET /api/cinema/title/{type}/{imdb_id}", "GET /api/cinema/screens",
              "POST /api/cinema/play", "POST /api/cinema/control", "POST /api/cinema/save", "POST /api/cinema/dismiss",
              "WS /api/live",  # memory and every tool

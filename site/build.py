@@ -19,6 +19,7 @@ DOCS = [("setup", "Setup"), ("plugins", "Plugins"), ("architecture", "How it wor
 PAGES = [
     ("home", "Home", "", "m4 11 8-7 8 7v8a1.500 1.500 0 0 1-1.500 1.500h-13A1.500 1.500 0 0 1 4 19ZM10 20v-6h4v6"),
     ("today", "Today", "2 to do", "M4 6h16M4 12h16M4 18h10"),
+    ("kitchen", "Kitchen", "", "M4 10h12v3a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5ZM16 11l5-3M7 7V4M10 7V4M13 7V4"),
     ("lights", "Lights", "2 on", "M9 18h6M10 21h4M12 3a6 6 0 0 0-3.600 10.800c.6.500 1 1.200 1 2.200h5.200c0-1 .4-1.700 1-2.200A6 6 0 0 0 12 3Z"),
     ("air", "Air", "26°", "M3 9h11a3 3 0 1 0-3-3M3 14h15a3 3 0 1 1-3 3M3 19h7"),
     ("power", "Power", "37 W", "M13 3 5 14h6l-1 7 8-11h-6Z"),
@@ -33,6 +34,7 @@ CODE = "m8 8-4 4 4 4M16 8l4 4-4 4"
 # A page's own screen: headline, what it says, pictures (file, what it shows)
 VIEWS = {
     "today": ("The whole day at a glance.", "Lamps, door, music and air on one line of time. Below it, what needs you.", [("today-light", "The Today page")]),
+    "kitchen": ("Dinner, one step at a time.", "Tonight’s dish, the week, and what to buy. It shows how to load and set the cooker, then cooks along with you on every screen. This one shows a sample home.", [("kitchen-light", "The Kitchen page of a sample home")]),
     "lights": ("Every lamp, and ten colours.", "Modes and brightness in one place. The colours are tuned to look right on every lamp.", [("lights-light", "The Lights page")]),
     "air": ("Know what you breathe.", "Dust, temperature and humidity, with the hours that are usually the worst.", [("air-light", "The Air page")]),
     "power": ("See what it costs.", "What the plugs use, next to the same day a week before.", [("power-light", "The Power page")]),

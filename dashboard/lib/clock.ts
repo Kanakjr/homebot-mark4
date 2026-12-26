@@ -8,9 +8,12 @@ export function useNow(): Date | null {
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout>;
     const tick = () => {
+      clearTimeout(timer); // or every return to the page would start one more clock
+      if (document.visibilityState === "hidden") return;
       setNow(new Date());
       timer = setTimeout(tick, 60_000 - (Date.now() % 60_000) + 20);
     };
+    setNow(new Date());
     tick();
     document.addEventListener("visibilitychange", tick);
     return () => {

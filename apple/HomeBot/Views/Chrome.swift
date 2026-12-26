@@ -33,7 +33,7 @@ struct Sidebar: View {
             }
             .padding(.bottom, 14)
 
-            VStack(spacing: 1) { // twelve pages fit the height of a landscape iPad
+            VStack(spacing: 1) { // thirteen pages fit the height of a landscape iPad
                 ForEach(home.layout.pages) { item in
                     Button { withAnimation(.easeOut(duration: 0.2)) { page = item } } label: {
                         row(item.symbol, item.name, value(item), selected: page == item)
@@ -67,6 +67,7 @@ struct Sidebar: View {
         guard !home.frozen else { return nil }
         switch item {
         case .home, .camera, .cinema: return nil // Cinema is only asked while its page is open
+        case .kitchen: return home.kitchen.word()
         case .routines: return home.routines?.paused == true ? "Paused" : nil
         case .today: return home.needs.isEmpty ? nil : "\(home.needs.count) to do"
         case .music: return home.player?.playing == true ? "Playing" : nil
@@ -89,7 +90,7 @@ struct Sidebar: View {
                 if let value { Text(value).font(.system(size: 15)).foregroundStyle(p.muted).lineLimit(1).monospacedDigit() }
             }
         }
-        .padding(.horizontal, wide ? 13 : 0).frame(maxWidth: .infinity, minHeight: 43)
+        .padding(.horizontal, wide ? 13 : 0).frame(maxWidth: .infinity, minHeight: 40)
         .background { if selected { RoundedRectangle(cornerRadius: 15, style: .continuous).fill(p.nav).shadow(color: Color(hex: 0x325096, p.dark ? 0 : 0.10), radius: 10, y: 5) } }
         .accessibilityElement(children: .ignore).accessibilityLabel(value.map { "\(name), \($0)" } ?? name)
     }

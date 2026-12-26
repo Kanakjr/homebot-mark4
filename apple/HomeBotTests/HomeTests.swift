@@ -170,7 +170,7 @@ final class HomeTests: XCTestCase {
         XCTAssertEqual(full.lamps, [.bedside, .table, .corner]); XCTAssertEqual(full.pages, Page.allCases); XCTAssertEqual(full.roomCamera, HomeLayout.sample.roomCamera)
         XCTAssertEqual(HomeLayout.sample.pages, Page.allCases); XCTAssertEqual(HomeLayout.sample.plugNames, "Desk and Workstation"); XCTAssertEqual(full.example, "Dim the bedside lamp")
         let none = try decode(#"{"room":"Room","lamps":[],"purifier":null,"plugs":[],"sensors":{},"cameras":[],"parts":[]}"#)
-        XCTAssertEqual(none, .nothing); XCTAssertEqual(none.pages, [.home, .today, .routines, .devices]); XCTAssertEqual(none.timerExamples, [])
+        XCTAssertEqual(none, .nothing); XCTAssertEqual(none.pages, [.home, .today, .kitchen, .routines, .devices]); XCTAssertEqual(none.timerExamples, [])
         for bad in ["{}", "[]", #"{"detail":"Not Found"}"#, #"{"room":"Room","lamps":null,"plugs":[],"sensors":{},"cameras":[],"parts":[]}"#] { XCTAssertThrowsError(try decode(bad), "never taken for an empty home") }
     }
 
@@ -185,7 +185,7 @@ final class HomeTests: XCTestCase {
         h.startDemo(); h.toggle(.table); TestHomes.other(h)
         let spot = TestHomes.spot, shelf = TestHomes.shelf
         XCTAssertEqual(h.lampsOn, 2); XCTAssertEqual(h.summary, "Both lamps on"); XCTAssertEqual(h.paintable, [spot]); XCTAssertEqual(h.inside, 23); XCTAssertNil(h.purifier); XCTAssertEqual(h.totalWatts, 12)
-        XCTAssertEqual(h.layout.pages, [.home, .today, .lights, .routines, .power, .devices])
+        XCTAssertEqual(h.layout.pages, [.home, .today, .kitchen, .lights, .routines, .power, .devices])
         h.paint([spot], h.colours[0]); XCTAssertEqual(h.state(shelf)?.on, false, "the accent lamp's rule follows the role"); XCTAssertEqual(h.state(spot)?.on, true)
         h.setAir("silent"); h.setAir(on: false); XCTAssertNil(h.airMode)
         h.undo(); h.allOffOrOn(); XCTAssertEqual(h.summary, "All lamps off")
@@ -200,7 +200,7 @@ final class HomeTests: XCTestCase {
         let files = try XCTUnwrap(FileManager.default.enumerator(at: app, includingPropertiesForKeys: nil)).compactMap { $0 as? URL }.filter { $0.pathExtension == "swift" }
         XCTAssertGreaterThan(files.count, 20)
         let device = try NSRegularExpression(pattern: #""(light|switch|fan|camera|binary_sensor|sensor|climate)\.[a-z0-9_]+"#)
-        let parts: Set = ["\"switch.monitor", "\"sensor.printer_status", "\"switch.printer_chamber_light", "\"sensor.deco_connected_clients"]
+        let parts: Set = ["\"switch.2" /* an icon */, "\"switch.monitor", "\"sensor.printer_status", "\"switch.printer_chamber_light", "\"sensor.deco_connected_clients"]
         for f in files where !["Demo.swift", "HomeLayout.swift"].contains(f.lastPathComponent) {
             for (n, line) in try String(contentsOf: f, encoding: .utf8).components(separatedBy: "\n").enumerated() {
                 if f.lastPathComponent == "Lamps.swift", line.contains("static let") { continue }

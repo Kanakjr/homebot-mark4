@@ -19,7 +19,9 @@ import time
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
 import httpx
+from core import timers
 from core.plugin_base import BasePlugin
+from core.shared_client import SharedClient
 
 logger = logging.getLogger("homebot.plugin.spotify")
 
@@ -74,7 +76,10 @@ class SpotifyPlugin(BasePlugin):
         self.token_file = os.path.join(self.data_dir, "token.json")
 
         self._tokens: Optional[Dict[str, Any]] = None
-        self._http_client: Optional[httpx.AsyncClient] = None
+        # Reads come every few seconds (the poll), so their connection is kept. A command sent into a connection
+        # Spotify has just closed would fail, and it may not be sent twice ("next"), so those keep one very briefly.
+        self._reads = SharedClient(timeout=8.0, limits=httpx.Limits(keepalive_expiry=30.0))
+        self._commands = SharedClient(timeout=8.0, limits=httpx.Limits(keepalive_expiry=2.0))
         self._latest_playback: Dict[str, Any] = {}
         self._rate_limited_until: float = 0.0
         self._play_lock = asyncio.Lock()
@@ -110,8 +115,7 @@ class SpotifyPlugin(BasePlugin):
         self._ensure_dir()
         self._tokens = tokens
         try:
-            with open(self.token_file, "w", encoding="utf-8") as f:
-                json.dump(tokens, f, indent=2)
+            timers.write_json(self.token_file, tokens)
             logger.info("Saved updated Spotify tokens to %s", self.token_file)
         except Exception as e:
             logger.error("Failed writing %s: %s", self.token_file, e)
@@ -258,21 +262,24 @@ class SpotifyPlugin(BasePlugin):
             )
             return False
 
-        self._http_client = httpx.AsyncClient(
-            base_url=SPOTIFY_API_BASE,
-            timeout=8.0,
-            headers={"Authorization": f"Bearer {token}"},
-        )
         logger.info("Spotify Plugin initialized successfully!")
         return True
 
     async def teardown(self) -> None:
-        if self._http_client:
+        for client in (self._reads, self._commands):
             try:
-                await self._http_client.aclose()
+                await client.close()
             except Exception:
                 pass
-            self._http_client = None
+
+    async def _send(self, method: str, url: str, **kwargs: Any) -> httpx.Response:
+        if method.upper() != "GET":
+            return await self._commands.get().request(method, url, **kwargs)
+        try:
+            return await self._reads.get().request(method, url, **kwargs)
+        except (httpx.ConnectError, httpx.RemoteProtocolError, httpx.ReadError, httpx.WriteError):
+            # most likely the kept connection was closed at the other end; reading twice does no harm
+            return await self._reads.get().request(method, url, **kwargs)
 
     async def _make_api_request(
         self,
@@ -296,41 +303,40 @@ class SpotifyPlugin(BasePlugin):
 
         url = f"{SPOTIFY_API_BASE}{endpoint}" if not endpoint.startswith("http") else endpoint
 
-        async with httpx.AsyncClient(timeout=8.0) as client:
-            try:
-                resp = await client.request(
-                    method=method,
-                    url=url,
-                    headers=headers,
-                    params=params,
-                    json=json_data,
-                )
+        try:
+            resp = await self._send(
+                method,
+                url,
+                headers=headers,
+                params=params,
+                json=json_data,
+            )
 
-                # Token expired -> Refresh and retry once
-                if resp.status_code == 401:
-                    logger.debug("Spotify 401 Unauthorized; attempting fresh token...")
-                    new_token = await self.refresh_access_token()
-                    if new_token:
-                        headers["Authorization"] = f"Bearer {new_token}"
-                        resp = await client.request(
-                            method=method,
-                            url=url,
-                            headers=headers,
-                            params=params,
-                            json=json_data,
-                        )
+            # Token expired -> Refresh and retry once
+            if resp.status_code == 401:
+                logger.debug("Spotify 401 Unauthorized; attempting fresh token...")
+                new_token = await self.refresh_access_token()
+                if new_token:
+                    headers["Authorization"] = f"Bearer {new_token}"
+                    resp = await self._send(
+                        method,
+                        url,
+                        headers=headers,
+                        params=params,
+                        json=json_data,
+                    )
 
-                # Rate limiting
-                if resp.status_code == 429:
-                    retry_after = int(resp.headers.get("Retry-After", 5))
-                    self._rate_limited_until = time.time() + retry_after
-                    logger.warning("Spotify rate limited for %d seconds", retry_after)
-                    return None
-
-                return resp
-            except Exception as e:
-                logger.debug("Spotify API request error (%s %s): %s", method, endpoint, e)
+            # Rate limiting
+            if resp.status_code == 429:
+                retry_after = int(resp.headers.get("Retry-After", 5))
+                self._rate_limited_until = time.time() + retry_after
+                logger.warning("Spotify rate limited for %d seconds", retry_after)
                 return None
+
+            return resp
+        except Exception as e:
+            logger.debug("Spotify API request error (%s %s): %s", method, endpoint, e)
+            return None
 
     async def poll(self) -> List[Dict[str, Any]]:
         """Poll currently playing track & device state from Spotify Web API."""

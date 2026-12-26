@@ -24,7 +24,7 @@ import json
 import logging
 import subprocess
 import httpx
-from contextlib import asynccontextmanager
+from contextlib import aclosing, asynccontextmanager
 from datetime import datetime, timezone, timedelta
 from typing import Any, Dict, List, Optional
 from urllib.parse import quote
@@ -50,6 +50,8 @@ from core.db import (
     get_chat_turns,
 )
 from core.state_bus import state_bus
+from core.repeats import Repeats
+from core.shared_client import SharedClient
 from core.plugin_manager import plugin_manager
 from core import device_keys, home_layout, plugin_loader, roles, toolbox
 from core.home_layout import ROOM_CAMERA
@@ -64,11 +66,12 @@ from core.routes_server import router as server_router
 from core.routes_media import router as media_router
 from core.routes_skills import router as skills_router
 from core.routes_modes import router as modes_router
-from core.routes_cinema import router as cinema_router
+from core.routes_cinema import client as cinema_client, router as cinema_router
 from core.routes_music import router as music_router
-from core import routines
+from core import rewarm, routines, timers, watchdog
 from core.routes_routines import router as routines_router
 from core.routes_history import CURRENCY, RATE, cost_of, router as history_router, warm as warm_history
+from core.routes_kitchen import router as kitchen_router
 from core.routes_memory import router as memory_router
 from core.routes_voice import router as voice_router
 from core.live import router as live_router
@@ -112,6 +115,7 @@ GO2RTC_BIN = os.getenv("GO2RTC_BIN", os.path.join(HOMEBOT_ROOT, "bin", "go2rtc")
 GO2RTC_CONFIG = os.getenv("GO2RTC_CONFIG", os.path.join(HOMEBOT_ROOT, "go2rtc.yaml"))
 GO2RTC_API = os.getenv("GO2RTC_API", "http://127.0.0.1:1984")
 go2rtc_proc: Optional[asyncio.subprocess.Process] = None
+go2rtc = SharedClient(timeout=2.0)          # camera frames: several a second while a camera is on screen
 
 
 @asynccontextmanager
@@ -181,9 +185,12 @@ async def lifespan(app: FastAPI):
     routines.start()
     warm_task = asyncio.create_task(warm_activity_counts())
     history_task = asyncio.create_task(warm_history())
+    pages_task = asyncio.create_task(rewarm.run(rewarm.jobs()))      # what the pages open with, all day
+    stall_watch = watchdog.start()      # last, so a slow start can never turn into a loop of restarts
 
     yield
 
+    watchdog.stop(stall_watch)
     logger.info("Shutting down HomeBot Core Services...")
     if go2rtc_proc and go2rtc_proc.returncode is None:
         logger.info("Stopping go2rtc WebRTC engine...")
@@ -194,12 +201,15 @@ async def lifespan(app: FastAPI):
             go2rtc_proc.kill()
     warm_task.cancel()
     history_task.cancel()
+    pages_task.cancel()
     stop_proactive_monitor()
     routines.stop()
     await stop_telegram_bot()
     if not tg_task.done():
         tg_task.cancel()
     await plugin_manager.stop()
+    await go2rtc.close()
+    await cinema_client.close()
     await close_db_pool()
 
 
@@ -270,6 +280,7 @@ app.include_router(modes_router)
 app.include_router(cinema_router)
 app.include_router(music_router)
 app.include_router(routines_router)
+app.include_router(kitchen_router)
 app.include_router(voice_router)
 app.include_router(live_router)
 app.include_router(spend_router)
@@ -297,8 +308,9 @@ async def health_check():
 
 @app.get("/api/home-check")
 async def home_check_report():
-    """What scripts/home_check.py finds wrong at home. Runs on request only, cached for 5 minutes."""
-    return await home_check.report()
+    """What scripts/home_check.py finds wrong at home. Run when asked and every 20 minutes (core/rewarm.py). Up to
+    half an hour old is shown at once while a new check runs; "checked" says when it was made."""
+    return await home_check.report(oldest=home_check.OLDEST_S)
 
 
 @app.get("/api/home-layout")
@@ -533,15 +545,21 @@ async def control_climate(entity_id: str, action: ClimateAction):
 async def get_or_stream_events(request: Request, hours: int = 24, limit: int = 200):
     accept = request.headers.get("accept", "")
     if "text/event-stream" in accept:
+        repeats = Repeats(state_bus.acted)
+
         async def event_generator():
-            async for event in state_bus.subscribe():
-                if await request.is_disconnected():
-                    break
-                yield {
-                    "event": "state_changed",
-                    "data": json.dumps(event)
-                }
-        return EventSourceResponse(event_generator())
+            async with aclosing(state_bus.subscribe()) as events:
+                async for event in events:
+                    if await request.is_disconnected():
+                        break
+                    if not repeats.wanted(event):
+                        continue
+                    yield {
+                        "event": "state_changed",
+                        "data": json.dumps(event)
+                    }
+        # a client that stops reading would otherwise hold its send, and so the overflow, for ever
+        return EventSourceResponse(event_generator(), send_timeout=SEND_TIMEOUT_S)
 
     # Return real events from StateBus event history
     events = state_bus.get_recent_events(hours=hours, limit=limit)
@@ -549,6 +567,8 @@ async def get_or_stream_events(request: Request, hours: int = 24, limit: int = 2
 
 
 DEVICE_RECHECK_S = 5.0
+SEND_TIMEOUT_S = 30.0
+CLOSE_TIMEOUT_S = 2.0
 
 
 @app.websocket("/ws/events")
@@ -583,8 +603,8 @@ async def websocket_events_endpoint(websocket: WebSocket):
         return device is not None and device_keys.lookup(device_key) != device
 
     await websocket.accept()
-    client_queue: asyncio.Queue = asyncio.Queue(maxsize=200)
-    state_bus._subscribers.add(client_queue)
+    client_queue = state_bus.listen(200)
+    repeats = Repeats(state_bus.acted)
 
     # 1. Immediately send full snapshot of all entities so the frontend is 100% hydrated
     try:
@@ -608,6 +628,7 @@ async def websocket_events_endpoint(websocket: WebSocket):
                 "unit_of_measurement": attrs.get("unit_of_measurement"),
                 "last_updated": s.get("last_updated"),
             })
+            repeats.sent(eid, s, s.get("last_updated") or "")
 
         await websocket.send_json({
             "type": "init",
@@ -615,9 +636,11 @@ async def websocket_events_endpoint(websocket: WebSocket):
             "entities": entities,
             "timestamp": datetime.now(timezone.utc).isoformat(),
         })
-    except Exception as e:
+    except BaseException as e:
+        state_bus.drop(client_queue)
+        if not isinstance(e, Exception):    # cancelled
+            raise
         logger.error("Failed to send initial states over WebSocket: %s", e)
-        state_bus._subscribers.discard(client_queue)
         await websocket.close()
         return
 
@@ -625,8 +648,10 @@ async def websocket_events_endpoint(websocket: WebSocket):
         try:
             while True:
                 event = await client_queue.get()
-                if _revoked():
+                if _revoked() or client_queue.overflowed.is_set():
                     break
+                if not repeats.wanted(event):
+                    continue
                 eid = event.get("entity_id")
                 ns = event.get("new_state", {})
                 attrs = ns.get("attributes") or {}
@@ -707,19 +732,22 @@ async def websocket_events_endpoint(websocket: WebSocket):
 
     sender_task = asyncio.create_task(_send_loop())
     receiver_task = asyncio.create_task(_receive_loop())
-    tasks = [sender_task, receiver_task]
+    # its own task: the send loop may be stuck sending to a client that has stopped reading
+    tasks = [sender_task, receiver_task, asyncio.create_task(client_queue.overflowed.wait())]
     if device:
         tasks.append(asyncio.create_task(_revocation_watch()))
 
     try:
         await asyncio.wait(tasks, return_when=asyncio.FIRST_COMPLETED)
     finally:
-        state_bus._subscribers.discard(client_queue)
+        state_bus.drop(client_queue)
         for task in tasks:
             task.cancel()
-        if _revoked():
+        # 1008: the key is gone. 1013: it fell behind, so come back for a new snapshot.
+        code = 1008 if _revoked() else 1013 if client_queue.overflowed.is_set() else None
+        if code:
             try:
-                await websocket.close(code=1008)
+                await asyncio.wait_for(websocket.close(code=code), CLOSE_TIMEOUT_S)
             except Exception:
                 pass
 
@@ -916,20 +944,19 @@ async def camera_snapshot(entity_id: str):
     # 1. Try ultra-fast go2rtc snapshot (instant decoded keyframe, ~20ms)
     mapped_src = _map_camera_src(entity_id)
     try:
-        async with httpx.AsyncClient(timeout=2.0) as client:
-            resp = await client.get(f"{GO2RTC_API}/api/frame.jpeg?src={mapped_src}")
-            if resp.status_code == 200 and len(resp.content) > 1000:
-                save_path = BAMBU_SNAPSHOT_PATH if ("printer" in entity_id.lower() or "bambu" in entity_id.lower()) else SNAPSHOT_PATH
-                with open(save_path, "wb") as f:
-                    f.write(resp.content)
-                filename = os.path.basename(save_path)
-                return {
-                    "status": "ok",
-                    "filename": filename,
-                    "path": save_path,
-                    "entity_id": entity_id,
-                    "source": "go2rtc"
-                }
+        resp = await go2rtc.get().get(f"{GO2RTC_API}/api/frame.jpeg?src={mapped_src}")
+        if resp.status_code == 200 and len(resp.content) > 1000:
+            save_path = BAMBU_SNAPSHOT_PATH if ("printer" in entity_id.lower() or "bambu" in entity_id.lower()) else SNAPSHOT_PATH
+            with open(save_path, "wb") as f:
+                f.write(resp.content)
+            filename = os.path.basename(save_path)
+            return {
+                "status": "ok",
+                "filename": filename,
+                "path": save_path,
+                "entity_id": entity_id,
+                "source": "go2rtc"
+            }
     except Exception as e:
         logger.debug("go2rtc snapshot error: %s", e)
 
@@ -971,10 +998,9 @@ async def camera_frame(request: Request, entity_id: str):
 
     # 1. go2rtc: an already-decoded keyframe in ~20ms
     try:
-        async with httpx.AsyncClient(timeout=2.0) as client:
-            resp = await client.get(f"{GO2RTC_API}/api/frame.jpeg?src={_map_camera_src(entity_id)}")
-            if resp.status_code == 200 and len(resp.content) > 1000:
-                return Response(content=resp.content, media_type="image/jpeg", headers=_NO_STORE)
+        resp = await go2rtc.get().get(f"{GO2RTC_API}/api/frame.jpeg?src={_map_camera_src(entity_id)}")
+        if resp.status_code == 200 and len(resp.content) > 1000:
+            return Response(content=resp.content, media_type="image/jpeg", headers=_NO_STORE)
     except Exception as e:
         logger.debug("go2rtc frame error: %s", e)
 
@@ -1031,8 +1057,7 @@ async def get_floorplan_config_endpoint():
 @app.put("/api/floorplan/config")
 async def save_floorplan_config_endpoint(config_data: Dict[str, Any]):
     os.makedirs(os.path.dirname(FLOORPLAN_CONFIG_FILE), exist_ok=True)
-    with open(FLOORPLAN_CONFIG_FILE, "w") as f:
-        json.dump(config_data, f, indent=2)
+    timers.write_json(FLOORPLAN_CONFIG_FILE, config_data)
     return {"status": "saved", "config": config_data}
 
 
@@ -1470,8 +1495,7 @@ def default_dashboard() -> Dict[str, Any]:
 @app.put("/api/dashboard")
 async def save_dashboard_config(config_data: Dict[str, Any]):
     os.makedirs(os.path.dirname(DASHBOARD_CONFIG_FILE), exist_ok=True)
-    with open(DASHBOARD_CONFIG_FILE, "w") as f:
-        json.dump(config_data, f, indent=2)
+    timers.write_json(DASHBOARD_CONFIG_FILE, config_data)
     return {"status": "saved"}
 
 

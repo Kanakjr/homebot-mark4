@@ -4,6 +4,7 @@ from typing import List, Literal, Optional
 
 import httpx
 
+from core import routes_cinema
 from core.toolbox import tool
 
 Kind = Literal["movie", "series"]
@@ -67,13 +68,22 @@ async def cinema_get(action: Literal["save", "download", "count_season", "follow
                      season: Optional[int] = None, episode: Optional[int] = None) -> str:
     """Save a title to their list, download a movie or episode, or follow a series. Before following a whole
     season, call count_season and tell them how many episodes that is."""
+    if action != "count_season":
+        # by voice or chat: the app's shelves must not go on showing what was there before
+        try:
+            return await _change(action, imdb_id, type, season, episode)
+        finally:
+            routes_cinema.kept.clear()
+    # Cinema only counts until told to confirm
+    return await mcp("follow_show", imdb_id=imdb_id, seasons=[season]) if season else "Which season?"
+
+
+async def _change(action: str, imdb_id: str, type: str, season: Optional[int], episode: Optional[int]) -> str:
     if action == "save":
         saved = await mcp("add_to_library", imdb_id=imdb_id, type=type)
         if saved.startswith("FAILED"):
             return saved
         return saved + "\nBookmarked only, NOT downloaded, so it may not be ready to watch. Say so and offer to download it."
-    if action == "count_season":     # Cinema only counts until told to confirm
-        return await mcp("follow_show", imdb_id=imdb_id, seasons=[season]) if season else "Which season?"
     if action == "follow":
         return await mcp("follow_show", imdb_id=imdb_id, seasons=[season] if season else None, confirm=True)
     return await mcp("download_title", imdb_id=imdb_id, type=type, season=season, episode=episode)

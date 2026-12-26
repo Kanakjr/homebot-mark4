@@ -7,6 +7,7 @@ import { PageTitle, Quiet, RoundButton, useWide } from "@/components/kit";
 import { Icon, type IconName } from "@/components/ui";
 import { dayEvents, hasDay, hasTotals, spell, type DayReport } from "@/lib/history";
 import { useAsk } from "@/lib/hooks/useAsk";
+import { pollWhileShown } from "@/lib/poll";
 import { store, useStore, type Need } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
@@ -23,11 +24,10 @@ export default function TodayPage() {
   useEffect(() => {
     store.load();
     // The page turns over at midnight.
-    const t = setInterval(() => {
+    return pollWhileShown(() => {
       const now = new Date().toDateString();
       setToday((old) => { if (old !== now) setAgo(0); return now; });
     }, 30_000);
-    return () => clearInterval(t);
   }, []);
   const day = new Date(today);
   day.setDate(day.getDate() - ago);

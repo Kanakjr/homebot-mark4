@@ -26,6 +26,12 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
+## The Android app
+
+- The font is [Google Sans Flex](https://fonts.google.com/specimen/Google+Sans+Flex), under the SIL Open Font License 1.1. The licence is in `android/app/src/main/assets/GoogleSansFlex-OFL.txt`.
+- The icons are [Material Symbols](https://github.com/google/material-design-icons) by Google, under the Apache License 2.0.
+- It is built with Kotlin, AndroidX, OkHttp and Coil, all under the Apache License 2.0. They are downloaded by the build and are not in this repository.
+
 ## Pictures
 
 Film, series and album art in the screenshots belongs to its owners and is not covered by this project's licence.

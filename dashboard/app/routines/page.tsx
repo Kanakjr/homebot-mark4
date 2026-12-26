@@ -5,17 +5,14 @@ import { BigSwitch, PageTitle, Quiet, RoundButton, Spinner } from "@/components/
 import { Icon, type IconName } from "@/components/ui";
 import { addTimer, cancelTimer, pauseRoutines, sayTimer, switchRoutine } from "@/lib/api";
 import { timerExamples } from "@/lib/history";
+import { pollWhileShown } from "@/lib/poll";
 import { lastRun, refusal, type RoutinesPage as Routines } from "@/lib/routines";
 import { store, useStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
 export default function RoutinesPage() {
   const home = useStore();
-  useEffect(() => {
-    void store.loadRoutines();
-    const every = setInterval(() => document.visibilityState === "visible" && void store.loadRoutines(), 10_000);
-    return () => clearInterval(every);
-  }, []);
+  useEffect(() => pollWhileShown(store.loadRoutines, 10_000), []);
   const r = home.routines;
   return (
     <div className="flex flex-col gap-3.5">

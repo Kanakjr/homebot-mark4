@@ -126,40 +126,39 @@ struct HomeCheck: Decodable, Equatable {
 }
 
 extension HomeStore {
-    private func ask<T: Decodable>(_ path: String, _ q: [String: String] = [:], timeout: TimeInterval = 25) async throws -> T {
-        guard let client else { throw HomeError.unreachable }
-        return try JSONDecoder().decode(T.self, from: try await client.get(path, q.sorted { $0.key < $1.key }.map { URLQueryItem(name: $0.key, value: $0.value) }, timeout: timeout))
-    }
-    private func attempt<T: Decodable>(_ path: String) async -> Result<T, Error> { do { return .success(try await ask(path)) } catch { return .failure(error) } }
     func loadCheck() async {
         if demo { homeCheck = Demo.check; return }
-        if let c: HomeCheck = try? await ask("/api/home-check", timeout: 60) { homeCheck = c }
+        if let c = try? await get(Asks.check), homeCheck != c { homeCheck = c }
     }
     /// "Check" or "Good" for the sidebar, once that is known.
     var checkWord: String? { homeCheck.flatMap { $0.state != "ok" || $0.wanted == false ? nil : $0.findings.isEmpty ? "Good" : "Check" } }
 
     /// Any part that this server does not have is simply empty; only when nothing answers is it a failure.
-    func serverReport() async throws -> ServerReport {
-        if demo { return Demo.server }
+    var serverSource: Source<ServerReport> {
         struct C: Decodable { let containers: [Container] }
         struct R: Decodable { let routes: [TunnelRoute] }
-        async let c: Result<C, Error> = attempt("/api/server/containers"), r: Result<R, Error> = attempt("/api/server/tunnel"), b: Result<BackupReport, Error> = attempt("/api/server/backups")
-        let (cs, rs, bs) = await (c, r, b)
-        if case .failure(let e) = cs, case .failure = rs, case .failure = bs { throw e }
-        return ServerReport(containers: Container.sorted((try? cs.get())?.containers ?? []), routes: (try? rs.get())?.routes ?? [], backups: (try? bs.get())?.copies() ?? [])
+        let asks = [Ask<C>("/api/server/containers", timeout: 25).erased, Ask<R>("/api/server/tunnel", timeout: 25).erased, Ask<BackupReport>("/api/server/backups", timeout: 25).erased]
+        // What runs right now: not worth showing from long ago.
+        return Source(asks: asks, keep: 600, sample: { Demo.server }) { p in
+            ServerReport(containers: Container.sorted((p[0] as? C)?.containers ?? []), routes: (p[1] as? R)?.routes ?? [], backups: (p[2] as? BackupReport)?.copies() ?? [])
+        }
     }
-    func networkReport(_ range: String) async throws -> NetworkReport {
-        if demo { return Demo.network(range) }
-        return try await ask("/api/network", ["hours": ["day": "24", "week": "168"][range] ?? "720"])
+    func networkSource(_ range: String) -> Source<NetworkReport> {
+        // "Download now" from minutes ago would be a lie.
+        Source(Ask("/api/network", ["hours": ["day": "24", "week": "168"][range] ?? "720"], timeout: 25), keep: 120) { Demo.network(range) }
     }
-    func insightReport(_ range: String) async throws -> InsightReport {
-        let days = range == "week" ? 7 : 30
-        if demo { return Demo.insights(days) }
+    func insightSource(_ range: String) -> Source<InsightReport> {
         struct R: Decodable { let data: [InsightReport.Row] }
-        let hours = "\(days * 24)"
-        async let a: R = ask("/api/analytics", ["metric": "activity", "hours": hours]), p: R = ask("/api/analytics", ["metric": "presence", "hours": hours]), n: R = ask("/api/analytics", ["metric": "network", "hours": hours])
-        return InsightReport(days: days, activity: try await a.data, presence: try await p.data, network: try await n.data)
+        let days = range == "week" ? 7 : 30
+        let asks = ["activity", "presence", "network"].map { Ask<R>("/api/analytics", ["metric": $0, "hours": "\(days * 24)"], timeout: 25).erased }
+        return Source(asks: asks, sample: { Demo.insights(days) }) { p in
+            guard let a = p[0] as? R, let b = p[1] as? R, let n = p[2] as? R else { throw HomeError.unreachable }
+            return InsightReport(days: days, activity: a.data, presence: b.data, network: n.data)
+        }
     }
+    func serverReport() async throws -> ServerReport { try await fetch(serverSource) }
+    func networkReport(_ range: String) async throws -> NetworkReport { try await fetch(networkSource(range)) }
+    func insightReport(_ range: String) async throws -> InsightReport { try await fetch(insightSource(range)) }
 }
 extension Demo {
     static let check = HomeCheck(state: "ok", checked: "just now", message: nil, wanted: true, findings: [

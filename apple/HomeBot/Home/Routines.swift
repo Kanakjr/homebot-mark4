@@ -14,7 +14,14 @@ struct AutoRoutine: Decodable, Identifiable, Equatable {
     }
 }
 
-struct HomeTimer: Decodable, Identifiable, Equatable { let id, name, time: String }
+struct HomeTimer: Decodable, Identifiable, Equatable {
+    let id, name, time: String
+    var due: String? // the moment itself, where HomeBot says it
+    var ended: Bool {
+        guard let due, let d = try? Date(due, strategy: Date.ISO8601FormatStyle(includingFractionalSeconds: due.contains("."))) else { return false }
+        return d <= Date()
+    }
+}
 
 struct RoutinesReply: Decodable, Equatable {
     var paused: Bool
@@ -24,11 +31,11 @@ struct RoutinesReply: Decodable, Equatable {
 
 extension HomeStore {
     func loadRoutines() async {
-        guard !demo, !frozen, let client else { return }
+        guard !demo, !frozen, client != nil else { return }
         let mine = routinesTurn
-        let got = try? JSONDecoder().decode(RoutinesReply.self, from: try await client.get("/api/routines"))
+        let got = try? await get(Asks.routines)
         guard mine == routinesTurn, !Task.isCancelled else { return } // a tap since then knows better
-        if let got { if routines != got { routines = got } }
+        if let got { if routines != got { routines = got }; if routinesUnconfirmed { routinesUnconfirmed = false } }
         routinesMissing = got == nil && routines == nil
     }
 
@@ -49,8 +56,9 @@ extension HomeStore {
         routinesTurn += 1
         let mine = routinesTurn
         do {
-            let got = try JSONDecoder().decode(RoutinesReply.self, from: try await client.post("/api/timers", ["kind": .string("say"), "text": .string(words)]))
-            if mine == routinesTurn { routines = got }
+            let data = try await client.post("/api/timers", ["kind": .string("say"), "text": .string(words)])
+            let got = try JSONDecoder().decode(RoutinesReply.self, from: data)
+            if mine == routinesTurn, self.client?.server == client.server { routines = got; routinesUnconfirmed = false; keep(data, as: Asks.routines) }
             return nil
         } catch HomeError.said(let why) {
             return why.prefix(1).uppercased() + why.dropFirst()
@@ -70,8 +78,9 @@ extension HomeStore {
         let mine = routinesTurn
         Task {
             do {
-                let got = try JSONDecoder().decode(RoutinesReply.self, from: try await send(client))
-                if mine == routinesTurn { routines = got }
+                let data = try await send(client)
+                let got = try JSONDecoder().decode(RoutinesReply.self, from: data)
+                if mine == routinesTurn, self.client?.server == client.server { routines = got; routinesUnconfirmed = false; keep(data, as: Asks.routines) }
             } catch {
                 say(failed)
                 if mine == routinesTurn { routines = before }

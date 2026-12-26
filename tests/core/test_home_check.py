@@ -25,8 +25,9 @@ def script(tmp_path, monkeypatch):
     """script(body) installs a fake home_check.py; script.runs() counts the runs."""
     path, log = tmp_path / "home_check.py", tmp_path / "runs"
     monkeypatch.setenv("HOME_CHECK_SCRIPT", str(path))
-    for name in ("_cached", "_running", "_last_good"):
+    for name in ("_failed", "_last_good"):
         monkeypatch.setattr(home_check, name, None)
+    home_check._kept.clear()
 
     def install(body=None, exit_code=2):
         body = body if body is not None else f"print({json.dumps(json.dumps(FOUND))})\nsys.exit({exit_code})"
@@ -92,7 +93,7 @@ def test_failure_says_so_with_the_last_good_time(script, monkeypatch, body):
     monkeypatch.setattr(home_check, "CACHE_S", 0.0)
     script(body)
     assert report()["message"] == "Could not check. No good check since HomeBot started."
-    monkeypatch.setattr(home_check, "_cached", None)
+    monkeypatch.setattr(home_check, "_failed", None)
     script()
     report()
     script(body)

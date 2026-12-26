@@ -42,7 +42,7 @@ struct HomeLayout: Codable, Equatable {
     var pages: [Page] {
         Page.allCases.filter {
             switch $0 {
-            case .home, .today, .routines, .devices: return true
+            case .home, .today, .kitchen, .routines, .devices: return true
             case .lights: return !lamps.isEmpty
             case .air: return purifier != nil
             case .power: return !plugs.isEmpty

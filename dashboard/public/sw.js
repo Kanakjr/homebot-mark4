@@ -1,5 +1,5 @@
 // HomeBot High-Performance Service Worker
-const CACHE_NAME = 'homebot-shell-v2';
+const CACHE_NAME = 'homebot-shell-v3';
 const STATIC_ASSETS = [
   '/',
   '/manifest.webmanifest',
@@ -13,14 +13,9 @@ const STATIC_ASSETS = [
 function shouldBypassCache(url, request) {
   const pathname = url.pathname;
   
-  // Camera feeds, MJPEG streams, WebRTC, and StateBus WebSockets
-  if (
-    pathname.includes('/cameras/') ||
-    pathname.includes('/frame.jpeg') ||
-    pathname.includes('/webrtc/') ||
-    pathname.includes('/ws/') ||
-    pathname.includes('/stream')
-  ) {
+  // Everything HomeBot says is live. An old answer must never pass for a new one: not an old lamp, timer,
+  // cooking step or "playing now". So the API is never cached, and no WebSocket ticket is kept.
+  if (pathname.startsWith('/api/')) {
     return true;
   }
 
@@ -105,9 +100,12 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 2. Next.js Static Chunks, Fonts, and Images - Stale-While-Revalidate
+  // 2. Next.js files carry a hash of what is in them, so a kept copy is never out of date.
+  const hashed = url.pathname.startsWith('/_next/static/');
+
+  // 3. Those, fonts and images: the kept copy at once; the others are fetched again behind it.
   if (
-    url.pathname.startsWith('/_next/static/') ||
+    hashed ||
     url.pathname.startsWith('/icons/') ||
     url.pathname.endsWith('.js') ||
     url.pathname.endsWith('.css') ||
@@ -118,6 +116,7 @@ self.addEventListener('fetch', (event) => {
   ) {
     event.respondWith(
       caches.match(request).then((cachedResponse) => {
+        if (hashed && cachedResponse) return cachedResponse;
         const fetchPromise = fetch(request)
           .then((networkResponse) => {
             if (networkResponse && networkResponse.status === 200) {
@@ -130,24 +129,6 @@ self.addEventListener('fetch', (event) => {
 
         return cachedResponse || fetchPromise;
       })
-    );
-    return;
-  }
-
-  // 3. API Read requests (/api/entities, /api/status, etc.) - Network-first with cache fallback
-  if (url.pathname.startsWith('/api/')) {
-    event.respondWith(
-      fetch(request)
-        .then((response) => {
-          if (response.status === 200) {
-            const clone = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
-          }
-          return response;
-        })
-        .catch(() => {
-          return caches.match(request);
-        })
     );
     return;
   }

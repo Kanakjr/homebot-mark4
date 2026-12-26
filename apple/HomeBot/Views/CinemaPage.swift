@@ -75,9 +75,9 @@ struct CinemaPage: View {
         }
         .animation(.easeOut(duration: 0.25), value: playing == nil && c.starting == nil)
         .frozen(home.frozen)
-        .task(id: home.link) { while !Task.isCancelled { await c.loadShelf(home); try? await Task.sleep(for: c.shelf == nil ? .seconds(15) : .seconds(300)) } }
-        .task(id: home.link) { while !Task.isCancelled { await c.loadScreens(home); try? await Task.sleep(for: .seconds(c.starting != nil ? 1.5 : playing != nil ? 3 : 5)) } }
-        .task(id: "\(home.link)\(rowKey)") { await c.loadRow(home, mood: mood, type: type, query: query) }
+        .task(id: home.canLoad) { while home.canLoad && !Task.isCancelled { let ok = await c.loadShelf(home); try? await Task.sleep(for: ok ? .seconds(300) : .seconds(15)) } }
+        .task(id: home.canLoad) { while home.canLoad && !Task.isCancelled { await c.loadScreens(home); try? await Task.sleep(for: .seconds(c.starting != nil ? 1.5 : playing != nil ? 3 : 5)) } }
+        .task(id: "\(home.canLoad)\(rowKey)") { if home.canLoad { await c.loadRow(home, mood: mood, type: type, query: query) } }
         .task(id: text) {
             let t = text.trimmingCharacters(in: .whitespaces)
             if t.count >= 2 { try? await Task.sleep(for: .milliseconds(450)) }

@@ -41,6 +41,7 @@ def cinema(monkeypatch):
     monkeypatch.setattr(c.httpx, "AsyncClient", lambda **k: real(transport=httpx.MockTransport(fake.handle), **k))
     monkeypatch.setenv("CINEMA_MCP_TOKEN", "test")
     monkeypatch.setenv("CINEMA_MCP_URL", "http://cinema.test:3002/api/mcp")
+    c.kept.clear()
     return fake
 
 
@@ -129,7 +130,6 @@ def spotify(monkeypatch):
         raise ConnectionError      # the page must do without the hours
     monkeypatch.setattr(m, "get_db_pool", no_db)
     m._kept.clear()
-    m._locks.clear()
     return fake
 
 
@@ -149,8 +149,8 @@ def test_shelves_are_kept_and_survive_spotify_going_quiet(web, spotify, monkeypa
     web.get("/api/music")
     assert len(spotify.calls) == n
     spotify.fail = True
-    kept = m._kept["crates"]
-    m._kept["crates"] = (kept[0] - 7200, kept[1])
+    kept = m._kept.values["crates"]
+    m._kept.values["crates"] = (kept[0] - 7200, kept[1])
     assert web.get("/api/music").status_code == 200
     m._kept.clear()
     assert web.get("/api/music").status_code == 502

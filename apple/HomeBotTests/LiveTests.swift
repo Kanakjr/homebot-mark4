@@ -82,18 +82,19 @@ import XCTest
     func testHomes() async throws {
         guard let a = ProcessInfo.processInfo.environment["FAKEBOT"], let url = URL(string: a), url.host == "127.0.0.1" else { throw XCTSkip("FAKEBOT is not set") }
         func test(_ path: String) async throws { _ = try await fetchVoid(URL(string: a + "/test/" + path)!) }
-        let cache = try XCTUnwrap(FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first).appendingPathComponent("home.json")
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("homes-" + UUID().uuidString), disk = DiskCache(dir)
+        defer { try? FileManager.default.removeItem(at: dir) }
         func fresh(_ which: String) async throws -> HomeStore { // nothing remembered from before
-            try? FileManager.default.removeItem(at: cache); try await test("home?which=" + which)
-            let h = HomeStore(); h.connect(Server(origin: url, key: "test-key")); return h
+            disk.wipe(); try await test("home?which=" + which)
+            let h = HomeStore(disk: disk); h.connect(Server(origin: url, key: "test-key")); return h
         }
         var h = try await fresh("other"); try await until("the other home") { h.link == .live && h.colours.first?.lamps.count == 1 }
-        XCTAssertEqual(h.lamps, [TestHomes.spot, TestHomes.shelf]); XCTAssertEqual(h.modes.map(\.id), ["bright"]); XCTAssertNil(h.layout.purifier); XCTAssertEqual(h.layout.pages, [.home, .today, .lights, .routines, .power, .devices])
+        XCTAssertEqual(h.lamps, [TestHomes.spot, TestHomes.shelf]); XCTAssertEqual(h.modes.map(\.id), ["bright"]); XCTAssertNil(h.layout.purifier); XCTAssertEqual(h.layout.pages, [.home, .today, .kitchen, .lights, .routines, .power, .devices])
         h.dim(TestHomes.spot, to: 20); try await Task.sleep(for: .seconds(1))
         let sent = try await fetch(url.appendingPathComponent("test/log")); XCTAssertEqual(sent.last?[0] as? String, "light.reading_spot"); XCTAssertEqual(h.state(TestHomes.spot)?.percent, 20)
-        h.stop()
+        h.background()
         // The last visit is remembered, also what the home has.
-        try await test("home?which=broken"); h = HomeStore(); h.connect(Server(origin: url, key: "test-key")); XCTAssertEqual(h.lamps.count, 2, "from the last visit")
+        try await test("home?which=broken"); h = HomeStore(disk: disk); h.connect(Server(origin: url, key: "test-key")); XCTAssertEqual(h.lamps.count, 2, "from the last visit")
         try await until("live again") { h.link == .live }; XCTAssertEqual(h.lamps.count, 2, "an error changes nothing"); h.stop()
 
         h = try await fresh("empty"); try await until("an empty home") { h.link == .live && h.known == .nothing }

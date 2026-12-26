@@ -4,6 +4,7 @@ Direct LAN communication with Xiaomi Smart Air Purifier 4 (zhimi.airp.mb5) via M
 """
 
 import os
+import asyncio
 import logging
 from typing import Any, Callable, Dict, List, Optional
 from miio.integrations.airpurifier.zhimi.airpurifier_miot import AirPurifierMiot, OperationMode
@@ -25,6 +26,13 @@ class XiaomiAirPurifierPlugin(BasePlugin):
         self.ip = self.config.get("host") or os.getenv("MIIO_HOST", "")
         self.token = self.config.get("token") or os.getenv("MIIO_TOKEN", "")
         self.dev: Optional[AirPurifierMiot] = None
+        self._io = asyncio.Lock()           # one question at a time: the client counts its messages
+
+    async def _ask(self, call: Callable, *args: Any) -> Any:
+        """python-miio waits on the network itself. In a thread, a purifier that does not answer holds up
+        nothing else; on the event loop it stopped the whole server for seconds."""
+        async with self._io:
+            return await asyncio.to_thread(call, *args)
 
     async def setup(self) -> bool:
         """Initialize MiOT device client."""
@@ -35,7 +43,7 @@ class XiaomiAirPurifierPlugin(BasePlugin):
         logger.info("Initializing Xiaomi Air Purifier 4 at %s...", self.ip)
         try:
             self.dev = AirPurifierMiot(ip=self.ip, token=self.token)
-            status = self.dev.status()
+            status = await self._ask(self.dev.status)
             
             self.register_entity(
                 entity_id="fan.air_purifier",
@@ -84,7 +92,7 @@ class XiaomiAirPurifierPlugin(BasePlugin):
         if not self.dev:
             return []
         try:
-            status = self.dev.status()
+            status = await self._ask(self.dev.status)
             is_on = status.is_on
             temp = float(status.temperature) if status.temperature is not None else None
             hum = float(status.humidity) if status.humidity is not None else None
@@ -140,29 +148,29 @@ class XiaomiAirPurifierPlugin(BasePlugin):
         params = params or {}
 
         if action in ("toggle", "fan.toggle"):
-            status = self.dev.status()
+            status = await self._ask(self.dev.status)
             if status.is_on:
-                self.dev.off()
+                await self._ask(self.dev.off)
             else:
-                self.dev.on()
+                await self._ask(self.dev.on)
             return {"is_on": not status.is_on}
 
         elif action in ("turn_on", "fan.turn_on"):
-            self.dev.on()
+            await self._ask(self.dev.on)
             return {"is_on": True}
 
         elif action in ("turn_off", "fan.turn_off"):
-            self.dev.off()
+            await self._ask(self.dev.off)
             return {"is_on": False}
 
         elif action == "set_mode":
             mode_str = params.get("mode", "auto").lower()
             if "auto" in mode_str:
-                self.dev.set_mode(OperationMode.Auto)
+                await self._ask(self.dev.set_mode, OperationMode.Auto)
             elif "silent" in mode_str or "sleep" in mode_str:
-                self.dev.set_mode(OperationMode.Silent)
+                await self._ask(self.dev.set_mode, OperationMode.Silent)
             elif "fan" in mode_str or "favorite" in mode_str:
-                self.dev.set_mode(OperationMode.Favorite)
+                await self._ask(self.dev.set_mode, OperationMode.Favorite)
             return {"mode": mode_str}
 
         raise ValueError(f"Action '{action}' not supported on {entity_id}")
@@ -186,7 +194,7 @@ class XiaomiAirPurifierPlugin(BasePlugin):
             """
             if not plugin.dev:
                 return {"error": "Air purifier not connected"}
-            s = plugin.dev.status()
+            s = await plugin._ask(plugin.dev.status)
             return {
                 "pm2_5_aqi": s.aqi,
                 "temperature": f"{s.temperature} °C",

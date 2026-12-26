@@ -28,7 +28,7 @@ export default function PwaRegister() {
 
     // 2. Register Service Worker in production/client
     if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => {
+      const register = () => {
         navigator.serviceWorker
           .register("/sw.js")
           .then((reg) => {
@@ -53,7 +53,10 @@ export default function PwaRegister() {
           .catch((err) => {
             console.warn("[PWA] Service Worker registration failed:", err);
           });
-      });
+      };
+      // The page has often finished loading by now, and then "load" never comes again.
+      if (document.readyState === "complete") register();
+      else window.addEventListener("load", register, { once: true });
     }
 
     if (isStandaloneMode) {

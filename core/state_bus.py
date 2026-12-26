@@ -25,13 +25,23 @@ def every_sample(entity_id: str) -> bool:
     return entity_id in NETWORK_SPEED or entity_id in roles.energy_plugs()
 
 
+class Listener(asyncio.Queue):
+    """One live connection's events. overflowed is set once it has missed one: what it shows is then wrong for
+    good, so its connection must be ended; the client connects again and gets a full snapshot."""
+
+    def __init__(self, maxsize: int):
+        super().__init__(maxsize)
+        self.overflowed = asyncio.Event()
+
+
 class StateBus:
     """Central state registry, SSE pub/sub dispatcher, and metrics aggregator."""
 
     def __init__(self):
         self._states: Dict[str, Dict[str, Any]] = {}
         self.aliases: Dict[str, List[str]] = {}     # source entity -> names that mirror it
-        self._subscribers: Set[asyncio.Queue] = set()
+        self._subscribers: Set[Listener] = set()
+        self.acted: Dict[str, str] = {}             # entity -> when something was last done to it
         self._metric_queue: asyncio.Queue[Dict[str, Any]] = asyncio.Queue()
         # (entity, metric) -> (value, when) of the last row written
         self._last_written: Dict[tuple, tuple] = {}
@@ -251,6 +261,20 @@ class StateBus:
             return "KB/s"
         return attrs.get(f"{attr_name}_unit") or attrs.get("unit_of_measurement")
 
+    def mark_action(self, entity_id: str) -> None:
+        """Note that something was done to it, so live connections pass on its next update (core/repeats.py)."""
+        self.acted[entity_id] = datetime.now(timezone.utc).isoformat()
+        for alias in self.aliases.get(entity_id, ()):
+            self.mark_action(alias)
+
+    def listen(self, maxsize: int) -> Listener:
+        q = Listener(maxsize)
+        self._subscribers.add(q)
+        return q
+
+    def drop(self, q: Listener) -> None:
+        self._subscribers.discard(q)
+
     def _broadcast_event(self, event: Dict[str, Any]) -> None:
         """Push event to all active SSE listener queues."""
         stale = set()
@@ -260,18 +284,21 @@ class StateBus:
             except asyncio.QueueFull:
                 stale.add(q)
         for q in stale:
-            self._subscribers.discard(q)
+            logger.warning("a live connection fell behind and will be ended")
+            self.drop(q)
+            q.overflowed.set()
 
     async def subscribe(self) -> AsyncGenerator[Dict[str, Any], None]:
         """Subscribe to live state events (generator for FastAPI SSE StreamingResponse)."""
-        q: asyncio.Queue = asyncio.Queue(maxsize=100)
-        self._subscribers.add(q)
+        q = self.listen(100)
         try:
             while self._running:
                 event = await q.get()
+                if q.overflowed.is_set():       # the queue is full here, so this is reached at once
+                    return
                 yield event
         finally:
-            self._subscribers.discard(q)
+            self.drop(q)
 
     async def _metrics_flush_loop(self) -> None:
         """Continuously batches queued telemetry metrics and flushes to TimescaleDB."""

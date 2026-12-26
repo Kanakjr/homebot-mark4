@@ -9,6 +9,7 @@ from fastapi.responses import HTMLResponse, RedirectResponse
 from pydantic import BaseModel
 
 from core.plugin_manager import plugin_manager
+from core.state_bus import state_bus
 
 logger = logging.getLogger("homebot.spotify.routes")
 router = APIRouter()
@@ -187,4 +188,5 @@ async def spotify_transfer(payload: SpotifyTransferRequest):
         "transfer_playback",
         {"device_id": payload.device_id, "play": payload.play, "device_name": payload.device_name},
     )
+    state_bus.mark_action("media_player.spotify")
     return {"success": True, "result": res}

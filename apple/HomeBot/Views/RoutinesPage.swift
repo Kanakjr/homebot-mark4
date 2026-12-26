@@ -18,7 +18,7 @@ struct RoutinesPage: View {
             }.padding(.bottom, 20)
         }
         .scrollIndicators(.hidden).scrollClipDisabled().scrollBounceBehavior(.basedOnSize).frozen(home.frozen)
-        .task(id: home.link) { while !Task.isCancelled { await home.loadRoutines(); try? await Task.sleep(for: .seconds(10)) } }
+        .task(id: home.canLoad) { while home.canLoad && !Task.isCancelled { await home.loadRoutines(); try? await Task.sleep(for: .seconds(10)) } }
     }
 }
 
@@ -37,7 +37,7 @@ private struct TimersCard: View {
             Text("Timers").font(.system(size: 17, weight: .bold)).padding(.bottom, 2)
             box(p)      // at the top, where the keyboard does not cover it
             if let problem { Text(problem).font(.system(size: 15, weight: .medium)).fixedSize(horizontal: false, vertical: true).accessibilityLabel("Not set. \(problem)") }
-            if timers.isEmpty { Text("None set").font(.system(size: 16)).foregroundStyle(p.lightsMuted) }
+            if timers.isEmpty, !home.routinesUnconfirmed { Text("None set").font(.system(size: 16)).foregroundStyle(p.lightsMuted) }
             ForEach(timers) { t in
                 HStack(spacing: 10) {
                     VStack(alignment: .leading, spacing: 2) {

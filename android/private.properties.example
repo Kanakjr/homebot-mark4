@@ -1,0 +1,4 @@
+# Copy to private.properties. Never commit it, and leave out the test key unless you are testing.
+# With both set, the app connects by itself on first start; the key is inside the APK, so do not hand that APK to anyone.
+# HOMEBOT_ORIGIN=http://my-mac.local:8321
+# HOMEBOT_TEST_KEY=key-for-testing-only

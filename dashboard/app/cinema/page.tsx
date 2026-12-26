@@ -7,17 +7,14 @@ import { PageTitle, Picks, Spinner } from "@/components/kit";
 import { Icon, Segmented } from "@/components/ui";
 import { cinema, rowKey, useCinema } from "@/lib/cinema";
 import type { Film } from "@/lib/films";
+import { pollWhileShown } from "@/lib/poll";
 import { cn } from "@/lib/utils";
 
 const MOODS = [["all", "All"], ["scary", "Scary"], ["funny", "Funny"], ["hindi", "Hindi"], ["short", "Under 2 hours"], ["anime", "Anime"], ["saved", "Saved"]].map(([value, label]) => ({ value, label }));
 
 /** Asks again and again while the page is open and looked at. */
 function useEvery(ask: () => Promise<void>, seconds: number) {
-  useEffect(() => {
-    void ask();
-    const t = setInterval(() => document.visibilityState === "visible" && void ask(), seconds * 1000);
-    return () => clearInterval(t);
-  }, [ask, seconds]);
+  useEffect(() => pollWhileShown(ask, seconds * 1000), [ask, seconds]);
 }
 
 export default function CinemaPage() {

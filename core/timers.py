@@ -58,9 +58,12 @@ def read_json(path: str, empty: Any) -> Any:
 
 
 def write_json(path: str, data: Any) -> None:
+    """Swapped in whole: a process that ends mid-write (a crash, core/watchdog.py) leaves the old file."""
     os.makedirs(os.path.dirname(path), exist_ok=True)
     tmp = path + ".tmp"
     with open(tmp, "w", encoding="utf-8") as f:
+        if os.path.exists(path):        # a file kept private stays private
+            os.chmod(tmp, os.stat(path).st_mode & 0o777)
         json.dump(data, f, indent=1)
     os.replace(tmp, path)
 

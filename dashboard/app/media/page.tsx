@@ -6,6 +6,7 @@ import { addMediaDownload, getMediaDownloads, mediaDownloadAction } from "@/lib/
 import { useUiConfig } from "@/lib/hooks/useUiConfig";
 import type { Torrent } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { pollWhileShown } from "@/lib/poll";
 
 const ORDER: Record<string, number> = { downloading: 0, queued_download: 1, seeding: 2, stopped: 3 };
 
@@ -39,11 +40,7 @@ export default function DownloadsPage() {
     }
   }, []);
 
-  useEffect(() => {
-    refresh();
-    const timer = setInterval(refresh, 5000);
-    return () => clearInterval(timer);
-  }, [refresh]);
+  useEffect(() => pollWhileShown(refresh, 5000), [refresh]);
 
   const run = async (work: Promise<unknown>) => {
     try {

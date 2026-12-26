@@ -78,6 +78,8 @@ struct LiveMessage: Decodable {
     let entity: Entity?
 }
 
+struct TitlesReply: Decodable { let titles: [Film] }
+
 struct EnergyReply: Decodable {
     struct Point: Decodable {
         let entity: String, value: Double, ts: String

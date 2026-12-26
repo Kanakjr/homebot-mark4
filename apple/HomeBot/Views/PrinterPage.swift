@@ -37,9 +37,9 @@ struct PrinterPage: View {
         }
         .frozen(home.frozen)
         .sheet(isPresented: $showing) { RecentPrints() }
-        .task(id: "\(r.job)\(r.isPrinting)\(home.frozen)") {
+        .task(id: "\(r.job)\(r.isPrinting)\(home.canLoad)") {
             // The picture of a new job arrives a little after the job does.
-            while !Task.isCancelled {
+            while home.canLoad && !Task.isCancelled {
                 await home.loadPrints()
                 let waiting = home.printer.isPrinting && home.shownPrint.flatMap { home.printArt[$0.id] } == nil
                 let shaping = home.printer.isPrinting && home.printShape?.id != home.printNow // its 3D shape takes a minute more

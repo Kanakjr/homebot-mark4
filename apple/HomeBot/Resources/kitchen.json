@@ -1,0 +1,3590 @@
+{
+ "recipes": [
+  {
+   "id": "tandoori-chicken-turmeric-rice",
+   "title": "Tandoori chicken and turmeric rice",
+   "meal": "dinner",
+   "serves": 2,
+   "minutes": 35,
+   "kcal": 700,
+   "protein": 52,
+   "satfat": 3.4,
+   "kind": "chicken",
+   "art": {
+    "base": "turmeric",
+    "protein": "tikka",
+    "veg": "cucumber"
+   },
+   "cooker": {
+    "up": true,
+    "function": "Combi Meals",
+    "temp": 200,
+    "minutes": 15,
+    "range": "15-18",
+    "steam": "5-10",
+    "water": 450,
+    "level1": "turmeric rice",
+    "level2": "chicken",
+    "source": "Ninja chart",
+    "note": null
+   },
+   "heat": null,
+   "ingredients": [
+    {
+     "item": "thigh",
+     "text": "3 boneless chicken thighs (about 420 g)",
+     "grams": 420
+    },
+    {
+     "item": "rice",
+     "text": "200 g basmati, rinsed",
+     "grams": 200
+    },
+    {
+     "item": "curd",
+     "text": "4 tbsp thick curd",
+     "grams": 60
+    },
+    {
+     "item": "capsicum",
+     "text": "1 capsicum",
+     "grams": 120
+    },
+    {
+     "item": "onion",
+     "text": "1 onion",
+     "grams": 90
+    },
+    {
+     "item": "oil",
+     "text": "1 tsp oil",
+     "grams": 5
+    },
+    {
+     "item": "cucumber",
+     "text": "1 cucumber, for the side",
+     "grams": 150
+    }
+   ],
+   "spices": [
+    "2 tsp Kashmiri chilli",
+    "1 tsp garam masala",
+    "1 tsp cumin",
+    "half tsp turmeric",
+    "ginger-garlic paste",
+    "kasuri methi",
+    "lemon",
+    "cinnamon stick",
+    "2 cardamom"
+   ],
+   "steps": [
+    {
+     "kind": "do",
+     "title": "Coat the chicken",
+     "text": "Mix curd with the tandoori spices and coat the chicken. Ten minutes is enough; overnight is better. Throw away what is left of the curd.",
+     "points": [],
+     "minutes": 10
+    },
+    {
+     "kind": "do",
+     "title": "Load the pan",
+     "text": "Rinse the rice. Put it in the Combi Pan with 450 ml water, turmeric, cinnamon, cardamom and salt. Slide into Level 1.",
+     "points": []
+    },
+    {
+     "kind": "do",
+     "title": "Load the tray",
+     "text": "Spread chicken, capsicum and onion on the Bake Tray. Slide into Level 2.",
+     "points": []
+    },
+    {
+     "kind": "set",
+     "title": "Set the cooker",
+     "text": "Match the panel, then press start.",
+     "points": [
+      "Switch up to Combi Cooker",
+      "Choose Combi Meals",
+      "200 °C and 15 minutes"
+     ]
+    },
+    {
+     "kind": "steam",
+     "title": "Steam",
+     "text": "The 15 minutes have not begun. Keep the door shut.",
+     "points": [
+      "Tell me when the panel starts counting"
+     ]
+    },
+    {
+     "kind": "cook",
+     "title": "Cook",
+     "text": "Leave it be.",
+     "points": [
+      "Done when the thickest piece reads 74 °C"
+     ],
+     "minutes": 15
+    },
+    {
+     "kind": "do",
+     "title": "Check it",
+     "text": "Check the thickest piece. Give it 3 more minutes if it needs it.",
+     "points": []
+    },
+    {
+     "kind": "do",
+     "title": "Rest and serve",
+     "text": "Rest 5 minutes, fluff the rice, serve with cucumber.",
+     "points": [],
+     "minutes": 5
+    }
+   ],
+   "pan": [
+    {
+     "kind": "do",
+     "title": "Rice in its own pot",
+     "text": "Same rice and spices, in your usual water and time.",
+     "points": [],
+     "pan": "bench"
+    },
+    {
+     "kind": "do",
+     "title": "Coat the chicken",
+     "text": "Curd and tandoori spices, ten minutes or overnight. Throw away what is left of the curd.",
+     "points": [],
+     "pan": "bench"
+    },
+    {
+     "kind": "do",
+     "title": "Sear",
+     "text": "Hot non-stick pan, 1 tsp oil, medium-high. Let it colour before you turn it.",
+     "points": [],
+     "pan": "full"
+    },
+    {
+     "kind": "do",
+     "title": "Turn and cover",
+     "text": "Lower the heat so the middle cooks through.",
+     "points": [],
+     "pan": "full"
+    },
+    {
+     "kind": "do",
+     "title": "Vegetables in",
+     "text": "Capsicum and onion in the same pan for the last few minutes.",
+     "points": [],
+     "pan": "full"
+    },
+    {
+     "kind": "do",
+     "title": "Check and rest",
+     "text": "74 °C in the thickest piece, then 5 minutes off the heat.",
+     "points": [],
+     "pan": "full"
+    }
+   ],
+   "done": "Thickest piece reads 74 °C"
+  },
+  {
+   "id": "pahadi-chicken-tikka-rice",
+   "title": "Pahadi green chicken with rice",
+   "meal": "dinner",
+   "serves": 2,
+   "minutes": 35,
+   "kcal": 670,
+   "protein": 56,
+   "satfat": 2.3,
+   "kind": "chicken",
+   "art": {
+    "base": "rice",
+    "protein": "greentikka",
+    "veg": "onion"
+   },
+   "cooker": {
+    "up": true,
+    "function": "Combi Meals",
+    "temp": 200,
+    "minutes": 15,
+    "range": "15-18",
+    "steam": "5-10",
+    "water": 475,
+    "level1": "rice",
+    "level2": "green chicken",
+    "source": "adapted",
+    "note": "Ninja's chart for chicken thighs over rice"
+   },
+   "heat": null,
+   "ingredients": [
+    {
+     "item": "breast",
+     "text": "400 g chicken breast, in large cubes",
+     "grams": 400
+    },
+    {
+     "item": "rice",
+     "text": "200 g basmati, rinsed",
+     "grams": 200
+    },
+    {
+     "item": "curd",
+     "text": "4 tbsp thick curd",
+     "grams": 60
+    },
+    {
+     "item": "besan",
+     "text": "1 tbsp roasted besan",
+     "grams": 10
+    },
+    {
+     "item": "onion",
+     "text": "1 onion, in rings",
+     "grams": 80
+    },
+    {
+     "item": "oil",
+     "text": "1 tsp oil",
+     "grams": 5
+    }
+   ],
+   "spices": [
+    "25 g coriander",
+    "12 mint leaves",
+    "3 green chillies",
+    "8 garlic cloves",
+    "1 inch ginger",
+    "lemon",
+    "black salt",
+    "ajwain"
+   ],
+   "steps": [
+    {
+     "kind": "do",
+     "title": "Green paste",
+     "text": "Blend coriander, mint, chilli, garlic, ginger and lemon with the curd and besan.",
+     "points": []
+    },
+    {
+     "kind": "do",
+     "title": "Coat the chicken",
+     "text": "Coat the chicken. Freeze half the batch now if you like.",
+     "points": []
+    },
+    {
+     "kind": "do",
+     "title": "Load the pan",
+     "text": "Rice and 475 ml water in the Combi Pan, Level 1. Water must cover the rice.",
+     "points": []
+    },
+    {
+     "kind": "do",
+     "title": "Load the tray",
+     "text": "Chicken in one layer on the Bake Tray, Level 2.",
+     "points": []
+    },
+    {
+     "kind": "set",
+     "title": "Set the cooker",
+     "text": "Match the panel, then press start.",
+     "points": [
+      "Switch up to Combi Cooker",
+      "Choose Combi Meals",
+      "200 °C and 15 minutes"
+     ]
+    },
+    {
+     "kind": "steam",
+     "title": "Steam",
+     "text": "The 15 minutes have not begun. Keep the door shut.",
+     "points": [
+      "Tell me when the panel starts counting"
+     ]
+    },
+    {
+     "kind": "cook",
+     "title": "Cook",
+     "text": "Leave it be.",
+     "points": [
+      "Done when the thickest piece reads 74 °C"
+     ],
+     "minutes": 15
+    },
+    {
+     "kind": "do",
+     "title": "Rest and serve",
+     "text": "Rest 5 minutes and serve with onion and lemon.",
+     "points": [],
+     "minutes": 5
+    }
+   ],
+   "pan": [
+    {
+     "kind": "do",
+     "title": "Rice in its own pot",
+     "text": "Same rice and spices, in your usual water and time.",
+     "points": [],
+     "pan": "bench"
+    },
+    {
+     "kind": "do",
+     "title": "Coat the chicken",
+     "text": "The green paste, curd and besan. Throw away what is left of it.",
+     "points": [],
+     "pan": "bench"
+    },
+    {
+     "kind": "do",
+     "title": "Sear",
+     "text": "Hot non-stick pan, 1 tsp oil, medium-high. Let it colour before you turn it.",
+     "points": [],
+     "pan": "full"
+    },
+    {
+     "kind": "do",
+     "title": "Turn and cover",
+     "text": "Lower the heat so the middle cooks through.",
+     "points": [],
+     "pan": "full"
+    },
+    {
+     "kind": "do",
+     "title": "Vegetables in",
+     "text": "Onion rings in the same pan for the last few minutes.",
+     "points": [],
+     "pan": "full"
+    },
+    {
+     "kind": "do",
+     "title": "Check and rest",
+     "text": "74 °C in the thickest piece, then 5 minutes off the heat.",
+     "points": [],
+     "pan": "full"
+    }
+   ],
+   "done": "Thickest piece reads 74 °C"
+  },
+  {
+   "id": "lemon-pepper-chicken-bowl",
+   "title": "Lemon pepper chicken bowl",
+   "meal": "dinner",
+   "serves": 2,
+   "minutes": 35,
+   "kcal": 710,
+   "protein": 52,
+   "satfat": 3.9,
+   "kind": "chicken",
+   "art": {
+    "base": "rice",
+    "protein": "lemonchicken",
+    "veg": "broccoli"
+   },
+   "cooker": {
+    "up": true,
+    "function": "Combi Meals",
+    "temp": 200,
+    "minutes": 15,
+    "range": "15-18",
+    "steam": "5-10",
+    "water": 475,
+    "level1": "rice",
+    "level2": "lemon chicken",
+    "source": "adapted",
+    "note": "Broccoli goes on the tray for the last 5-7 minutes"
+   },
+   "heat": null,
+   "ingredients": [
+    {
+     "item": "thigh",
+     "text": "400 g boneless thigh, cubed",
+     "grams": 400
+    },
+    {
+     "item": "rice",
+     "text": "200 g basmati",
+     "grams": 200
+    },
+    {
+     "item": "broccoli",
+     "text": "200 g broccoli",
+     "grams": 200
+    },
+    {
+     "item": "curd",
+     "text": "100 g curd, for the dressing",
+     "grams": 100
+    },
+    {
+     "item": "tomato",
+     "text": "1 tomato",
+     "grams": 100
+    },
+    {
+     "item": "cucumber",
+     "text": "half a cucumber",
+     "grams": 100
+    },
+    {
+     "item": "oil",
+     "text": "half tbsp olive oil",
+     "grams": 8
+    }
+   ],
+   "spices": [
+    "lemon",
+    "1 tsp pepper",
+    "1 tsp oregano",
+    "1 tsp paprika",
+    "3 garlic cloves"
+   ],
+   "steps": [
+    {
+     "kind": "do",
+     "title": "Season",
+     "text": "Season chicken with lemon zest and juice, pepper, oregano, paprika and oil.",
+     "points": []
+    },
+    {
+     "kind": "do",
+     "title": "Load the pan",
+     "text": "Rice, garlic and 475 ml water in the Combi Pan, Level 1.",
+     "points": []
+    },
+    {
+     "kind": "do",
+     "title": "Load the tray",
+     "text": "Chicken on the Bake Tray, Level 2.",
+     "points": []
+    },
+    {
+     "kind": "set",
+     "title": "Set the cooker",
+     "text": "Match the panel, then press start.",
+     "points": [
+      "Switch up to Combi Cooker",
+      "Choose Combi Meals",
+      "200 °C and 15 minutes"
+     ]
+    },
+    {
+     "kind": "steam",
+     "title": "Steam",
+     "text": "The 15 minutes have not begun. Keep the door shut.",
+     "points": [
+      "Tell me when the panel starts counting"
+     ]
+    },
+    {
+     "kind": "cook",
+     "title": "Cook",
+     "text": "Leave it be.",
+     "points": [
+      "At 6 minutes left: add the broccoli to the tray",
+      "Done when the thickest piece reads 74 °C"
+     ],
+     "minutes": 15,
+     "at": {
+      "left": 6,
+      "text": "Add the broccoli to the tray"
+     }
+    },
+    {
+     "kind": "do",
+     "title": "Build the bowl",
+     "text": "Stir garlic and lemon into the curd. Build the bowl.",
+     "points": []
+    }
+   ],
+   "pan": [
+    {
+     "kind": "do",
+     "title": "Rice in its own pot",
+     "text": "Same rice and spices, in your usual water and time.",
+     "points": [],
+     "pan": "bench"
+    },
+    {
+     "kind": "do",
+     "title": "Coat the chicken",
+     "text": "Lemon, pepper, oregano, paprika and oil.",
+     "points": [],
+     "pan": "bench"
+    },
+    {
+     "kind": "do",
+     "title": "Sear",
+     "text": "Hot non-stick pan, 1 tsp oil, medium-high. Let it colour before you turn it.",
+     "points": [],
+     "pan": "full"
+    },
+    {
+     "kind": "do",
+     "title": "Turn and cover",
+     "text": "Lower the heat so the middle cooks through.",
+     "points": [],
+     "pan": "full"
+    },
+    {
+     "kind": "do",
+     "title": "Vegetables in",
+     "text": "Broccoli with a spoon of water and the lid on, for the last few minutes.",
+     "points": [],
+     "pan": "full"
+    },
+    {
+     "kind": "do",
+     "title": "Check and rest",
+     "text": "74 °C in the thickest piece, then 5 minutes off the heat.",
+     "points": [],
+     "pan": "full"
+    }
+   ],
+   "done": "Thickest piece reads 74 °C"
+  },
+  {
+   "id": "chicken-fajita-rice",
+   "title": "Chicken fajita rice",
+   "meal": "dinner",
+   "serves": 3,
+   "minutes": 30,
+   "kcal": 580,
+   "protein": 40,
+   "satfat": 2.3,
+   "kind": "chicken",
+   "art": {
+    "base": "rice",
+    "protein": "lemonchicken",
+    "veg": "peppers"
+   },
+   "cooker": {
+    "up": true,
+    "function": "Combi Meals",
+    "temp": 150,
+    "minutes": 10,
+    "range": "10",
+    "steam": "10",
+    "water": 475,
+    "level1": "rice",
+    "level2": "lemon chicken",
+    "source": "Ninja chart",
+    "note": null
+   },
+   "heat": null,
+   "ingredients": [
+    {
+     "item": "breast",
+     "text": "350 g chicken breast in 1 cm strips",
+     "grams": 350
+    },
+    {
+     "item": "rice",
+     "text": "200 g rice, rinsed",
+     "grams": 200
+    },
+    {
+     "item": "rajma",
+     "text": "1 cup cooked rajma or black beans",
+     "grams": 200
+    },
+    {
+     "item": "capsicum",
+     "text": "2 capsicums, sliced",
+     "grams": 250
+    },
+    {
+     "item": "onion",
+     "text": "1 onion, sliced",
+     "grams": 100
+    },
+    {
+     "item": "oil",
+     "text": "1 tbsp oil",
+     "grams": 15
+    },
+    {
+     "item": "curd",
+     "text": "100 g curd, for the green sauce",
+     "grams": 100
+    }
+   ],
+   "spices": [
+    "cumin",
+    "paprika",
+    "oregano",
+    "garlic powder",
+    "lime",
+    "coriander",
+    "mint"
+   ],
+   "steps": [
+    {
+     "kind": "do",
+     "title": "Load the pan",
+     "text": "Rice, beans and 475 ml water in the Combi Pan, Level 1.",
+     "points": []
+    },
+    {
+     "kind": "do",
+     "title": "Load the tray",
+     "text": "Toss the vegetables and the chicken with oil and fajita spices. Vegetables on one side of the tray, chicken on the other. Level 2.",
+     "points": []
+    },
+    {
+     "kind": "set",
+     "title": "Set the cooker",
+     "text": "Match the panel, then press start.",
+     "points": [
+      "Switch up to Combi Cooker",
+      "Choose Combi Meals",
+      "150 °C and 10 minutes"
+     ]
+    },
+    {
+     "kind": "steam",
+     "title": "Steam",
+     "text": "The 10 minutes have not begun. Keep the door shut.",
+     "points": [
+      "Tell me when the panel starts counting"
+     ]
+    },
+    {
+     "kind": "cook",
+     "title": "Cook",
+     "text": "Leave it be.",
+     "points": [
+      "Done when the thickest piece reads 74 °C"
+     ],
+     "minutes": 10
+    },
+    {
+     "kind": "do",
+     "title": "Finish",
+     "text": "Lime and coriander through the rice. Green sauce on top.",
+     "points": []
+    }
+   ],
+   "pan": [
+    {
+     "kind": "do",
+     "title": "Rice in its own pot",
+     "text": "Same rice and spices, in your usual water and time.",
+     "points": [],
+     "pan": "bench"
+    },
+    {
+     "kind": "do",
+     "title": "Coat the chicken",
+     "text": "The oil and the fajita spices.",
+     "points": [],
+     "pan": "bench"
+    },
+    {
+     "kind": "do",
+     "title": "Sear",
+     "text": "Hot non-stick pan, 1 tsp oil, medium-high. Let it colour before you turn it.",
+     "points": [],
+     "pan": "full"
+    },
+    {
+     "kind": "do",
+     "title": "Turn and cover",
+     "text": "Lower the heat so the middle cooks through.",
+     "points": [],
+     "pan": "full"
+    },
+    {
+     "kind": "do",
+     "title": "Vegetables in",
+     "text": "Capsicum and onion in the same pan for the last few minutes.",
+     "points": [],
+     "pan": "full"
+    },
+    {
+     "kind": "do",
+     "title": "Check and rest",
+     "text": "74 °C in the thickest piece, then 5 minutes off the heat.",
+     "points": [],
+     "pan": "full"
+    }
+   ],
+   "done": "Thickest piece reads 74 °C"
+  },
+  {
+   "id": "lighter-butter-chicken",
+   "title": "Lighter butter chicken",
+   "meal": "dinner",
+   "serves": 3,
+   "minutes": 50,
+   "kcal": 380,
+   "protein": 38,
+   "satfat": 6.3,
+   "kind": "chicken",
+   "art": {
+    "base": "gravy",
+    "protein": "curryChicken",
+    "veg": ""
+   },
+   "cooker": {
+    "up": true,
+    "function": "Combi Meals",
+    "temp": 200,
+    "minutes": 15,
+    "range": "15",
+    "steam": "5-10",
+    "water": 150,
+    "level1": "gravy",
+    "level2": "chicken",
+    "source": "adapted",
+    "note": "From SharkNinja India's butter chicken, with far less butter and no cream"
+   },
+   "heat": null,
+   "ingredients": [
+    {
+     "item": "thigh",
+     "text": "500 g boneless thigh",
+     "grams": 500
+    },
+    {
+     "item": "curd",
+     "text": "150 g thick curd",
+     "grams": 150
+    },
+    {
+     "item": "tomato",
+     "text": "4 tomatoes, puréed",
+     "grams": 400
+    },
+    {
+     "item": "onion",
+     "text": "2 small onions, puréed",
+     "grams": 150
+    },
+    {
+     "item": "cashews",
+     "text": "25 g cashews, ground",
+     "grams": 25
+    },
+    {
+     "item": "butter",
+     "text": "1 tbsp butter",
+     "grams": 15
+    },
+    {
+     "item": "oil",
+     "text": "1 tsp oil",
+     "grams": 5
+    }
+   ],
+   "spices": [
+    "Kashmiri chilli",
+    "garam masala",
+    "coriander powder",
+    "cumin",
+    "turmeric",
+    "kasuri methi",
+    "ginger-garlic paste",
+    "lemon"
+   ],
+   "steps": [
+    {
+     "kind": "do",
+     "title": "Marinate",
+     "text": "Marinate the chicken in half the curd with chilli, turmeric, lemon and ginger-garlic.",
+     "points": [],
+     "minutes": 20
+    },
+    {
+     "kind": "do",
+     "title": "Load the pan",
+     "text": "Onion, tomato, cashew, butter, spices and 150 ml water in the Combi Pan, Level 1.",
+     "points": []
+    },
+    {
+     "kind": "do",
+     "title": "Load the tray",
+     "text": "Chicken on the Bake Tray, Level 2.",
+     "points": []
+    },
+    {
+     "kind": "set",
+     "title": "Set the cooker",
+     "text": "Match the panel, then press start.",
+     "points": [
+      "Switch up to Combi Cooker",
+      "Choose Combi Meals",
+      "200 °C and 15 minutes"
+     ]
+    },
+    {
+     "kind": "steam",
+     "title": "Steam",
+     "text": "The 15 minutes have not begun. Keep the door shut.",
+     "points": [
+      "Tell me when the panel starts counting"
+     ]
+    },
+    {
+     "kind": "cook",
+     "title": "Cook",
+     "text": "Leave it be.",
+     "points": [
+      "At 3 minutes left: tip the chicken into the gravy",
+      "Done when the thickest piece reads 74 °C"
+     ],
+     "minutes": 15,
+     "at": {
+      "left": 3,
+      "text": "Tip the chicken into the gravy"
+     }
+    },
+    {
+     "kind": "do",
+     "title": "Finish",
+     "text": "Off the heat, stir in the rest of the curd and kasuri methi.",
+     "points": []
+    }
+   ],
+   "pan": null,
+   "done": "Thickest piece reads 74 °C"
+  },
+  {
+   "id": "hariyali-chicken-pulao",
+   "title": "Hariyali chicken pulao",
+   "meal": "dinner",
+   "serves": 3,
+   "minutes": 50,
+   "kcal": 470,
+   "protein": 33,
+   "satfat": 2.6,
+   "kind": "chicken",
+   "art": {
+    "base": "green",
+    "protein": "greentikka",
+    "veg": "onion"
+   },
+   "cooker": {
+    "up": true,
+    "function": "Rice/Pasta",
+    "temp": null,
+    "minutes": null,
+    "range": null,
+    "steam": null,
+    "water": 475,
+    "level1": "green rice",
+    "level2": "",
+    "source": "adapted",
+    "note": "Sear first with the door open, then Rice. The Combi picks the time"
+   },
+   "heat": null,
+   "ingredients": [
+    {
+     "item": "thigh",
+     "text": "400 g boneless thigh, in pieces",
+     "grams": 400
+    },
+    {
+     "item": "rice",
+     "text": "200 g rice, soaked 20 minutes",
+     "grams": 200
+    },
+    {
+     "item": "curd",
+     "text": "4 tbsp curd",
+     "grams": 60
+    },
+    {
+     "item": "onion",
+     "text": "4 spring onions or 1 onion",
+     "grams": 100
+    },
+    {
+     "item": "oil",
+     "text": "1 tbsp mustard oil",
+     "grams": 15
+    }
+   ],
+   "spices": [
+    "2 cups coriander",
+    "half cup mint",
+    "3 green chillies",
+    "1 inch ginger",
+    "6 garlic cloves",
+    "bay leaf",
+    "cinnamon",
+    "jeera",
+    "lemon"
+   ],
+   "steps": [
+    {
+     "kind": "do",
+     "title": "Green paste",
+     "text": "Blend coriander, mint, chilli, ginger, garlic and lemon.",
+     "points": []
+    },
+    {
+     "kind": "do",
+     "title": "Fry the onion",
+     "text": "Switch down to Air Fry/Hob. Sear/Sauté 4, door open: whole spices and onion in the oil for 3 minutes.",
+     "points": [],
+     "minutes": 3
+    },
+    {
+     "kind": "do",
+     "title": "Chicken in",
+     "text": "Add chicken, green paste and curd. Cook 6-8 minutes until no longer pink.",
+     "points": [],
+     "minutes": 7
+    },
+    {
+     "kind": "do",
+     "title": "Rice in",
+     "text": "Stir in the rice and 475 ml water. Everything must be under the liquid.",
+     "points": []
+    },
+    {
+     "kind": "set",
+     "title": "Set the cooker",
+     "text": "Match the panel, then press start.",
+     "points": [
+      "Switch up to Combi Cooker",
+      "Choose Rice/Pasta, Rice"
+     ]
+    },
+    {
+     "kind": "steam",
+     "title": "Steam",
+     "text": "Keep the door shut. The cooker decides how long.",
+     "points": [
+      "Tell me when the panel starts counting"
+     ]
+    },
+    {
+     "kind": "cook",
+     "title": "Cook",
+     "text": "Leave it be.",
+     "points": [
+      "Done when the thickest piece reads 74 °C"
+     ]
+    }
+   ],
+   "pan": null,
+   "done": "Thickest piece reads 74 °C"
+  },
+  {
+   "id": "tandoori-drumsticks",
+   "title": "Crisp tandoori drumsticks",
+   "meal": "dinner",
+   "serves": 3,
+   "minutes": 40,
+   "kcal": 280,
+   "protein": 37,
+   "satfat": 2.8,
+   "kind": "chicken",
+   "art": {
+    "base": "salad",
+    "protein": "drumsticks",
+    "veg": "cucumber"
+   },
+   "cooker": {
+    "up": true,
+    "function": "Combi Crisp",
+    "temp": 220,
+    "minutes": 20,
+    "range": "20-25",
+    "steam": "5-10",
+    "water": 240,
+    "level1": "water",
+    "level2": "chicken",
+    "source": "Ninja chart",
+    "note": null
+   },
+   "heat": null,
+   "ingredients": [
+    {
+     "item": "drumsticks",
+     "text": "900 g skinless drumsticks (about 560 g meat)",
+     "grams": 560,
+     "buy": 900
+    },
+    {
+     "item": "curd",
+     "text": "5 tbsp thick curd",
+     "grams": 80
+    },
+    {
+     "item": "oil",
+     "text": "2 tsp mustard oil",
+     "grams": 10
+    },
+    {
+     "item": "onion",
+     "text": "1 onion",
+     "grams": 80
+    },
+    {
+     "item": "cucumber",
+     "text": "1 cucumber",
+     "grams": 150
+    }
+   ],
+   "spices": [
+    "tandoori spices",
+    "lemon",
+    "ginger-garlic paste"
+   ],
+   "steps": [
+    {
+     "kind": "do",
+     "title": "Marinate",
+     "text": "Cut two slashes in each drumstick and rub in the marinade. One hour or overnight.",
+     "points": [],
+     "minutes": 60
+    },
+    {
+     "kind": "do",
+     "title": "Water in",
+     "text": "Pour 240 ml water into the Combi Pan, Level 1.",
+     "points": []
+    },
+    {
+     "kind": "do",
+     "title": "Load the tray",
+     "text": "Drumsticks on the Bake Tray, Level 2.",
+     "points": []
+    },
+    {
+     "kind": "set",
+     "title": "Set the cooker",
+     "text": "Match the panel, then press start.",
+     "points": [
+      "Switch up to Combi Cooker",
+      "Choose Combi Crisp",
+      "220 °C and 20 minutes"
+     ]
+    },
+    {
+     "kind": "steam",
+     "title": "Steam",
+     "text": "The 20 minutes have not begun. Keep the door shut.",
+     "points": [
+      "Tell me when the panel starts counting"
+     ]
+    },
+    {
+     "kind": "cook",
+     "title": "Cook",
+     "text": "Leave it be.",
+     "points": [
+      "Meat by the bone reads 74 °C"
+     ],
+     "minutes": 20
+    },
+    {
+     "kind": "do",
+     "title": "Check it",
+     "text": "Check by the bone. Up to 5 more minutes for darker edges.",
+     "points": []
+    }
+   ],
+   "pan": null,
+   "done": "Meat by the bone reads 74 °C"
+  },
+  {
+   "id": "crispy-spicy-chicken",
+   "title": "Crispy spicy chicken",
+   "meal": "dinner",
+   "serves": 1,
+   "minutes": 30,
+   "kcal": 510,
+   "protein": 58,
+   "satfat": 5.2,
+   "kind": "chicken",
+   "art": {
+    "base": "salad",
+    "protein": "tikka",
+    "veg": "cucumber"
+   },
+   "cooker": {
+    "up": false,
+    "function": "Air Fry",
+    "temp": 200,
+    "minutes": 18,
+    "range": "18-22",
+    "steam": null,
+    "water": null,
+    "level1": "crisper chicken",
+    "level2": "",
+    "source": "Ninja chart",
+    "note": "Preheat 5 minutes first"
+   },
+   "heat": null,
+   "ingredients": [
+    {
+     "item": "thigh",
+     "text": "250 g boneless thigh",
+     "grams": 250
+    },
+    {
+     "item": "eggs",
+     "text": "1 egg",
+     "grams": 50
+    },
+    {
+     "item": "rava",
+     "text": "2 tbsp rava",
+     "grams": 20
+    },
+    {
+     "item": "oil",
+     "text": "half tbsp chilli oil",
+     "grams": 8
+    }
+   ],
+   "spices": [
+    "1 tbsp soy sauce",
+    "pepper",
+    "garlic powder",
+    "paprika"
+   ],
+   "steps": [
+    {
+     "kind": "do",
+     "title": "Coat",
+     "text": "Mix egg, soy, chilli oil, pepper and garlic powder. Coat the chicken, then dust with rava.",
+     "points": []
+    },
+    {
+     "kind": "do",
+     "title": "Preheat",
+     "text": "Switch down to Air Fry/Hob, Air Fry, 200 °C. Preheat 5 minutes.",
+     "points": [],
+     "minutes": 5
+    },
+    {
+     "kind": "do",
+     "title": "Chicken in",
+     "text": "Chicken on the Crisper Plate in one layer, Level 1.",
+     "points": []
+    },
+    {
+     "kind": "set",
+     "title": "Set the cooker",
+     "text": "Match the panel, then press start.",
+     "points": [
+      "Switch down to Air Fry/Hob",
+      "Choose Air Fry",
+      "200 °C and 18 minutes"
+     ]
+    },
+    {
+     "kind": "cook",
+     "title": "Cook",
+     "text": "Dry heat now.",
+     "points": [
+      "At 9 minutes left: turn the chicken",
+      "Done when the thickest piece reads 74 °C"
+     ],
+     "minutes": 18,
+     "at": {
+      "left": 9,
+      "text": "Turn the chicken"
+     }
+    },
+    {
+     "kind": "do",
+     "title": "Check it",
+     "text": "Check, and give it up to 4 minutes more.",
+     "points": []
+    }
+   ],
+   "pan": null,
+   "done": "Thickest piece reads 74 °C"
+  },
+  {
+   "id": "surmai-lemon-rice",
+   "title": "Surmai with lemon rice",
+   "meal": "dinner",
+   "serves": 2,
+   "minutes": 32,
+   "kcal": 660,
+   "protein": 44,
+   "satfat": 2.6,
+   "kind": "fish",
+   "art": {
+    "base": "turmeric",
+    "protein": "steak",
+    "veg": "beans"
+   },
+   "cooker": {
+    "up": true,
+    "function": "Combi Meals",
+    "temp": 175,
+    "minutes": 12,
+    "range": "12-15",
+    "steam": "5-10",
+    "water": 475,
+    "level1": "turmeric rice",
+    "level2": "surmai",
+    "source": "adapted",
+    "note": "Ninja's chart for salmon fillets. Surmai slices are thinner, so check at 12"
+   },
+   "heat": null,
+   "ingredients": [
+    {
+     "item": "surmai",
+     "text": "2 surmai slices (300 g)",
+     "grams": 300
+    },
+    {
+     "item": "rice",
+     "text": "200 g basmati, rinsed",
+     "grams": 200
+    },
+    {
+     "item": "beans",
+     "text": "200 g french beans",
+     "grams": 200
+    },
+    {
+     "item": "oil",
+     "text": "2 tsp oil",
+     "grams": 10
+    },
+    {
+     "item": "peanuts",
+     "text": "1 tbsp peanuts",
+     "grams": 10
+    }
+   ],
+   "spices": [
+    "turmeric",
+    "chilli",
+    "2 lemons",
+    "curry leaves",
+    "mustard seeds"
+   ],
+   "steps": [
+    {
+     "kind": "do",
+     "title": "Season the fish",
+     "text": "Rub the fish with turmeric, chilli, lemon and salt.",
+     "points": []
+    },
+    {
+     "kind": "do",
+     "title": "Load the pan",
+     "text": "Rice, turmeric and 475 ml water in the Combi Pan, Level 1.",
+     "points": []
+    },
+    {
+     "kind": "do",
+     "title": "Load the tray",
+     "text": "Fish on the Bake Tray, Level 2.",
+     "points": []
+    },
+    {
+     "kind": "set",
+     "title": "Set the cooker",
+     "text": "Match the panel, then press start.",
+     "points": [
+      "Switch up to Combi Cooker",
+      "Choose Combi Meals",
+      "175 °C and 12 minutes"
+     ]
+    },
+    {
+     "kind": "steam",
+     "title": "Steam",
+     "text": "The 12 minutes have not begun. Keep the door shut.",
+     "points": [
+      "Tell me when the panel starts counting"
+     ]
+    },
+    {
+     "kind": "cook",
+     "title": "Cook",
+     "text": "Leave it be.",
+     "points": [
+      "At 6 minutes left: add the beans to the tray",
+      "Flesh is opaque and flakes (63 °C)"
+     ],
+     "minutes": 12,
+     "at": {
+      "left": 6,
+      "text": "Add the beans to the tray"
+     }
+    },
+    {
+     "kind": "do",
+     "title": "Finish the rice",
+     "text": "Fold lemon juice, mustard seeds, curry leaves and peanuts through the rice.",
+     "points": []
+    }
+   ],
+   "pan": null,
+   "done": "Flesh is opaque and flakes (63 °C)"
+  },
+  {
+   "id": "rava-bangda",
+   "title": "Rava bangda",
+   "meal": "dinner",
+   "serves": 1,
+   "minutes": 30,
+   "kcal": 400,
+   "protein": 47,
+   "satfat": 2.1,
+   "kind": "fish",
+   "art": {
+    "base": "salad",
+    "protein": "wholefish",
+    "veg": "tomato"
+   },
+   "cooker": {
+    "up": false,
+    "function": "Air Fry",
+    "temp": 200,
+    "minutes": 12,
+    "range": "12-15",
+    "steam": null,
+    "water": null,
+    "level1": "crisper bangda",
+    "level2": "",
+    "source": "community",
+    "note": "Not in Ninja's charts. Turn at 7 minutes"
+   },
+   "heat": null,
+   "ingredients": [
+    {
+     "item": "bangda",
+     "text": "2 small bangda, cleaned (about 200 g fish)",
+     "grams": 200
+    },
+    {
+     "item": "rava",
+     "text": "3 tbsp rava",
+     "grams": 25
+    },
+    {
+     "item": "oil",
+     "text": "half tbsp oil",
+     "grams": 8
+    },
+    {
+     "item": "onion",
+     "text": "onion rings",
+     "grams": 60
+    },
+    {
+     "item": "tomato",
+     "text": "1 tomato",
+     "grams": 80
+    }
+   ],
+   "spices": [
+    "chilli",
+    "turmeric",
+    "ginger-garlic paste",
+    "kokum or lemon"
+   ],
+   "steps": [
+    {
+     "kind": "do",
+     "title": "Slash the fish",
+     "text": "Pat the fish dry and slash each side three times.",
+     "points": []
+    },
+    {
+     "kind": "do",
+     "title": "Rub in the masala",
+     "text": "Rub in chilli, turmeric, ginger-garlic, kokum or lemon, and salt. Leave 15 minutes.",
+     "points": [],
+     "minutes": 15
+    },
+    {
+     "kind": "do",
+     "title": "Rava",
+     "text": "Press into rava and brush with oil.",
+     "points": []
+    },
+    {
+     "kind": "do",
+     "title": "Fish in",
+     "text": "Preheat 5 minutes at 200 °C, then the fish on the Crisper Plate, Level 1.",
+     "points": []
+    },
+    {
+     "kind": "set",
+     "title": "Set the cooker",
+     "text": "Match the panel, then press start.",
+     "points": [
+      "Switch down to Air Fry/Hob",
+      "Choose Air Fry",
+      "200 °C and 12 minutes"
+     ]
+    },
+    {
+     "kind": "cook",
+     "title": "Cook",
+     "text": "Dry heat now.",
+     "points": [
+      "At 5 minutes left: turn the fish",
+      "Flesh is opaque and flakes (63 °C)"
+     ],
+     "minutes": 12,
+     "at": {
+      "left": 5,
+      "text": "Turn the fish"
+     }
+    }
+   ],
+   "pan": null,
+   "done": "Flesh is opaque and flakes (63 °C)"
+  },
+  {
+   "id": "surmai-tikka",
+   "title": "Surmai tikka",
+   "meal": "dinner",
+   "serves": 2,
+   "minutes": 30,
+   "kcal": 330,
+   "protein": 42,
+   "satfat": 2.9,
+   "kind": "fish",
+   "art": {
+    "base": "salad",
+    "protein": "steak",
+    "veg": "onion"
+   },
+   "cooker": {
+    "up": false,
+    "function": "Air Fry",
+    "temp": 190,
+    "minutes": 10,
+    "range": "10-12",
+    "steam": null,
+    "water": null,
+    "level1": "crisper surmai",
+    "level2": "",
+    "source": "community",
+    "note": "Lower than chicken so it stays moist"
+   },
+   "heat": null,
+   "ingredients": [
+    {
+     "item": "surmai",
+     "text": "350 g boneless surmai cubes",
+     "grams": 350
+    },
+    {
+     "item": "curd",
+     "text": "5 tbsp hung curd",
+     "grams": 80
+    },
+    {
+     "item": "besan",
+     "text": "1 tbsp roasted besan",
+     "grams": 10
+    },
+    {
+     "item": "oil",
+     "text": "1 tsp mustard oil",
+     "grams": 5
+    },
+    {
+     "item": "onion",
+     "text": "1 onion",
+     "grams": 80
+    },
+    {
+     "item": "cucumber",
+     "text": "1 cucumber",
+     "grams": 150
+    }
+   ],
+   "spices": [
+    "ajwain",
+    "Kashmiri chilli",
+    "turmeric",
+    "chaat masala",
+    "lemon"
+   ],
+   "steps": [
+    {
+     "kind": "do",
+     "title": "Marinate",
+     "text": "Mix hung curd, besan, ajwain, chilli, turmeric and chaat masala. Coat the fish for 20 minutes.",
+     "points": [],
+     "minutes": 20
+    },
+    {
+     "kind": "do",
+     "title": "Fish in",
+     "text": "Air Fry, 190 °C, preheated 5 minutes. Crisper Plate, Level 1.",
+     "points": []
+    },
+    {
+     "kind": "set",
+     "title": "Set the cooker",
+     "text": "Match the panel, then press start.",
+     "points": [
+      "Switch down to Air Fry/Hob",
+      "Choose Air Fry",
+      "190 °C and 10 minutes"
+     ]
+    },
+    {
+     "kind": "cook",
+     "title": "Cook",
+     "text": "Dry heat now.",
+     "points": [
+      "At 5 minutes left: turn the fish",
+      "Flesh is opaque and flakes (63 °C)"
+     ],
+     "minutes": 10,
+     "at": {
+      "left": 5,
+      "text": "Turn the fish"
+     }
+    }
+   ],
+   "pan": null,
+   "done": "Flesh is opaque and flakes (63 °C)"
+  },
+  {
+   "id": "green-chutney-steamed-fish",
+   "title": "Steamed fish in green chutney",
+   "meal": "dinner",
+   "serves": 2,
+   "minutes": 30,
+   "kcal": 330,
+   "protein": 34,
+   "satfat": 5.8,
+   "kind": "fish",
+   "art": {
+    "base": "rice",
+    "protein": "steak",
+    "veg": "greens"
+   },
+   "cooker": {
+    "up": true,
+    "function": "Steam",
+    "temp": null,
+    "minutes": 10,
+    "range": "10-13",
+    "steam": "5-10",
+    "water": 250,
+    "level1": "crisper surmai",
+    "level2": "",
+    "source": "community",
+    "note": "From a steamed salmon recipe. The Combi sets the heat"
+   },
+   "heat": null,
+   "ingredients": [
+    {
+     "item": "surmai",
+     "text": "300 g rawas or surmai fillet",
+     "grams": 300
+    },
+    {
+     "item": "coconut-milk",
+     "text": "2 tbsp coconut milk",
+     "grams": 30
+    },
+    {
+     "item": "peas",
+     "text": "100 g peas, on the side",
+     "grams": 100
+    }
+   ],
+   "spices": [
+    "1 cup coriander",
+    "half cup mint",
+    "2 green chillies",
+    "3 garlic cloves",
+    "cumin",
+    "lemon"
+   ],
+   "steps": [
+    {
+     "kind": "do",
+     "title": "Green chutney",
+     "text": "Blend coriander, mint, chilli, garlic, cumin, lemon and coconut milk.",
+     "points": []
+    },
+    {
+     "kind": "do",
+     "title": "Wrap the fish",
+     "text": "Coat the fish and fold into baking paper or banana leaf.",
+     "points": []
+    },
+    {
+     "kind": "do",
+     "title": "Load the pan",
+     "text": "250 ml water in the Combi Pan, Crisper Plate on top, parcels on that. Level 1.",
+     "points": []
+    },
+    {
+     "kind": "set",
+     "title": "Set the cooker",
+     "text": "Match the panel, then press start.",
+     "points": [
+      "Switch up to Combi Cooker",
+      "Choose Steam",
+      "10 minutes"
+     ]
+    },
+    {
+     "kind": "steam",
+     "title": "Steam",
+     "text": "The 10 minutes have not begun. Keep the door shut.",
+     "points": [
+      "Tell me when the panel starts counting"
+     ]
+    },
+    {
+     "kind": "cook",
+     "title": "Cook",
+     "text": "Leave it be.",
+     "points": [
+      "Flesh is opaque and flakes (63 °C)"
+     ],
+     "minutes": 10
+    }
+   ],
+   "pan": null,
+   "done": "Flesh is opaque and flakes (63 °C)"
+  },
+  {
+   "id": "frozen-fish-rescue",
+   "title": "Straight-from-the-freezer salmon",
+   "meal": "dinner",
+   "serves": 1,
+   "minutes": 30,
+   "kcal": 430,
+   "protein": 41,
+   "satfat": 4.3,
+   "kind": "fish",
+   "art": {
+    "base": "salad",
+    "protein": "steak",
+    "veg": "broccoli"
+   },
+   "cooker": {
+    "up": true,
+    "function": "Combi Crisp",
+    "temp": 230,
+    "minutes": 10,
+    "range": "10-13",
+    "steam": "5-10",
+    "water": 475,
+    "level1": "water",
+    "level2": "surmai",
+    "source": "Ninja chart",
+    "note": null
+   },
+   "heat": null,
+   "ingredients": [
+    {
+     "item": "salmon",
+     "text": "1 frozen salmon fillet (170 g)",
+     "grams": 170
+    },
+    {
+     "item": "broccoli",
+     "text": "200 g broccoli",
+     "grams": 200
+    },
+    {
+     "item": "oil",
+     "text": "half tbsp oil",
+     "grams": 8
+    }
+   ],
+   "spices": [
+    "soy sauce",
+    "ginger",
+    "garlic",
+    "chilli"
+   ],
+   "steps": [
+    {
+     "kind": "do",
+     "title": "Water in",
+     "text": "475 ml water in the Combi Pan, Level 1.",
+     "points": []
+    },
+    {
+     "kind": "do",
+     "title": "Load the tray",
+     "text": "Frozen fillet on the Bake Tray, brushed with oil and spices. Level 2.",
+     "points": []
+    },
+    {
+     "kind": "set",
+     "title": "Set the cooker",
+     "text": "Match the panel, then press start.",
+     "points": [
+      "Switch up to Combi Cooker",
+      "Choose Combi Crisp",
+      "230 °C and 10 minutes"
+     ]
+    },
+    {
+     "kind": "steam",
+     "title": "Steam",
+     "text": "The 10 minutes have not begun. Keep the door shut.",
+     "points": [
+      "Tell me when the panel starts counting"
+     ]
+    },
+    {
+     "kind": "cook",
+     "title": "Cook",
+     "text": "Leave it be.",
+     "points": [
+      "At 7 minutes left: add the broccoli to the tray",
+      "Flesh is opaque and flakes (63 °C)"
+     ],
+     "minutes": 10,
+     "at": {
+      "left": 7,
+      "text": "Add the broccoli to the tray"
+     }
+    }
+   ],
+   "pan": null,
+   "done": "Flesh is opaque and flakes (63 °C)"
+  },
+  {
+   "id": "prawns-pepper-fry",
+   "title": "Prawn pepper fry",
+   "meal": "dinner",
+   "serves": 2,
+   "minutes": 27,
+   "kcal": 220,
+   "protein": 30,
+   "satfat": 0.7,
+   "kind": "fish",
+   "art": {
+    "base": "salad",
+    "protein": "prawns",
+    "veg": "cucumber"
+   },
+   "cooker": {
+    "up": false,
+    "function": "Air Fry",
+    "temp": 180,
+    "minutes": 12,
+    "range": "12",
+    "steam": null,
+    "water": null,
+    "level1": "",
+    "level2": "prawns",
+    "source": "SharkNinja India recipe",
+    "note": "Large prawns. Small ones need less"
+   },
+   "heat": null,
+   "ingredients": [
+    {
+     "item": "prawns",
+     "text": "300 g large prawns, cleaned",
+     "grams": 300
+    },
+    {
+     "item": "onion",
+     "text": "1 onion, fine",
+     "grams": 100
+    },
+    {
+     "item": "oil",
+     "text": "2 tsp coconut oil",
+     "grams": 10
+    },
+    {
+     "item": "cucumber",
+     "text": "1 cucumber",
+     "grams": 150
+    }
+   ],
+   "spices": [
+    "2 tsp pepper",
+    "chilli",
+    "turmeric",
+    "cumin",
+    "curry leaves",
+    "garlic",
+    "ginger"
+   ],
+   "steps": [
+    {
+     "kind": "do",
+     "title": "Season the prawns",
+     "text": "Pat the prawns dry. Toss with chilli, turmeric and oil.",
+     "points": []
+    },
+    {
+     "kind": "do",
+     "title": "Load the tray",
+     "text": "Mix in onion, garlic, ginger, pepper, cumin and curry leaves. Spread on the Bake Tray.",
+     "points": []
+    },
+    {
+     "kind": "set",
+     "title": "Set the cooker",
+     "text": "Match the panel, then press start.",
+     "points": [
+      "Switch down to Air Fry/Hob",
+      "Choose Air Fry",
+      "180 °C and 12 minutes"
+     ]
+    },
+    {
+     "kind": "cook",
+     "title": "Cook",
+     "text": "Dry heat now.",
+     "points": [
+      "Done when: pink and curled into a loose C"
+     ],
+     "minutes": 12
+    }
+   ],
+   "pan": null,
+   "done": "Pink and curled into a loose C"
+  },
+  {
+   "id": "moong-khichdi",
+   "title": "Moong dal khichdi",
+   "meal": "dinner",
+   "serves": 3,
+   "minutes": 40,
+   "kcal": 320,
+   "protein": 14,
+   "satfat": 3.3,
+   "kind": "veg",
+   "art": {
+    "base": "khichdi",
+    "protein": "",
+    "veg": "greens"
+   },
+   "cooker": {
+    "up": true,
+    "function": "Combi Meals",
+    "temp": 240,
+    "minutes": 25,
+    "range": "25",
+    "steam": "5-10",
+    "water": 1100,
+    "level1": "khichdi",
+    "level2": "",
+    "source": "SharkNinja India recipe",
+    "note": "Settings from SharkNinja India's pongal"
+   },
+   "heat": null,
+   "ingredients": [
+    {
+     "item": "rice",
+     "text": "100 g rice",
+     "grams": 100
+    },
+    {
+     "item": "moong-dal",
+     "text": "100 g yellow moong dal",
+     "grams": 100
+    },
+    {
+     "item": "peas",
+     "text": "80 g peas",
+     "grams": 80
+    },
+    {
+     "item": "carrot",
+     "text": "1 carrot, diced",
+     "grams": 80
+    },
+    {
+     "item": "ghee",
+     "text": "2 tsp ghee",
+     "grams": 10
+    },
+    {
+     "item": "curd",
+     "text": "150 g curd, on the side",
+     "grams": 150
+    }
+   ],
+   "spices": [
+    "cumin",
+    "hing",
+    "curry leaves",
+    "ginger",
+    "turmeric"
+   ],
+   "steps": [
+    {
+     "kind": "do",
+     "title": "Load the pan",
+     "text": "Rinse rice and dal. Into the Combi Pan with turmeric, ginger, vegetables and 1.1 litres of water. Level 1.",
+     "points": []
+    },
+    {
+     "kind": "set",
+     "title": "Set the cooker",
+     "text": "Match the panel, then press start.",
+     "points": [
+      "Switch up to Combi Cooker",
+      "Choose Combi Meals",
+      "240 °C and 25 minutes"
+     ]
+    },
+    {
+     "kind": "steam",
+     "title": "Steam",
+     "text": "The 25 minutes have not begun. Keep the door shut.",
+     "points": [
+      "Tell me when the panel starts counting"
+     ]
+    },
+    {
+     "kind": "cook",
+     "title": "Cook",
+     "text": "Leave it be.",
+     "points": [
+      "Done when: dal is soft and the spoon leaves a slow trail"
+     ],
+     "minutes": 25
+    },
+    {
+     "kind": "do",
+     "title": "Tadka",
+     "text": "Heat ghee in a small pan with cumin, hing and curry leaves. Pour over and stir.",
+     "points": []
+    }
+   ],
+   "pan": null,
+   "done": "Dal is soft and the spoon leaves a slow trail"
+  },
+  {
+   "id": "crispy-chickpea-salad",
+   "title": "Crispy chickpea salad",
+   "meal": "dinner",
+   "serves": 2,
+   "minutes": 25,
+   "kcal": 360,
+   "protein": 15,
+   "satfat": 1.3,
+   "kind": "veg",
+   "art": {
+    "base": "salad",
+    "protein": "chickpeas",
+    "veg": "tomato"
+   },
+   "cooker": {
+    "up": false,
+    "function": "Air Fry",
+    "temp": 200,
+    "minutes": 15,
+    "range": "15-20",
+    "steam": null,
+    "water": null,
+    "level1": "crisper chickpeas",
+    "level2": "",
+    "source": "community",
+    "note": "Shake twice"
+   },
+   "heat": null,
+   "ingredients": [
+    {
+     "item": "chickpeas",
+     "text": "300 g boiled chickpeas, dried well",
+     "grams": 300
+    },
+    {
+     "item": "cucumber",
+     "text": "1 cucumber",
+     "grams": 200
+    },
+    {
+     "item": "tomato",
+     "text": "2 tomatoes",
+     "grams": 150
+    },
+    {
+     "item": "onion",
+     "text": "1 onion",
+     "grams": 80
+    },
+    {
+     "item": "oil",
+     "text": "1 tbsp olive oil",
+     "grams": 15
+    }
+   ],
+   "spices": [
+    "chaat masala",
+    "chilli",
+    "lemon",
+    "coriander"
+   ],
+   "steps": [
+    {
+     "kind": "do",
+     "title": "Season the chickpeas",
+     "text": "Dry the chickpeas well. Toss with half the oil, chilli and chaat masala.",
+     "points": []
+    },
+    {
+     "kind": "set",
+     "title": "Set the cooker",
+     "text": "Match the panel, then press start.",
+     "points": [
+      "Switch down to Air Fry/Hob",
+      "Choose Air Fry",
+      "200 °C and 15 minutes"
+     ]
+    },
+    {
+     "kind": "cook",
+     "title": "Cook",
+     "text": "Dry heat now.",
+     "points": [
+      "At 8 minutes left: shake the pan",
+      "Done when: they rattle in the pan"
+     ],
+     "minutes": 15,
+     "at": {
+      "left": 8,
+      "text": "Shake the pan"
+     }
+    },
+    {
+     "kind": "do",
+     "title": "Make the salad",
+     "text": "Chop the salad, dress with lemon and the rest of the oil, add chickpeas last.",
+     "points": []
+    }
+   ],
+   "pan": null,
+   "done": "They rattle in the pan"
+  },
+  {
+   "id": "sunday-roast-chicken",
+   "title": "Sunday roast chicken",
+   "meal": "dinner",
+   "serves": 5,
+   "minutes": 75,
+   "kcal": 440,
+   "protein": 50,
+   "satfat": 4.3,
+   "kind": "chicken",
+   "art": {
+    "base": "salad",
+    "protein": "drumsticks",
+    "veg": "tomato"
+   },
+   "cooker": {
+    "up": true,
+    "function": "Combi Crisp",
+    "temp": 205,
+    "minutes": 35,
+    "range": "35-40",
+    "steam": "5-10",
+    "water": 240,
+    "level1": "crisper roast",
+    "level2": "",
+    "source": "Ninja chart",
+    "note": null
+   },
+   "heat": null,
+   "ingredients": [
+    {
+     "item": "whole-chicken",
+     "text": "1 whole chicken, 2 kg (about 1.25 kg meat)",
+     "grams": 1250,
+     "buy": 2000
+    },
+    {
+     "item": "oil",
+     "text": "1 tbsp oil",
+     "grams": 15
+    },
+    {
+     "item": "potato",
+     "text": "400 g potatoes, on the side",
+     "grams": 400
+    }
+   ],
+   "spices": [
+    "lemon",
+    "garlic",
+    "pepper",
+    "dried herbs"
+   ],
+   "steps": [
+    {
+     "kind": "do",
+     "title": "Rub the chicken",
+     "text": "Rub with oil, lemon, garlic, pepper and herbs, under the skin too.",
+     "points": []
+    },
+    {
+     "kind": "do",
+     "title": "Load the pan",
+     "text": "240 ml water in the Combi Pan, Crisper Plate in, chicken on top. Level 1.",
+     "points": []
+    },
+    {
+     "kind": "set",
+     "title": "Set the cooker",
+     "text": "Match the panel, then press start.",
+     "points": [
+      "Switch up to Combi Cooker",
+      "Choose Combi Crisp",
+      "205 °C and 35 minutes"
+     ]
+    },
+    {
+     "kind": "steam",
+     "title": "Steam",
+     "text": "The 35 minutes have not begun. Keep the door shut.",
+     "points": [
+      "Tell me when the panel starts counting"
+     ]
+    },
+    {
+     "kind": "cook",
+     "title": "Cook",
+     "text": "Leave it be.",
+     "points": [
+      "Thickest part of the thigh reads 74 °C"
+     ],
+     "minutes": 35
+    },
+    {
+     "kind": "do",
+     "title": "Rest",
+     "text": "Rest 15 minutes. Pick the leftovers for soup, bowls and sandwiches.",
+     "points": [],
+     "minutes": 15
+    }
+   ],
+   "pan": null,
+   "done": "Thickest part of the thigh reads 74 °C"
+  },
+  {
+   "id": "tray-of-greens",
+   "title": "Tray of roast vegetables",
+   "meal": "side",
+   "serves": 2,
+   "minutes": 22,
+   "kcal": 150,
+   "protein": 6,
+   "satfat": 0.8,
+   "kind": "veg",
+   "art": {
+    "base": "",
+    "protein": "",
+    "veg": "greens"
+   },
+   "cooker": {
+    "up": true,
+    "function": "Combi Crisp",
+    "temp": 220,
+    "minutes": 10,
+    "range": "10-12",
+    "steam": "5-10",
+    "water": 120,
+    "level1": "water",
+    "level2": "broccoli",
+    "source": "Ninja chart",
+    "note": "Carrots cut small; Ninja lists them at 18-22 minutes in big pieces"
+   },
+   "heat": null,
+   "ingredients": [
+    {
+     "item": "broccoli",
+     "text": "250 g broccoli",
+     "grams": 250
+    },
+    {
+     "item": "cauliflower",
+     "text": "200 g cauliflower",
+     "grams": 200
+    },
+    {
+     "item": "carrot",
+     "text": "1 carrot, thin",
+     "grams": 80
+    },
+    {
+     "item": "oil",
+     "text": "1 tbsp oil",
+     "grams": 15
+    }
+   ],
+   "spices": [
+    "garlic",
+    "chilli flakes",
+    "lemon"
+   ],
+   "steps": [
+    {
+     "kind": "do",
+     "title": "Water in",
+     "text": "120 ml water in the Combi Pan, Level 1.",
+     "points": []
+    },
+    {
+     "kind": "do",
+     "title": "Load the tray",
+     "text": "Toss the vegetables with oil and garlic. Bake Tray, Level 2.",
+     "points": []
+    },
+    {
+     "kind": "set",
+     "title": "Set the cooker",
+     "text": "Match the panel, then press start.",
+     "points": [
+      "Switch up to Combi Cooker",
+      "Choose Combi Crisp",
+      "220 °C and 10 minutes"
+     ]
+    },
+    {
+     "kind": "steam",
+     "title": "Steam",
+     "text": "The 10 minutes have not begun. Keep the door shut.",
+     "points": [
+      "Tell me when the panel starts counting"
+     ]
+    },
+    {
+     "kind": "cook",
+     "title": "Cook",
+     "text": "Leave it be.",
+     "points": [
+      "Done when: browned at the edges"
+     ],
+     "minutes": 10
+    }
+   ],
+   "pan": null,
+   "done": "Browned at the edges"
+  },
+  {
+   "id": "pan-rohu-curry-leaf",
+   "title": "Rohu with curry leaves",
+   "meal": "dinner",
+   "serves": 2,
+   "minutes": 30,
+   "kcal": 480,
+   "protein": 41,
+   "satfat": 2.0,
+   "kind": "fish",
+   "art": {
+    "base": "rice",
+    "protein": "steak",
+    "veg": "greens"
+   },
+   "cooker": null,
+   "heat": "medium",
+   "ingredients": [
+    {
+     "item": "rohu",
+     "text": "4 rohu pieces, Bengali cut (350 g)",
+     "grams": 350
+    },
+    {
+     "item": "oil",
+     "text": "1 tbsp mustard oil",
+     "grams": 15
+    },
+    {
+     "item": "rice",
+     "text": "120 g rice",
+     "grams": 120
+    },
+    {
+     "item": "spinach",
+     "text": "150 g spinach",
+     "grams": 150
+    }
+   ],
+   "spices": [
+    "1 tbsp Kashmiri chilli",
+    "turmeric",
+    "coriander powder",
+    "ginger-garlic paste",
+    "vinegar",
+    "curry leaves"
+   ],
+   "steps": [
+    {
+     "kind": "do",
+     "title": "Marinate",
+     "text": "Rub with thick masala and vinegar. Leave 15 minutes.",
+     "points": [],
+     "minutes": 15,
+     "pan": "bench"
+    },
+    {
+     "kind": "do",
+     "title": "First side",
+     "text": "Heat the oil until it shimmers. Fish in, and leave it alone for 4 minutes.",
+     "points": [],
+     "minutes": 4,
+     "pan": "full"
+    },
+    {
+     "kind": "do",
+     "title": "Turn once",
+     "text": "Turn once, 4 more minutes, curry leaves for the last one.",
+     "points": [],
+     "minutes": 4,
+     "pan": "full"
+    },
+    {
+     "kind": "do",
+     "title": "Spinach",
+     "text": "Wilt the spinach in the same pan.",
+     "points": [],
+     "pan": "full"
+    }
+   ],
+   "pan": null,
+   "done": "Flesh is opaque and flakes (63 °C)"
+  },
+  {
+   "id": "kokum-fish-curry",
+   "title": "Kokum fish curry",
+   "meal": "dinner",
+   "serves": 2,
+   "minutes": 35,
+   "kcal": 500,
+   "protein": 39,
+   "satfat": 7.0,
+   "kind": "fish",
+   "art": {
+    "base": "fishcurry",
+    "protein": "steak",
+    "veg": ""
+   },
+   "cooker": null,
+   "heat": "medium-low, covered",
+   "ingredients": [
+    {
+     "item": "bangda",
+     "text": "300 g bangda or surmai pieces",
+     "grams": 300
+    },
+    {
+     "item": "onion",
+     "text": "1 onion",
+     "grams": 80
+    },
+    {
+     "item": "tomato",
+     "text": "1 tomato",
+     "grams": 100
+    },
+    {
+     "item": "coconut-milk",
+     "text": "4 tbsp coconut milk",
+     "grams": 60
+    },
+    {
+     "item": "oil",
+     "text": "2 tsp oil",
+     "grams": 10
+    },
+    {
+     "item": "rice",
+     "text": "120 g rice",
+     "grams": 120
+    }
+   ],
+   "spices": [
+    "5 kokum",
+    "malvani masala",
+    "turmeric",
+    "ginger",
+    "garlic",
+    "green chilli"
+   ],
+   "steps": [
+    {
+     "kind": "do",
+     "title": "Soak the kokum",
+     "text": "Soak 5 kokum in warm water.",
+     "points": [],
+     "pan": "bench"
+    },
+    {
+     "kind": "do",
+     "title": "Onion and masala",
+     "text": "Soften onion with ginger, garlic and green chilli. Add masala and tomato, cook until it leaves the oil.",
+     "points": [],
+     "pan": "base"
+    },
+    {
+     "kind": "do",
+     "title": "Simmer",
+     "text": "Add 300 ml water and the kokum. Simmer 5 minutes.",
+     "points": [],
+     "minutes": 5,
+     "pan": "base"
+    },
+    {
+     "kind": "do",
+     "title": "Fish in",
+     "text": "Slide the fish in, cover, 10 minutes on low. Do not stir; swirl the pan.",
+     "points": [],
+     "minutes": 10,
+     "pan": "full"
+    },
+    {
+     "kind": "do",
+     "title": "Coconut milk",
+     "text": "Coconut milk at the end, off the heat.",
+     "points": [],
+     "pan": "full"
+    }
+   ],
+   "pan": null,
+   "done": "Flesh is opaque and flakes (63 °C)"
+  },
+  {
+   "id": "pan-lemon-fish",
+   "title": "Pan-seared lemon fish",
+   "meal": "dinner",
+   "serves": 1,
+   "minutes": 15,
+   "kcal": 530,
+   "protein": 51,
+   "satfat": 3.3,
+   "kind": "fish",
+   "art": {
+    "base": "toast",
+    "protein": "steak",
+    "veg": "beans"
+   },
+   "cooker": null,
+   "heat": "medium-high",
+   "ingredients": [
+    {
+     "item": "surmai",
+     "text": "180 g fish fillet or slice",
+     "grams": 180
+    },
+    {
+     "item": "oil",
+     "text": "2 tsp oil",
+     "grams": 10
+    },
+    {
+     "item": "beans",
+     "text": "150 g beans or any greens",
+     "grams": 150
+    },
+    {
+     "item": "bread",
+     "text": "2 slices wholegrain toast",
+     "grams": 60
+    }
+   ],
+   "spices": [
+    "turmeric",
+    "pepper",
+    "lemon",
+    "curry leaves"
+   ],
+   "steps": [
+    {
+     "kind": "do",
+     "title": "Season",
+     "text": "Season the fish with turmeric, pepper, salt and lemon.",
+     "points": [],
+     "pan": "bench"
+    },
+    {
+     "kind": "do",
+     "title": "Fry the fish",
+     "text": "Hot non-stick pan, oil, fish in. 3-4 minutes a side.",
+     "points": [],
+     "minutes": 3,
+     "pan": "full"
+    },
+    {
+     "kind": "do",
+     "title": "Greens",
+     "text": "Curry leaves in for the last minute, greens in the same pan.",
+     "points": [],
+     "pan": "full"
+    }
+   ],
+   "pan": null,
+   "done": "Flesh is opaque and flakes (63 °C)"
+  },
+  {
+   "id": "kheema-matar",
+   "title": "Chicken kheema matar",
+   "meal": "dinner",
+   "serves": 3,
+   "minutes": 30,
+   "kcal": 450,
+   "protein": 35,
+   "satfat": 3.9,
+   "kind": "chicken",
+   "art": {
+    "base": "toast",
+    "protein": "kheema",
+    "veg": ""
+   },
+   "cooker": null,
+   "heat": "medium",
+   "ingredients": [
+    {
+     "item": "mince",
+     "text": "400 g chicken mince",
+     "grams": 400
+    },
+    {
+     "item": "peas",
+     "text": "150 g peas",
+     "grams": 150
+    },
+    {
+     "item": "onion",
+     "text": "2 onions",
+     "grams": 150
+    },
+    {
+     "item": "tomato",
+     "text": "2 tomatoes",
+     "grams": 200
+    },
+    {
+     "item": "oil",
+     "text": "2 tsp oil",
+     "grams": 10
+    },
+    {
+     "item": "bread",
+     "text": "6 slices wholegrain bread or rotis",
+     "grams": 180
+    }
+   ],
+   "spices": [
+    "ginger",
+    "garlic",
+    "garam masala",
+    "coriander powder",
+    "chilli",
+    "lemon"
+   ],
+   "steps": [
+    {
+     "kind": "do",
+     "title": "Brown the onions",
+     "text": "Brown the onions in oil. Add ginger, garlic and spices.",
+     "points": [],
+     "pan": "base"
+    },
+    {
+     "kind": "do",
+     "title": "Mince in",
+     "text": "Mince in, high heat, break it up until dry.",
+     "points": [],
+     "pan": "full"
+    },
+    {
+     "kind": "do",
+     "title": "Peas and tomato",
+     "text": "Tomatoes and peas, cover, 10 minutes. Finish with lemon and coriander.",
+     "points": [],
+     "minutes": 10,
+     "pan": "full"
+    }
+   ],
+   "pan": null,
+   "done": "No pink left and the pan is nearly dry"
+  },
+  {
+   "id": "healing-chicken-soup",
+   "title": "Healing chicken soup",
+   "meal": "dinner",
+   "serves": 2,
+   "minutes": 40,
+   "kcal": 260,
+   "protein": 32,
+   "satfat": 3.2,
+   "kind": "chicken",
+   "art": {
+    "base": "soup",
+    "protein": "curryChicken",
+    "veg": "greens"
+   },
+   "cooker": null,
+   "heat": "cooker",
+   "ingredients": [
+    {
+     "item": "curry-cut",
+     "text": "300 g chicken on the bone (weight of meat)",
+     "grams": 300,
+     "buy": 440.0
+    },
+    {
+     "item": "onion",
+     "text": "1 onion",
+     "grams": 100
+    },
+    {
+     "item": "carrot",
+     "text": "1 carrot",
+     "grams": 100
+    },
+    {
+     "item": "spinach",
+     "text": "100 g spinach",
+     "grams": 100
+    },
+    {
+     "item": "ghee",
+     "text": "1 tsp ghee",
+     "grams": 5
+    }
+   ],
+   "spices": [
+    "3 cardamom",
+    "4 cloves",
+    "cinnamon",
+    "bay leaf",
+    "ginger",
+    "5 garlic cloves",
+    "coriander",
+    "pepper",
+    "lemon"
+   ],
+   "steps": [
+    {
+     "kind": "do",
+     "title": "Blend the paste",
+     "text": "Blend onion, ginger, garlic, chilli and coriander.",
+     "points": [],
+     "pan": "bench"
+    },
+    {
+     "kind": "do",
+     "title": "Brown the chicken",
+     "text": "Brown the chicken and whole spices in ghee, add the paste for 2 minutes.",
+     "points": [],
+     "minutes": 2,
+     "pan": "full"
+    },
+    {
+     "kind": "do",
+     "title": "Pressure cook",
+     "text": "600 ml water, carrot, salt and pepper. Pressure cook 3-4 whistles.",
+     "points": [],
+     "pan": "full"
+    },
+    {
+     "kind": "do",
+     "title": "Finish",
+     "text": "Stir in spinach and lemon.",
+     "points": [],
+     "pan": "full"
+    }
+   ],
+   "pan": null,
+   "done": "Thickest piece reads 74 °C"
+  },
+  {
+   "id": "palak-egg-bhurji",
+   "title": "Palak egg bhurji",
+   "meal": "breakfast",
+   "serves": 1,
+   "minutes": 12,
+   "kcal": 470,
+   "protein": 30,
+   "satfat": 5.6,
+   "kind": "veg",
+   "art": {
+    "base": "toast",
+    "protein": "egg",
+    "veg": ""
+   },
+   "cooker": null,
+   "heat": "medium",
+   "ingredients": [
+    {
+     "item": "eggs",
+     "text": "3 eggs",
+     "grams": 150
+    },
+    {
+     "item": "spinach",
+     "text": "100 g spinach",
+     "grams": 100
+    },
+    {
+     "item": "onion",
+     "text": "half an onion",
+     "grams": 50
+    },
+    {
+     "item": "tomato",
+     "text": "1 small tomato",
+     "grams": 60
+    },
+    {
+     "item": "oil",
+     "text": "1 tsp oil",
+     "grams": 5
+    },
+    {
+     "item": "bread",
+     "text": "2 slices wholegrain toast",
+     "grams": 60
+    }
+   ],
+   "spices": [
+    "green chilli",
+    "turmeric",
+    "pepper",
+    "coriander"
+   ],
+   "steps": [
+    {
+     "kind": "do",
+     "title": "Onion to spinach",
+     "text": "Soften onion and chilli. Tomato, turmeric, then spinach until wilted.",
+     "points": [],
+     "pan": "base"
+    },
+    {
+     "kind": "do",
+     "title": "Eggs in",
+     "text": "Eggs in, low heat, stir slowly. Stop while still soft.",
+     "points": [],
+     "pan": "full"
+    }
+   ],
+   "pan": null,
+   "done": "Just set"
+  },
+  {
+   "id": "garlic-prawns-lighter",
+   "title": "Garlic prawns, less butter",
+   "meal": "dinner",
+   "serves": 1,
+   "minutes": 15,
+   "kcal": 460,
+   "protein": 47,
+   "satfat": 4.0,
+   "kind": "fish",
+   "art": {
+    "base": "toast",
+    "protein": "prawns",
+    "veg": "tomato"
+   },
+   "cooker": null,
+   "heat": "high",
+   "ingredients": [
+    {
+     "item": "prawns",
+     "text": "200 g prawns, cleaned",
+     "grams": 200
+    },
+    {
+     "item": "oil",
+     "text": "half tbsp olive oil",
+     "grams": 8
+    },
+    {
+     "item": "butter",
+     "text": "1 tsp butter",
+     "grams": 5
+    },
+    {
+     "item": "bread",
+     "text": "2 slices wholegrain toast",
+     "grams": 60
+    },
+    {
+     "item": "salad",
+     "text": "salad",
+     "grams": 150
+    }
+   ],
+   "spices": [
+    "6 garlic cloves",
+    "chilli flakes",
+    "lemon",
+    "coriander"
+   ],
+   "steps": [
+    {
+     "kind": "do",
+     "title": "Garlic in oil",
+     "text": "Garlic in warm oil until it smells sweet.",
+     "points": [],
+     "pan": "base"
+    },
+    {
+     "kind": "do",
+     "title": "Prawns in",
+     "text": "Heat up, prawns in one layer, 2 minutes a side.",
+     "points": [],
+     "minutes": 2,
+     "pan": "full"
+    },
+    {
+     "kind": "do",
+     "title": "Finish",
+     "text": "Off the heat: butter, lemon, chilli flakes, coriander.",
+     "points": [],
+     "pan": "full"
+    }
+   ],
+   "pan": null,
+   "done": "Pink and curled into a loose C"
+  },
+  {
+   "id": "home-chicken-curry",
+   "title": "Everyday chicken curry",
+   "meal": "dinner",
+   "serves": 3,
+   "minutes": 45,
+   "kcal": 480,
+   "protein": 35,
+   "satfat": 2.6,
+   "kind": "chicken",
+   "art": {
+    "base": "gravy",
+    "protein": "curryChicken",
+    "veg": ""
+   },
+   "cooker": null,
+   "heat": "medium, covered",
+   "ingredients": [
+    {
+     "item": "curry-cut",
+     "text": "600 g curry cut, skinless (about 420 g meat)",
+     "grams": 420,
+     "buy": 610.0
+    },
+    {
+     "item": "onion",
+     "text": "2 onions",
+     "grams": 200
+    },
+    {
+     "item": "tomato",
+     "text": "2 tomatoes",
+     "grams": 200
+    },
+    {
+     "item": "curd",
+     "text": "4 tbsp curd",
+     "grams": 60
+    },
+    {
+     "item": "oil",
+     "text": "1 tbsp oil",
+     "grams": 15
+    },
+    {
+     "item": "rice",
+     "text": "180 g rice",
+     "grams": 180
+    }
+   ],
+   "spices": [
+    "ginger-garlic paste",
+    "goda or garam masala",
+    "chilli",
+    "turmeric",
+    "coriander powder"
+   ],
+   "steps": [
+    {
+     "kind": "do",
+     "title": "Brown the onions",
+     "text": "Brown the onions slowly; this is where the taste comes from.",
+     "points": [],
+     "pan": "base"
+    },
+    {
+     "kind": "do",
+     "title": "Masala",
+     "text": "Ginger, garlic, spices, tomato. Cook until the oil shows.",
+     "points": [],
+     "pan": "base"
+    },
+    {
+     "kind": "do",
+     "title": "Chicken in",
+     "text": "Chicken in, coat, then curd a spoon at a time.",
+     "points": [],
+     "pan": "full"
+    },
+    {
+     "kind": "do",
+     "title": "Simmer",
+     "text": "300 ml hot water, cover, 25 minutes on low.",
+     "points": [],
+     "minutes": 25,
+     "pan": "full"
+    }
+   ],
+   "pan": null,
+   "done": "Thickest piece reads 74 °C"
+  },
+  {
+   "id": "sprouts-poha",
+   "title": "Sprouts poha",
+   "meal": "breakfast",
+   "serves": 1,
+   "minutes": 15,
+   "kcal": 470,
+   "protein": 16,
+   "satfat": 3.9,
+   "kind": "veg",
+   "art": {
+    "base": "khichdi",
+    "protein": "chickpeas",
+    "veg": ""
+   },
+   "cooker": null,
+   "heat": "medium",
+   "ingredients": [
+    {
+     "item": "poha",
+     "text": "60 g thick poha, rinsed",
+     "grams": 60
+    },
+    {
+     "item": "sprouts",
+     "text": "120 g moong sprouts",
+     "grams": 120
+    },
+    {
+     "item": "onion",
+     "text": "half an onion",
+     "grams": 50
+    },
+    {
+     "item": "peanuts",
+     "text": "15 g peanuts",
+     "grams": 15
+    },
+    {
+     "item": "oil",
+     "text": "1 tsp oil",
+     "grams": 5
+    },
+    {
+     "item": "curd",
+     "text": "100 g curd",
+     "grams": 100
+    }
+   ],
+   "spices": [
+    "mustard seeds",
+    "curry leaves",
+    "turmeric",
+    "lemon",
+    "coriander"
+   ],
+   "steps": [
+    {
+     "kind": "do",
+     "title": "Peanuts",
+     "text": "Peanuts, mustard seeds and curry leaves in oil.",
+     "points": [],
+     "pan": "base"
+    },
+    {
+     "kind": "do",
+     "title": "Sprouts",
+     "text": "Onion and sprouts, 4 minutes, lid on.",
+     "points": [],
+     "minutes": 4,
+     "pan": "full"
+    },
+    {
+     "kind": "do",
+     "title": "Poha in",
+     "text": "Poha and turmeric, 2 minutes. Lemon and coriander.",
+     "points": [],
+     "minutes": 2,
+     "pan": "full"
+    }
+   ],
+   "pan": null,
+   "done": "Steaming and soft"
+  },
+  {
+   "id": "masala-oats-omelette",
+   "title": "Masala oats omelette",
+   "meal": "breakfast",
+   "serves": 1,
+   "minutes": 12,
+   "kcal": 370,
+   "protein": 19,
+   "satfat": 5.2,
+   "kind": "veg",
+   "art": {
+    "base": "toast",
+    "protein": "egg",
+    "veg": "tomato"
+   },
+   "cooker": null,
+   "heat": "medium-low",
+   "ingredients": [
+    {
+     "item": "eggs",
+     "text": "2 eggs",
+     "grams": 100
+    },
+    {
+     "item": "oats",
+     "text": "30 g oats",
+     "grams": 30
+    },
+    {
+     "item": "milk",
+     "text": "60 ml milk",
+     "grams": 60
+    },
+    {
+     "item": "capsicum",
+     "text": "half a capsicum",
+     "grams": 50
+    },
+    {
+     "item": "onion",
+     "text": "half an onion",
+     "grams": 40
+    },
+    {
+     "item": "oil",
+     "text": "1 tsp oil",
+     "grams": 5
+    }
+   ],
+   "spices": [
+    "green chilli",
+    "coriander",
+    "chaat masala"
+   ],
+   "steps": [
+    {
+     "kind": "do",
+     "title": "Soak the oats",
+     "text": "Soak oats in milk for 5 minutes. Beat in eggs, vegetables and masala.",
+     "points": [],
+     "minutes": 5,
+     "pan": "bench"
+    },
+    {
+     "kind": "do",
+     "title": "Into the pan",
+     "text": "Pour into a hot pan, cover, 4 minutes. Turn, 2 more.",
+     "points": [],
+     "minutes": 4,
+     "pan": "full"
+    }
+   ],
+   "pan": null,
+   "done": "Set in the middle"
+  }
+ ],
+ "items": [
+  {
+   "id": "whole-chicken",
+   "name": "Whole chicken",
+   "shop": "meat",
+   "piece": 0,
+   "staple": false
+  },
+  {
+   "id": "mince",
+   "name": "Chicken mince",
+   "shop": "meat",
+   "piece": 0,
+   "staple": false
+  },
+  {
+   "id": "breast",
+   "name": "Chicken breast",
+   "shop": "meat",
+   "piece": 0,
+   "staple": false
+  },
+  {
+   "id": "drumsticks",
+   "name": "Drumsticks",
+   "shop": "meat",
+   "piece": 0,
+   "staple": false
+  },
+  {
+   "id": "curry-cut",
+   "name": "Curry cut",
+   "shop": "meat",
+   "piece": 0,
+   "staple": false
+  },
+  {
+   "id": "thigh",
+   "name": "Boneless thigh",
+   "shop": "meat",
+   "piece": 0,
+   "staple": false
+  },
+  {
+   "id": "bangda",
+   "name": "Bangda, cleaned",
+   "shop": "fish",
+   "piece": 0,
+   "staple": false
+  },
+  {
+   "id": "rohu",
+   "name": "Rohu",
+   "shop": "fish",
+   "piece": 0,
+   "staple": false
+  },
+  {
+   "id": "prawns",
+   "name": "Prawns, cleaned",
+   "shop": "fish",
+   "piece": 0,
+   "staple": false
+  },
+  {
+   "id": "salmon",
+   "name": "Frozen salmon",
+   "shop": "fish",
+   "piece": 0,
+   "staple": false
+  },
+  {
+   "id": "surmai",
+   "name": "Surmai",
+   "shop": "fish",
+   "piece": 0,
+   "staple": false
+  },
+  {
+   "id": "onion",
+   "name": "Onions",
+   "shop": "rest",
+   "piece": 80,
+   "staple": false
+  },
+  {
+   "id": "tomato",
+   "name": "Tomatoes",
+   "shop": "rest",
+   "piece": 90,
+   "staple": false
+  },
+  {
+   "id": "capsicum",
+   "name": "Capsicum",
+   "shop": "rest",
+   "piece": 125,
+   "staple": false
+  },
+  {
+   "id": "cucumber",
+   "name": "Cucumber",
+   "shop": "rest",
+   "piece": 180,
+   "staple": false
+  },
+  {
+   "id": "broccoli",
+   "name": "Broccoli",
+   "shop": "rest",
+   "piece": 0,
+   "staple": false
+  },
+  {
+   "id": "cauliflower",
+   "name": "Cauliflower",
+   "shop": "rest",
+   "piece": 0,
+   "staple": false
+  },
+  {
+   "id": "carrot",
+   "name": "Carrots",
+   "shop": "rest",
+   "piece": 80,
+   "staple": false
+  },
+  {
+   "id": "beans",
+   "name": "French beans",
+   "shop": "rest",
+   "piece": 0,
+   "staple": false
+  },
+  {
+   "id": "rajma",
+   "name": "Rajma",
+   "shop": "rest",
+   "piece": 0,
+   "staple": true
+  },
+  {
+   "id": "chickpeas",
+   "name": "Chickpeas",
+   "shop": "rest",
+   "piece": 0,
+   "staple": true
+  },
+  {
+   "id": "peas",
+   "name": "Peas",
+   "shop": "rest",
+   "piece": 0,
+   "staple": false
+  },
+  {
+   "id": "spinach",
+   "name": "Spinach",
+   "shop": "rest",
+   "piece": 0,
+   "staple": false
+  },
+  {
+   "id": "potato",
+   "name": "Potatoes",
+   "shop": "rest",
+   "piece": 0,
+   "staple": false
+  },
+  {
+   "id": "salad",
+   "name": "Salad leaves",
+   "shop": "rest",
+   "piece": 0,
+   "staple": false
+  },
+  {
+   "id": "sprouts",
+   "name": "Moong sprouts",
+   "shop": "rest",
+   "piece": 0,
+   "staple": false
+  },
+  {
+   "id": "curd",
+   "name": "Thick curd",
+   "shop": "rest",
+   "piece": 0,
+   "staple": false
+  },
+  {
+   "id": "coconut-milk",
+   "name": "Coconut milk",
+   "shop": "rest",
+   "piece": 0,
+   "staple": true
+  },
+  {
+   "id": "milk",
+   "name": "Milk",
+   "shop": "rest",
+   "piece": 0,
+   "staple": false
+  },
+  {
+   "id": "eggs",
+   "name": "Eggs",
+   "shop": "rest",
+   "piece": 50,
+   "staple": false
+  },
+  {
+   "id": "butter",
+   "name": "Butter",
+   "shop": "rest",
+   "piece": 0,
+   "staple": true
+  },
+  {
+   "id": "ghee",
+   "name": "Ghee",
+   "shop": "rest",
+   "piece": 0,
+   "staple": true
+  },
+  {
+   "id": "bread",
+   "name": "Wholegrain bread",
+   "shop": "rest",
+   "piece": 0,
+   "staple": false
+  },
+  {
+   "id": "poha",
+   "name": "Thick poha",
+   "shop": "rest",
+   "piece": 0,
+   "staple": true
+  },
+  {
+   "id": "oats",
+   "name": "Oats",
+   "shop": "rest",
+   "piece": 0,
+   "staple": true
+  },
+  {
+   "id": "moong-dal",
+   "name": "Moong dal",
+   "shop": "rest",
+   "piece": 0,
+   "staple": true
+  },
+  {
+   "id": "rice",
+   "name": "Basmati rice",
+   "shop": "rest",
+   "piece": 0,
+   "staple": true
+  },
+  {
+   "id": "oil",
+   "name": "Cooking oil",
+   "shop": "rest",
+   "piece": 0,
+   "staple": true
+  },
+  {
+   "id": "besan",
+   "name": "Besan",
+   "shop": "rest",
+   "piece": 0,
+   "staple": true
+  },
+  {
+   "id": "rava",
+   "name": "Rava",
+   "shop": "rest",
+   "piece": 0,
+   "staple": true
+  },
+  {
+   "id": "cashews",
+   "name": "Cashews",
+   "shop": "rest",
+   "piece": 0,
+   "staple": true
+  },
+  {
+   "id": "peanuts",
+   "name": "Peanuts",
+   "shop": "rest",
+   "piece": 0,
+   "staple": true
+  }
+ ],
+ "fish": [
+  {
+   "id": "surmai",
+   "name": "Surmai",
+   "english": "seer fish",
+   "omega3": 1048,
+   "protein": 22,
+   "verdict": "Most omega-3. Once a week"
+  },
+  {
+   "id": "halwa",
+   "name": "Halwa",
+   "english": "black pomfret",
+   "omega3": 809,
+   "protein": 19,
+   "verdict": "A treat"
+  },
+  {
+   "id": "tarli",
+   "name": "Tarli",
+   "english": "sardine",
+   "omega3": 614,
+   "protein": 18,
+   "verdict": "Now and then: high in purines"
+  },
+  {
+   "id": "pomfret",
+   "name": "Pomfret",
+   "english": "white",
+   "omega3": 590,
+   "protein": 19,
+   "verdict": "A treat"
+  },
+  {
+   "id": "catla",
+   "name": "Catla",
+   "english": "river carp",
+   "omega3": 365,
+   "protein": 18,
+   "verdict": "Pick this over rohu"
+  },
+  {
+   "id": "bangda",
+   "name": "Bangda",
+   "english": "Indian mackerel",
+   "omega3": 332,
+   "protein": 22,
+   "verdict": "Best value"
+  },
+  {
+   "id": "rohu",
+   "name": "Rohu",
+   "english": "river carp",
+   "omega3": 71,
+   "protein": 20,
+   "verdict": "Good protein, little omega-3"
+  },
+  {
+   "id": "bhetki",
+   "name": "Bhetki",
+   "english": "barramundi",
+   "omega3": 21,
+   "protein": 15,
+   "verdict": "Mild and lean"
+  }
+ ],
+ "settings": [
+  {
+   "item": "thigh",
+   "name": "Boneless thighs, 6",
+   "function": "Combi Crisp",
+   "temp": 205,
+   "minutes": "10-12",
+   "water": "240 ml",
+   "source": "ninja"
+  },
+  {
+   "item": "breast",
+   "name": "Boneless breasts, 6",
+   "function": "Combi Crisp",
+   "temp": 190,
+   "minutes": "15-20",
+   "water": "240 ml",
+   "source": "ninja"
+  },
+  {
+   "item": "drumsticks",
+   "name": "Drumsticks, 910 g",
+   "function": "Combi Crisp",
+   "temp": 220,
+   "minutes": "20-25",
+   "water": "240 ml",
+   "source": "ninja"
+  },
+  {
+   "item": "whole-chicken",
+   "name": "Whole chicken, 2-2.3 kg",
+   "function": "Combi Crisp",
+   "temp": 205,
+   "minutes": "35-40",
+   "water": "240 ml",
+   "source": "ninja"
+  },
+  {
+   "item": "rice",
+   "name": "Chicken over 400 g rice",
+   "function": "Combi Meals",
+   "temp": 200,
+   "minutes": "15-18",
+   "water": "945 ml",
+   "source": "ninja"
+  },
+  {
+   "item": "surmai",
+   "name": "Salmon or prawns over 400 g rice",
+   "function": "Combi Meals",
+   "temp": 175,
+   "minutes": "12-15",
+   "water": "945 ml",
+   "source": "ninja"
+  },
+  {
+   "item": "salmon",
+   "name": "Salmon, fresh",
+   "function": "Combi Crisp",
+   "temp": 205,
+   "minutes": "6-8",
+   "water": "240 ml",
+   "source": "ninja"
+  },
+  {
+   "item": "salmon",
+   "name": "Salmon, frozen",
+   "function": "Combi Crisp",
+   "temp": 230,
+   "minutes": "10-13",
+   "water": "475 ml",
+   "source": "ninja"
+  },
+  {
+   "item": "broccoli",
+   "name": "Broccoli, 600-700 g",
+   "function": "Combi Crisp",
+   "temp": 220,
+   "minutes": "10-12",
+   "water": "120 ml",
+   "source": "ninja"
+  },
+  {
+   "item": "thigh",
+   "name": "Boneless thighs, 4",
+   "function": "Air Fry",
+   "temp": 200,
+   "minutes": "18-22",
+   "water": "None",
+   "source": "ninja"
+  },
+  {
+   "item": "prawns",
+   "name": "Prawns, 450 g",
+   "function": "Air Fry",
+   "temp": 200,
+   "minutes": "7-9",
+   "water": "None",
+   "source": "ninja"
+  },
+  {
+   "item": "rice",
+   "name": "Rice, 400 g",
+   "function": "Rice/Pasta",
+   "temp": null,
+   "minutes": "Automatic",
+   "water": "950 ml",
+   "source": "ninja"
+  },
+  {
+   "item": "bangda",
+   "name": "Bangda, whole",
+   "function": "Air Fry",
+   "temp": 200,
+   "minutes": "12-15",
+   "water": "None",
+   "source": "cooks"
+  },
+  {
+   "item": "surmai",
+   "name": "Surmai cubes",
+   "function": "Air Fry",
+   "temp": 190,
+   "minutes": "10-12",
+   "water": "None",
+   "source": "cooks"
+  }
+ ]
+}

@@ -97,9 +97,6 @@ struct HomeClient {
     func entities() async throws -> [Entity] {
         try JSONDecoder().decode(EntitiesReply.self, from: try await send(request("/api/entities"))).all
     }
-    func energy() async throws -> [EnergyReply.Point] {
-        try JSONDecoder().decode(EnergyReply.self, from: try await send(request("/api/energy", query: [.init(name: "hours", value: "24")]))).history
-    }
     func post(_ path: String, _ body: [String: JSONValue], timeout: TimeInterval = 12) async throws -> Data {
         var r = request(path, timeout: timeout)
         r.httpMethod = "POST"
@@ -115,8 +112,6 @@ struct HomeClient {
         return try JSONDecoder().decode(Reply.self, from: try await send(r)).text.trimmingCharacters(in: .whitespacesAndNewlines)
     }
     func delete(_ path: String) async throws -> Data { var r = request(path); r.httpMethod = "DELETE"; return try await send(r) }
-    func prints() async throws -> Data { try await send(request("/api/printer/prints", timeout: 5)) }
-    func printPicture(_ id: String) async throws -> Data { try await send(request("/api/printer/prints/\(id)/picture.png", timeout: 8)) }
     func printModel(_ id: String) async throws -> Data { try await send(request("/api/printer/prints/\(id)/model", timeout: 20)) }
     /// The latest still picture of a camera.
     func frame(_ camera: String) async throws -> Data { try await send(request("/api/cameras/\(camera)/frame.jpeg", timeout: 5)) }

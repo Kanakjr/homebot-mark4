@@ -17,7 +17,7 @@ struct SystemPage: View {
                     ScrollView {
                         Group {
                             switch tab {
-                            case "server": Loading(id: "server", every: .seconds(20), failed: "The server didn’t answer. Trying again.", load: { try await home.serverReport() }) { ServerTab(r: $0, wide: wide) }
+                            case "server": Loading(id: "server", every: .seconds(20), failed: "The server didn’t answer. Trying again.", source: home.serverSource) { ServerTab(r: $0, wide: wide) }
                             case "network": NetworkTab(wide: wide)
                             case "insights": InsightsTab(wide: wide) { costs = true }
                             default: DevicesTab()
@@ -210,7 +210,7 @@ private struct NetworkTab: View {
     @Environment(HomeStore.self) private var home
     @State private var range = "day"
     var body: some View {
-        Loading(id: "network" + range, every: .seconds(30), failed: "The network didn’t answer. Trying again.", load: { [range] in try await home.networkReport(range) }) { r in
+        Loading(id: "network" + range, every: .seconds(30), failed: "The network didn’t answer. Trying again.", source: home.networkSource(range)) { r in
             if r.clients.isEmpty && r.mesh_nodes.isEmpty { Box(title: "Network") { Plain(text: "No word from the router yet. This fills when HomeBot can read it.") } } else { page(r) }
         }
     }
@@ -293,10 +293,10 @@ private struct InsightsTab: View {
     @State private var range = "week"
     @State private var costs: CostReport?
     var body: some View {
-        let p = Palette(scheme)
+        let p = Palette(scheme), spent = costs ?? home.known(home.costSource("month"))
         VStack(spacing: 14) {
             HStack { Text(range == "week" ? "The last 7 days" : "The last 30 days").font(.system(size: 20, weight: .bold)); Spacer(); Segments(options: [("week", "Week"), ("month", "Month")], selected: range, track: p.track, ink: p.ink) { range = $0 }.frame(width: 170) }
-            Loading(id: "insights" + range, every: .seconds(300), load: { [range] in try await home.insightReport(range) }) { r in
+            Loading(id: "insights" + range, every: .seconds(300), source: home.insightSource(range)) { r in
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 14, alignment: .top), count: wide ? 2 : 1), spacing: 14) {
                     DayBars(title: "Things that happened", days: r.perDay(r.done) { $0.events ?? 0 }, top: 0x7A5CFF, bottom: 0x2C8CF0, words: { "\(Int($0)) changes" }, sum: { "\(few($0)) changes a day" })
                     most(r, p)
@@ -307,7 +307,7 @@ private struct InsightsTab: View {
                 }
             }
             Button(action: openCosts) {
-                HStack(spacing: 10) { StatusRow(symbol: "chart.bar", name: "AI costs", value: costs.map { "\(dollars($0.total)) in 30 days, \(dollars($0.today)) today" } ?? ""); Image(systemName: "chevron.right").font(.system(size: 14, weight: .bold)).foregroundStyle(p.muted) }.card(p.card)
+                HStack(spacing: 10) { StatusRow(symbol: "chart.bar", name: "AI costs", value: spent.map { "\(dollars($0.total)) in 30 days, \(dollars($0.today)) today" } ?? ""); Image(systemName: "chevron.right").font(.system(size: 14, weight: .bold)).foregroundStyle(p.muted) }.card(p.card)
             }.buttonStyle(Press()).task { costs = try? await home.costReport("month") }
         }
     }

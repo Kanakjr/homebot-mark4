@@ -9,12 +9,12 @@ private func text(_ at: Double, _ f: Date.FormatStyle) -> String { Date(timeInte
 private func number(_ v: Double, _ digits: Int) -> String { v.formatted(.number.precision(.fractionLength(digits))) }
 func money(_ v: Double, _ currency: String, _ digits: Int) -> String { v.formatted(.currency(code: currency).presentation(.narrow).precision(.fractionLength(digits))) }
 
-/// Loads a report, keeps it fresh while on screen, and keeps the old one up while the next is on its way.
+/// Shows the report as last seen at once, keeps it fresh while on screen, and keeps the old one up while the next is on its way.
 struct Loading<Report: Equatable, Content: View>: View {
     let id: String
     var every: Duration = .seconds(60)
     var failed = "The history didn’t load. Trying again."
-    let load: () async throws -> Report
+    let source: Source<Report>
     @ViewBuilder let content: (Report) -> Content
     @Environment(HomeStore.self) private var home
     @Environment(\.colorScheme) private var scheme
@@ -23,24 +23,27 @@ struct Loading<Report: Equatable, Content: View>: View {
     @State private var problem: String?
 
     var body: some View {
+        // What was kept of this very report shows from the first frame.
+        let kept = shown == id ? nil : home.known(source), right = shown == id || kept != nil
         ZStack {
-            if let report { content(report).opacity(shown == id ? 1 : 0.45).animation(.easeOut(duration: 0.15), value: shown == id) }
+            if let r = kept ?? report { content(r).opacity(right ? 1 : 0.45).animation(.easeOut(duration: 0.15), value: right).onAppear { Speed.done(.page) } }
             else if let problem { Text(problem).font(.system(size: 16)).foregroundStyle(Palette(scheme).muted).multilineTextAlignment(.center).padding(30).frame(maxWidth: .infinity, maxHeight: .infinity) }
             else { ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity) }
         }
-        .task(id: "\(id)\(home.link == .live)\(home.demo)") {
-            guard !home.frozen || home.demo else { return }
+        .task(id: "\(id)\(home.canLoad)\(home.demo)") {
+            guard home.canLoad else { return }
             while !Task.isCancelled {
+                var ok = false
                 do {
-                    let r = try await load()
+                    let r = try await home.fetch(source)
                     guard !Task.isCancelled else { return }
-                    report = r; shown = id; problem = nil
+                    report = r; shown = id; problem = nil; ok = true
                 } catch {
                     if Task.isCancelled { return }
                     if shown != id { report = nil } // never show one period under another's name
                     problem = error as? HomeError == .server(404) ? "HomeBot needs its update before it can show this." : failed
                 }
-                try? await Task.sleep(for: report == nil ? .seconds(8) : every)
+                try? await Task.sleep(for: ok ? every : .seconds(8)) // by what happened, not by what is on screen
             }
         }
     }
@@ -96,7 +99,7 @@ struct TodayPage: View {
                     step("chevron.right", "Day after", ago > 0) { ago -= 1 }
                 }.background(p.card, in: Capsule())
             }
-            Loading(id: "day\(ago) \(date.timeIntervalSince1970)", load: { try await home.dayReport(ago: ago) }) { r in
+            Loading(id: "day\(ago) \(date.timeIntervalSince1970)", source: home.daySource(ago: ago)) { r in
                 if wide {
                     VStack(spacing: 14) { DayLanes(day: r, tall: true); HStack(spacing: 14) { NeedsCard(); if home.layout.hasTotals { UsualCard(day: r, today: ago == 0) }; LatestCard(day: r, most: 4) }.frame(height: 232) }
                 } else {
@@ -323,7 +326,7 @@ struct AirHistory: View {
                 Segments(options: [("dust", "Fine dust"), ("temperature", "Temperature"), ("humidity", "Humidity")], selected: metric, track: p.track, ink: p.ink) { metric = $0 }
                 Segments(options: ranges, selected: range, track: p.track, ink: p.ink) { range = $0 }.frame(width: 214)
             }
-            Loading(id: metric + range, load: { [metric, range] in try await home.airReport(metric, range) }) { AirChart(r: $0, beside: wide) }
+            Loading(id: metric + range, source: home.airSource(metric, range)) { AirChart(r: $0, beside: wide) }
         }.card(p.card, padding: 22)
     }
 }
@@ -440,7 +443,7 @@ struct PowerPage: View {
     var body: some View {
         VStack(spacing: 14) {
             PageTitle(text: "Power")
-            Loading(id: "energy" + range, load: { [range] in try await home.energyReport(range) }) { r in
+            Loading(id: "energy" + range, source: home.energySource(range)) { r in
                 VStack(spacing: 14) {
                     LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 14), count: wide ? min(4, (r.cost == nil ? 1 : 2) + home.layout.plugs.count) : 2), spacing: 14) {
                         PowerTile(name: "Right now", value: home.totalWatts.map { number($0, 0) } ?? "–", unit: "W", note: home.layout.plugNames)

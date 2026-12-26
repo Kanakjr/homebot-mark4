@@ -7,7 +7,6 @@ import asyncio
 import json
 import logging
 import re
-import time
 from datetime import datetime, timedelta, timezone
 from typing import Any, Awaitable, Callable, Dict, Iterable, List, Optional, Tuple
 
@@ -15,6 +14,8 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
 from core.db import get_db_pool
+from core.kept import Kept
+from core.state_bus import state_bus
 
 logger = logging.getLogger("homebot.music")
 router = APIRouter(prefix="/api/music", tags=["music"])
@@ -25,24 +26,19 @@ FILM = re.compile(r"motion picture|soundtrack|\bOST\b|original score|[(\[]from\b
 SAMPLE = timedelta(seconds=60)      # readings come every few seconds while music plays; a longer gap is not listening
 SONGS = 12                          # most songs a mood plays
 
-_kept: Dict[str, Tuple[float, Any]] = {}
-_locks: Dict[str, asyncio.Lock] = {}
+_kept = Kept()
+OLDEST = 24 * 3600                  # shelves may be a day old; anything older is made again first
 
 
 async def keep(key: str, seconds: float, make: Callable[[], Awaitable[Any]]) -> Any:
-    """The last answer for `seconds`; an older one again when making a new one fails."""
-    async with _locks.setdefault(key, asyncio.Lock()):
-        had = _kept.get(key)
-        if had and time.monotonic() - had[0] < seconds:
-            return had[1]
-        try:
-            made = await make()
-        except HTTPException:
-            if had:
-                return had[1]
-            raise
-        _kept[key] = (time.monotonic(), made)
-        return made
+    """The last answer, renewed behind it after `seconds`; an older one again when making a new one fails."""
+    try:
+        return await _kept.get(key, make, seconds, max(seconds, OLDEST))
+    except HTTPException:
+        had = _kept.last(key)
+        if had is not None:
+            return had
+        raise
 
 
 def spotify() -> Any:
@@ -142,6 +138,17 @@ async def hours() -> Dict[str, Any]:
             "since": first.timestamp() if first else None}
 
 
+# For core/rewarm.py: read again when an hour old, and wait until it is done.
+
+async def renew_shelves() -> None:
+    spotify()                       # raises until the plugin is ready, which can be a while
+    await _kept.get("crates", crates, 3600, 3600)
+
+
+async def renew_hours() -> None:
+    await _kept.get("hours", hours, 3600, 3600)
+
+
 @router.get("")
 async def music() -> Dict[str, Any]:
     shelves, when = await asyncio.gather(keep("crates", 3600, crates), keep("hours", 6 * 3600, hours), return_exceptions=True)
@@ -227,6 +234,7 @@ async def mood(m: Mood) -> Dict[str, Any]:
         raise HTTPException(409, "I couldn’t find songs for that on Spotify")
     try:
         await plugin.handle_action(PLAYER, "play", {"uris": [s["uri"] for s in playing]})
+        state_bus.mark_action(PLAYER)       # not through execute_action: tell the live connections
     except RuntimeError as e:
         raise HTTPException(409, str(e)) from None
     return {"line": str(picked.get("line") or "")[:160], "songs": playing}

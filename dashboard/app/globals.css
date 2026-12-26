@@ -514,3 +514,18 @@
 .print-head {
   animation: print-head 2.4s ease-in-out infinite alternate;
 }
+
+/* The kitchen's moving parts: glowing elements, warm air coming down, steam going up, fat in a pan. */
+@keyframes k-glow { 50% { opacity: 0.64; } }
+@keyframes k-warm { 0% { opacity: 0; } 50% { opacity: 0.7; } 100% { opacity: 0; transform: translateY(18px); } }
+@keyframes k-steam { 0% { opacity: 0; } 50% { opacity: 0.75; } 100% { opacity: 0; transform: translateY(-26px); } }
+@keyframes k-bubble { 0%, 100% { opacity: 0.9; } 50% { opacity: 0.1; } }
+@keyframes k-step { from { opacity: 0; transform: translateX(60px); } }
+.k-glow { animation: k-glow 1.6s ease-in-out infinite; }
+.k-warm { opacity: 0.4; animation: k-warm 1.9s linear infinite; }
+.k-steam { opacity: 0.4; animation: k-steam 2.6s linear infinite; }
+.k-bubble { opacity: 0.6; animation: k-bubble 1.6s ease-in-out infinite; }
+.k-step { animation: k-step 0.4s cubic-bezier(0.2, 0.9, 0.3, 1) both; }
+@media (prefers-reduced-motion: reduce) {
+  .k-glow, .k-warm, .k-steam, .k-bubble, .k-step { animation: none !important; }
+}

@@ -5,10 +5,12 @@ import { useCallback, useEffect, useState } from "react";
 import AssistantOverlay from "@/components/assistant/AssistantOverlay";
 import { OfflineBanner, RestScreen, Toast, Welcome } from "@/components/Moments";
 import Sidebar from "@/components/Sidebar";
+import { CookAlong } from "@/components/kitchen/Cook";
 import { Spinner } from "@/components/kit";
 import { Icon } from "@/components/ui";
 import { clockText, useNow } from "@/lib/clock";
 import { useHome } from "@/lib/hooks/useHome";
+import { followKitchen, useKitchen } from "@/lib/kitchen-store";
 import { pageAt } from "@/lib/pages";
 import { followReadings, store, useStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
@@ -40,6 +42,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   const [welcoming, setWelcoming] = useState(false);
 
   useEffect(followReadings, []);
+  useEffect(followKitchen, []);
   useEffect(() => store.setLayout(layout), [layout]);
   useEffect(() => {
     if (!home.arrived) return;
@@ -57,14 +60,16 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   const welcomed = useCallback(() => setWelcoming(false), []);
 
   const page = pageAt(path);
+  const kitchen = useKitchen();
+  const cooking = kitchen.following && !!kitchen.state?.cook && !resting;
   const missing = page?.there && home.known && !page.there(home.known);
 
   return (
     <div className="flex h-[100dvh] overflow-hidden bg-backdrop pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] pt-[env(safe-area-inset-top)] text-ink">
-      <div className="hidden min-[700px]:block">
+      <div className="hidden min-[700px]:block" inert={cooking}>
         <Sidebar wide={wide} onToggle={toggle} onRest={() => setResting(true)} />
       </div>
-      <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-3.5 px-3.5 pt-2 min-[700px]:pl-0 min-[700px]:pr-5 min-[700px]:pt-[18px]">
+      <div inert={cooking} className="flex min-h-0 min-w-0 flex-1 flex-col gap-3.5 px-3.5 pt-2 min-[700px]:pl-0 min-[700px]:pr-5 min-[700px]:pt-[18px]">
         <header className="flex shrink-0 items-center gap-2 min-[700px]:hidden">
           <button type="button" aria-label="Open the menu" aria-expanded={menu} onClick={() => setMenu(true)} className="press flex h-11 w-11 items-center justify-center">
             <Icon name="menu" size={24} />
@@ -97,6 +102,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         </div>
       )}
+      {cooking && <CookAlong />}
       <AssistantOverlay />
       <Toast />
       {resting && <RestScreen onWake={wake} />}

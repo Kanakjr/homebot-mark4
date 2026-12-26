@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { apiGet } from "@/lib/api";
+import { pollWhileShown } from "@/lib/poll";
 
 /** Asks HomeBot for something, and again every `every` seconds while the page is looked at. Keeps the last good answer. */
 export function useAsk<T>(path: string | null, every = 0, wait = 25_000): { data: T | null; failed: unknown; reload: () => Promise<void> } {
@@ -22,14 +23,7 @@ export function useAsk<T>(path: string | null, every = 0, wait = 25_000): { data
   }, [path, wait]);
   useEffect(() => {
     setFailed(null);
-    void reload();
-    const look = () => document.visibilityState === "visible" && void reload();
-    const timer = every ? setInterval(look, every * 1000) : undefined;
-    document.addEventListener("visibilitychange", look);
-    return () => {
-      clearInterval(timer);
-      document.removeEventListener("visibilitychange", look);
-    };
+    return pollWhileShown(reload, every * 1000);
   }, [reload, every]);
   return { data: got && got.path === path ? got.data : null, failed, reload };
 }

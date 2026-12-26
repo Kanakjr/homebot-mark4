@@ -9,6 +9,7 @@ import { apiGet, wordsOf } from "@/lib/api";
 import { coverColours, plainColours } from "@/lib/cover-colours";
 import { useAsk } from "@/lib/hooks/useAsk";
 import { clockOf, listening, shortTitle, SPOTIFY, type Crate, type Shelves, type Song, type Tape } from "@/lib/player";
+import { pollWhileShown, thisPage } from "@/lib/poll";
 import { store, useStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
@@ -29,7 +30,8 @@ export default function MusicPage() {
   }, [key, spotify]);
   useEffect(() => {
     if (shelves || !failed) return;
-    const t = setTimeout(() => void reload(), 15_000);
+    // Not on a hidden page: useAsk asks again when it is shown.
+    const t = setTimeout(() => thisPage.hidden() || void reload(), 15_000);
     return () => clearTimeout(t);
   }, [shelves, failed, reload]);
 
@@ -111,8 +113,7 @@ function useSeconds(on: boolean): number {
   useEffect(() => {
     setNow(Date.now());
     if (!on) return;
-    const t = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(t);
+    return pollWhileShown(() => setNow(Date.now()), 1000, { now: false });
   }, [on]);
   return Math.max(now, 0);
 }

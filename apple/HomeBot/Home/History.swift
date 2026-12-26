@@ -58,32 +58,28 @@ struct Need: Decodable, Equatable, Identifiable {
     var symbol: String { ["door": "door.left.hand.open", "printer": "cube.transparent", "filter": "wind", "thermometer": "thermometer.medium", "backup": "externaldrive.badge.exclamationmark"][id] ?? "exclamationmark" }
 }
 
-extension HomeClient {
-    func history<T: Decodable>(_ what: String, _ query: [String: String] = [:]) async throws -> T {
-        let d = JSONDecoder(); d.keyDecodingStrategy = .convertFromSnakeCase
-        return try d.decode(T.self, from: try await get("/api/history/\(what)", query.map { URLQueryItem(name: $0.key, value: $0.value) }, timeout: 25))
-    }
-}
+struct NeedsReply: Decodable { let items: [Need] }
 
 extension HomeStore {
-    func energyReport(_ range: String) async throws -> EnergyReport { demo ? Demo.energy(range) : try await fetch("energy", ["range": range]) }
-    func airReport(_ metric: String, _ range: String) async throws -> AirReport { demo ? Demo.air(metric, range) : try await fetch("air", ["metric": metric, "range": range]) }
+    private func history<T: Decodable>(_ what: String, _ query: [String: String], tag: String = "") -> Ask<T> { Ask("/api/history/\(what)", query, tag: tag, timeout: 25, snake: true) }
+    // A chart of the last 24 hours goes stale much faster than one of the last month.
+    func energySource(_ range: String) -> Source<EnergyReport> { Source(history("energy", ["range": range]), keep: range == "day" ? 3600 : 86400) { Demo.energy(range) } }
+    func airSource(_ metric: String, _ range: String) -> Source<AirReport> { Source(history("air", ["metric": metric, "range": range]), keep: range == "day" ? 3600 : 86400) { Demo.air(metric, range) } }
     /// `ago` is 0 for today. The home's own calendar decides the date.
-    func dayReport(ago: Int) async throws -> DayReport {
-        if demo { return Demo.day(ago) }
+    func daySource(ago: Int) -> Source<DayReport> {
         let f = DateFormatter(); f.locale = Locale(identifier: "en_US_POSIX"); f.calendar = Calendar(identifier: .gregorian); f.dateFormat = "yyyy-MM-dd"
-        return try await fetch("day", ago == 0 ? [:] : ["date": f.string(from: Self.day(ago))])
+        let date = f.string(from: Self.day(ago))
+        // Today is asked without a date, but kept under one, or yesterday would come back as today.
+        return Source(history("day", ago == 0 ? [:] : ["date": date], tag: ago == 0 ? date : "")) { Demo.day(ago) }
     }
+    func energyReport(_ range: String) async throws -> EnergyReport { try await fetch(energySource(range)) }
+    func airReport(_ metric: String, _ range: String) async throws -> AirReport { try await fetch(airSource(metric, range)) }
+    func dayReport(ago: Int) async throws -> DayReport { try await fetch(daySource(ago: ago)) }
     nonisolated static func day(_ ago: Int) -> Date { Calendar.current.date(byAdding: .day, value: -ago, to: Date()) ?? Date() }
-    private func fetch<T: Decodable>(_ what: String, _ q: [String: String]) async throws -> T {
-        guard let client else { throw HomeError.unreachable }
-        return try await client.history(what, q)
-    }
 
     func loadNeeds() async {
-        struct Reply: Decodable { let items: [Need] }
         if demo { heardNeeds = Demo.needs; return }
-        if let r: Reply = try? await fetch("attention", [:]) { heardNeeds = r.items }
+        if let r = try? await get(Asks.needs), heardNeeds != r.items { heardNeeds = r.items }
     }
     /// The filter is known from its live reading too, so it shows at once and goes as soon as the counter is reset.
     var needs: [Need] {

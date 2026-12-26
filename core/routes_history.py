@@ -8,7 +8,6 @@ import asyncio
 import json
 import logging
 import os
-import time
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Literal, Optional, Tuple
@@ -18,6 +17,7 @@ from fastapi import APIRouter, HTTPException
 
 from core import roles
 from core.db import get_db_pool
+from core.kept import Kept
 from core.personas import home_tz
 from core.state_bus import state_bus
 
@@ -266,18 +266,14 @@ async def _on(ids: List[str], start: datetime, end: datetime) -> Dict[str, List[
     return out
 
 
-_answers: Dict[Any, Tuple[float, Any]] = {}
+_kept = Kept()
+# How old a chart may be and still be shown while a new one is read. Older than this, the caller waits:
+# an app opened in the morning must not be given last night's as current.
+OLDEST = 30 * 60
 _days: Dict[date, Dict[str, Any]] = {}
 _lock = asyncio.Lock()
 
 
-async def _remembered(key: Any, seconds: float, make):
-    hit = _answers.get(key)
-    if hit and time.monotonic() - hit[0] < seconds:
-        return hit[1]
-    value = await make()
-    _answers[key] = (time.monotonic(), value)
-    return value
 
 
 async def _day(day: date, tz: ZoneInfo, now: datetime) -> Dict[str, Any]:
@@ -387,31 +383,55 @@ def _backup() -> Optional[Dict[str, Any]]:
 
 # --- Endpoints ---
 
+def _period(kind: str, tz: ZoneInfo) -> str:
+    """The bar that is filling up: its hour or its date. A report from before it began is not kept on."""
+    return datetime.now(tz).strftime("%Y-%m-%d %H" if kind == "day" else "%Y-%m-%d")
+
+# energy() and air() are also what a spoken question reads (core/live.py), so on their own they give nothing
+# older than a minute. Only the pages, which are looked at again, take an older one while a new one is read.
+FRESH = 60
+
+
 @router.get("/energy")
-async def energy(range: Range = "week"):
+async def energy_page(range: Range = "week"):
+    return await energy(range, oldest=OLDEST)
+
+
+async def energy(range: Range = "week", oldest: float = FRESH):
     tz = _tz()
 
     async def make():
         now = datetime.now(timezone.utc)
         first = before(range, windows(range, now, tz)[0], tz)[0]
-        return energy_report(await _slots(roles.energy_plugs(), "power", first, now), range, now, tz)
-    return await _remembered(("energy", range), 60, make)
+        plugs = await _slots(roles.energy_plugs(), "power", first, now)
+        # a month is a few hundred milliseconds of adding up: in a thread, so nothing else waits for it
+        return await asyncio.to_thread(energy_report, plugs, range, now, tz)
+    return await _kept.get(("energy", range, _period(range, tz)), make, FRESH, oldest)
 
 
 @router.get("/air")
-async def air(metric: Literal["dust", "temperature", "humidity"] = "dust", range: Range = "week"):
+async def air_page(metric: Literal["dust", "temperature", "humidity"] = "dust", range: Range = "week"):
+    return await air(metric, range, oldest=OLDEST)
+
+
+async def air(metric: str = "dust", range: Range = "week", oldest: float = FRESH):
     tz = _tz()
 
     async def make():
         now = datetime.now(timezone.utc)
         first = min(windows(range, now, tz)[0][0], now - timedelta(days=USUAL_DAYS))
         eid = roles.sensor(AIR[metric])
-        return air_report((await _slots([eid], "state", first, now)).get(eid, {}), metric, range, now, tz)
-    return await _remembered(("air", metric, range), 60, make)
+        slots = (await _slots([eid], "state", first, now)).get(eid, {})
+        return await asyncio.to_thread(air_report, slots, metric, range, now, tz)
+    return await _kept.get(("air", metric, range, _period(range, tz)), make, FRESH, oldest)
 
 
 @router.get("/day")
-async def one_day(date: Optional[date] = None):
+async def day_page(date: Optional[date] = None):
+    return await one_day(date, oldest=OLDEST)
+
+
+async def one_day(date: Optional[date] = None, oldest: float = 30):
     tz, now = _tz(), datetime.now(timezone.utc)
     today = now.astimezone(tz).date()
     day = date or today
@@ -419,6 +439,7 @@ async def one_day(date: Optional[date] = None):
         raise HTTPException(status_code=400, detail="That day has not happened yet")
 
     async def make():
+        now = datetime.now(timezone.utc)        # a renewal comes after the request that asked for it
         d = await _day(day, tz, now)
         until = min(d["end"], now)
         earlier = [await _day(day - timedelta(days=i), tz, now) for i in range(1, USUAL_DAYS + 1)]
@@ -431,14 +452,19 @@ async def one_day(date: Optional[date] = None):
         return {"date": day.isoformat(), "start": int(d["start"].timestamp()), "end": int(d["end"].timestamp()), "until": int(until.timestamp()),
                 "lamps": pairs("lamps"), "door": pairs("door"), "music": pairs("music"), "dust": dust,
                 "totals": day_totals(d, until), "usual": usual(earlier, until - d["start"])}
-    return await _remembered(("day", day), 30, make)
+    return await _kept.get(("day", day, day == today), make, 30, oldest)
+
+
+async def thermometer(oldest: float = 2 * 3600) -> Optional[str]:
+    """The one part of "needs a person" that reads a week of readings."""
+    return await _kept.get("thermometer", lambda: _stuck_thermometer(datetime.now(timezone.utc)), 1800, oldest)
 
 
 @router.get("/attention")
 async def needs_attention():
     tz, now = _tz(), datetime.now(timezone.utc)
     states = state_bus.get_all_states()
-    stuck = await _remembered("thermometer", 1800, lambda: _stuck_thermometer(now))
+    stuck = await thermometer()
     since, door = None, roles.sensor("room_door")
     if (states.get(door) or {}).get("state") == "on":
         open_now = (await _on([door], now - timedelta(days=1), now))[door]

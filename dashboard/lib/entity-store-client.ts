@@ -18,7 +18,7 @@ export function getEntityStore(): EntityStore {
   store = createEntityStore({
     fetchEntities: getEntities,
     fetchTicket: async () => {
-      const res = await fetch("/api/ws-ticket", { cache: "no-store" });
+      const res = await fetch("/api/ws-ticket", { cache: "no-store", signal: AbortSignal.timeout(10_000) });
       if (!res.ok) throw new Error(`ticket request failed: ${res.status}`);
       return ((await res.json()) as { ticket?: string }).ticket ?? "";
     },
@@ -41,6 +41,7 @@ export function getEntityStore(): EntityStore {
         window.removeEventListener("online", cb);
       };
     },
+    isHidden: () => document.visibilityState === "hidden",
     log: (msg, err) => console.warn(msg, err ?? ""),
   });
   return store;
